@@ -2,7 +2,7 @@
 
 ## High-Level Layout of `index.html`
 
-`index.html` (**22,837 lines**, ~1.15 MB) is a self-contained single-file HTML/CSS/SVG/JS application with zero build tooling:
+`index.html` (**23,314 lines**, ~1.17 MB) is a self-contained single-file HTML/CSS/SVG/JS application with zero build tooling:
 
 | Section | Exact Lines | Contents |
 | :--- | :--- | :--- |
@@ -20,7 +20,8 @@
 | `<script>` — Ceiling Hint Monitor & Level 11 HDMI Engine | `20262–21390` | `LEVEL_HINTS` (11 & 12), `showLevelHintMonitor()`, `LVL13_HOLES` (4 pure holes), `plugHdmiHeadIntoX90Hole()`, exact Level 1/2/3/7 monster SVG builders (spinning balls!), cubic Bézier 3D braided HDMI cable + ferrite core + 3-slice wire cut + balanced non-repeating hole bag. |
 | `<script>` — Level 12 Campfire Defense Engine | `21391–21767` | `spawnLevel12CampfireWorld()`, `updateLvl12CampfireFloorColor()`, `updateLvl12HudBars()`, self-contained Ball/Square/Triangle SVGs, `updateLevel12CampfireWorld()`, `checkSwordHitsLevel12()`, `checkBombHitsLevel12()`. |
 | `<script>` — Give / Take System | `21768–22339` | Persistent `PC-XXXX-XX` trade code, `BroadcastChannel` + `localStorage` mailbox + cross-device packet import/export, slider/checkbox selection, `GIVE ALL`, `[G]` transfer. |
-| `<script>` — 8-Bit Mode & 5-Language i18n Engine | `22340–22835` | `applyEightBitMode()`, `GAME_TRANSLATIONS` (`en`, `zh`, `es`, `de`, `cs`), `applyGameLanguage(langCode)`, startup initialization. |
+| `<script>` — 8-Bit Mode & 5-Language i18n Engine | `22340–22850` | `applyEightBitMode()`, `GAME_TRANSLATIONS` (`en`, `zh`, `es`, `de`, `cs`), `applyGameLanguage(langCode)`, startup initialization. |
+| Second `<script>` — Gamepad / Controller Support | `22852–23312` | Self-contained IIFE: polls `navigator.getGamepads()` every frame and turns controller input into synthetic `KeyboardEvent`s (`W/A/S/D`, `Shift`, `Space`, `F`, `Z`, `E/R/T`, `Escape`) and `PointerEvent`s (virtual cursor `#gamepadCursor`, click / drag / double-click). `isMenuMode()` switches between gameplay mapping and menu-cursor mapping. Toast `#gamepadToast` uses `padConnected` / `padDisconnected` translations. Line numbers above this row are approximate after v1.1 (Guide + translations each gained 1–2 lines). |
 
 ---
 
