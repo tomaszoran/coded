@@ -1103,6 +1103,9 @@
         </g>
       </svg>
 
+      <!-- Secret Level Code: a faint 6-letter "serial print" hidden somewhere in each level's background. Typing it into Settings -> Level Code teleports to that level. Moved into #lvl12CampfireLayer on Level 12 so it sits on the floor. -->
+      <svg id="levelSecretCode" aria-hidden="true" viewBox="0 0 1000 562.5" preserveAspectRatio="none" class="absolute inset-0 w-full h-full pointer-events-none select-none z-[1]" xmlns="http://www.w3.org/2000/svg"><text id="levelSecretCodeText" text-anchor="middle" dominant-baseline="middle" font-family="ui-monospace, Menlo, Consolas, monospace" font-weight="900"></text></svg>
+
       <!-- Foreground Falling 3D RGB Wires (In FRONT of the falling guy during the Level 4 falling animation so he falls THROUGH the wires!) -->
       <svg
         id="fgFallingWiresSvg"
@@ -4057,6 +4060,32 @@
         </div>
       </div>
 
+      <!-- Level Code: type a secret 6-letter code found in a level's background to jump straight to that level -->
+      <form
+        id="levelCodeForm"
+        autocomplete="off"
+        class="w-full max-w-[500px] mb-3 p-2.5 bg-[#0d1117] border-2 border-[#00ff41] rounded flex items-center gap-2 shadow-[3px_3px_0_#005916]"
+      >
+        <span id="levelCodeLabel" class="font-mono font-black text-xs text-[#00ff41] uppercase tracking-widest shrink-0">Level Code</span>
+        <input
+          id="levelCodeInput"
+          type="text"
+          maxlength="6"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="______"
+          class="flex-1 min-w-0 bg-black border border-[#00ff41]/60 rounded px-2 py-1 outline-none text-[#00ff41] placeholder-[#00ff41]/30 font-mono font-black text-sm uppercase tracking-[0.35em] caret-[#00ff41]"
+        />
+        <button
+          id="levelCodeGoBtn"
+          type="submit"
+          class="font-mono font-black text-xs bg-[#111318] hover:bg-[#00ff41] hover:text-black text-[#00ff41] border-2 border-[#00ff41] rounded px-2.5 py-1 cursor-pointer uppercase transition-colors shrink-0"
+        >
+          GO
+        </button>
+        <span id="levelCodeFeedback" class="font-mono font-black text-[10px] text-[#ff3b3b] uppercase shrink-0"></span>
+      </form>
+
       <!-- Language Selector Panel (In exact order of global usage: English, Chinese, Spanish, Deutsch, Czech!) -->
       <div
         id="settingsLanguagePanel"
@@ -6787,6 +6816,7 @@
       mods.forEach((m, idx) => {
         if (m) m.classList.toggle('hidden', idx !== activeIdx);
       });
+      if (typeof updateLevelSecretCodeForLevel === 'function') updateLevelSecretCodeForLevel(lvl);
     }
 
     function renderLevelWires(lvl) {
@@ -11375,6 +11405,101 @@
         e.stopPropagation();
         visibleHeartsEnabled = !visibleHeartsEnabled;
         updateVisibleHeartsSwitchUI();
+      });
+    }
+
+    // ===== Secret Level Codes =====
+    // Each level hides a faint 6-letter code in its background. Typing it into Settings -> Level Code
+    // teleports the player straight to that level (from the Home Screen too). Codes are the same in every language.
+    var LEVEL_SECRET_CODES = {
+      1: { code: 'BINARY', left: 80, top: 70, rot: 0, size: 1.05, color: '#94a3b8', op: 0.30 },
+      2: { code: 'SOCKET', left: 6, top: 74, rot: -90, size: 1.0, color: '#94a3b8', op: 0.30 },
+      3: { code: 'KERNEL', left: 58, top: 9, rot: 0, size: 0.95, color: '#7dd3fc', op: 0.28 },
+      4: { code: 'MEMORY', left: 73, top: 44, rot: 90, size: 1.0, color: '#94a3b8', op: 0.30 },
+      5: { code: 'CURSOR', left: 16, top: 58, rot: 0, size: 1.0, color: '#86efac', op: 0.26 },
+      6: { code: 'PIXELS', left: 47, top: 70, rot: -8, size: 1.0, color: '#94a3b8', op: 0.30 },
+      7: { code: 'SERVER', left: 91, top: 28, rot: 90, size: 0.95, color: '#94a3b8', op: 0.30 },
+      8: { code: 'BUFFER', left: 33, top: 22, rot: 0, size: 0.95, color: '#fcd34d', op: 0.24 },
+      9: { code: 'ROUTER', left: 66, top: 80, rot: 0, size: 1.0, color: '#94a3b8', op: 0.30 },
+      10: { code: 'SIGNAL', left: 9, top: 36, rot: -90, size: 1.0, color: '#7dd3fc', op: 0.28 },
+      11: { code: 'CABLES', left: 30, top: 78, rot: 6, size: 1.0, color: '#94a3b8', op: 0.30 },
+      12: { code: 'EMBERS', left: 80, top: 86, rot: -4, size: 1.1, color: '#000000', op: 0.38, onFloor: true },
+    };
+    var levelSecretCodeEl = document.getElementById('levelSecretCode');
+    const levelCodeForm = document.getElementById('levelCodeForm');
+    const levelCodeInput = document.getElementById('levelCodeInput');
+    const levelCodeFeedback = document.getElementById('levelCodeFeedback');
+
+    function updateLevelSecretCodeForLevel(lvl) {
+      if (!LEVEL_SECRET_CODES || !levelSecretCodeEl) return;
+      const spec = LEVEL_SECRET_CODES[lvl];
+      if (!spec) {
+        levelSecretCodeEl.classList.add('hidden');
+        return;
+      }
+      // Level 12 is top-down: the code lives on the campfire floor layer instead of the PC wall.
+      const host = spec.onFloor ? document.getElementById('lvl12CampfireLayer') : world;
+      const floorBg = document.getElementById('lvl12FloorBg');
+      if (host && levelSecretCodeEl.parentElement !== host) {
+        if (spec.onFloor && floorBg && floorBg.parentElement === host) floorBg.after(levelSecretCodeEl);
+        else host.insertBefore(levelSecretCodeEl, host.firstChild ? host.firstChild.nextSibling : null);
+      }
+      const txt = levelSecretCodeEl.querySelector('text');
+      if (!txt) return;
+      // Design coords: left = X (0..100), top = Y (0..100) of #world -> viewBox 1000 x 562.5.
+      const sx = spec.left * 10;
+      const sy = spec.top * 5.625;
+      txt.textContent = spec.code;
+      txt.setAttribute('x', String(sx));
+      txt.setAttribute('y', String(sy));
+      txt.setAttribute('transform', `rotate(${spec.rot} ${sx} ${sy})`);
+      txt.setAttribute('font-size', String(spec.size * 13));
+      txt.setAttribute('letter-spacing', String(spec.size * 4));
+      txt.setAttribute('fill', spec.color);
+      txt.setAttribute('opacity', String(spec.op));
+      levelSecretCodeEl.classList.remove('hidden');
+    }
+
+    function teleportToLevelByCode(lvl) {
+      clearHeldKeys();
+      if (isOnHomeScreen) {
+        isOnHomeScreen = false;
+        hasStartedGameOnce = true;
+        if (homeScreenOverlay) homeScreenOverlay.classList.add('hidden');
+      }
+      pauseMenuOpen = false;
+      if (pauseModal) pauseModal.classList.add('hidden');
+      settingsOpenedFrom = null;
+      switchToLevelImmediately(lvl); // also closes Settings
+      applyChristmasModeVisuals();
+      place.focus();
+    }
+
+    if (levelCodeForm && levelCodeInput) {
+      levelCodeForm.addEventListener('pointerdown', (e) => e.stopPropagation());
+      // Keep typed letters (P, O, I, W, A, S, D...) from reaching the game's keyboard shortcuts.
+      levelCodeInput.addEventListener('keydown', (e) => {
+        if (e.code !== 'Escape') e.stopPropagation();
+      });
+      levelCodeInput.addEventListener('keyup', (e) => e.stopPropagation());
+      levelCodeInput.addEventListener('input', () => {
+        levelCodeInput.value = levelCodeInput.value.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 6);
+        if (levelCodeFeedback) levelCodeFeedback.textContent = '';
+      });
+      levelCodeForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const typed = (levelCodeInput.value || '').trim().toUpperCase();
+        const match = Object.keys(LEVEL_SECRET_CODES).find((k) => LEVEL_SECRET_CODES[k].code === typed);
+        const t = GAME_TRANSLATIONS[currentLanguage] || GAME_TRANSLATIONS.en;
+        if (!match) {
+          if (levelCodeFeedback) levelCodeFeedback.textContent = t.levelCodeWrong || 'Wrong code';
+          return;
+        }
+        levelCodeInput.value = '';
+        if (levelCodeFeedback) levelCodeFeedback.textContent = '';
+        levelCodeInput.blur();
+        teleportToLevelByCode(Number(match));
       });
     }
 
@@ -22340,6 +22465,8 @@
 
     const GAME_TRANSLATIONS = {
       en: {
+        levelCode: 'Level Code',
+        levelCodeWrong: 'Wrong code',
         play: 'PLAY',
         settings: 'SETTINGS',
         christmas: 'CHRISTMAS',
@@ -22413,6 +22540,8 @@
         },
       },
       zh: {
+        levelCode: '关卡密码',
+        levelCodeWrong: '密码错误',
         play: '开始游戏',
         settings: '设置',
         christmas: '圣诞模式',
@@ -22486,6 +22615,8 @@
         },
       },
       es: {
+        levelCode: 'Código de nivel',
+        levelCodeWrong: 'Código incorrecto',
         play: 'JUGAR',
         settings: 'AJUSTES',
         christmas: 'NAVIDAD',
@@ -22559,6 +22690,8 @@
         },
       },
       de: {
+        levelCode: 'Level-Code',
+        levelCodeWrong: 'Falscher Code',
         play: 'SPIELEN',
         settings: 'EINSTELLUNGEN',
         christmas: 'WEIHNACHTEN',
@@ -22632,6 +22765,8 @@
         },
       },
       cs: {
+        levelCode: 'Kód levelu',
+        levelCodeWrong: 'Špatný kód',
         play: 'HRÁT',
         settings: 'NASTAVENÍ',
         christmas: 'VÁNOCE',
@@ -22757,6 +22892,9 @@
       setTxt('giveTakeBackBtn', t.back);
       setTxt('gtGiveAllBtn', t.giveAll);
       setTxt('closeQuestShopBtn', `[X] ${t.close}`);
+      setTxt('levelCodeLabel', t.levelCode);
+      const lcFb = document.getElementById('levelCodeFeedback');
+      if (lcFb) lcFb.textContent = '';
 
       // Translate Guide -> How to Control & About Monsters panels!
       const ctrlPanel = document.getElementById('guidePanelControl');
