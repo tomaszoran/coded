@@ -23168,7 +23168,7 @@
       // Some browsers (e.g. Firefox on Mac) report many controllers with a "non-standard"
       // button layout, so button numbers are mixed up. The setup asks the player to press
       // each button once and remembers the result (per controller) in localStorage.
-      const PAD_MAP_PREFIX = 'coded_pad_map_v1:';
+      const PAD_MAP_PREFIX = 'coded_pad_map_v2:';
       const SETUP_STEPS = [
         { id: 'moveLeft', kind: 'dir' },
         { id: 'moveRight', kind: 'dir' },
@@ -23353,18 +23353,24 @@
         const v = (p.axes || [])[b.i];
         if (typeof v !== 'number') return 0;
         if (Math.abs(b.rest) < 0.5) {
-          // Centred analog stick axis: use the direction it was pushed
-          return Math.max(0, Math.min(1, v * Math.sign(b.v)));
+          // Analog stick axis, calibrated: its own resting point = 0, the furthest push seen in setup = 1.
+          // (Some controllers rest slightly off-centre or only reach about half of the full range.)
+          return Math.max(0, Math.min(1, axisCalibrated(v, b)));
         }
         // Axis that rests away from 0 (D-pad "hat" or trigger): match the recorded value
         return Math.abs(v - b.v) < 0.12 ? 1 : 0;
+      }
+      function axisCalibrated(v, b) {
+        const range = b.v - b.rest;
+        if (Math.abs(range) < 0.05) return 0;
+        return (v - b.rest) / range;
       }
       // A centred analog axis bound to one direction also gives the opposite direction
       function bidirectional(p, b) {
         if (!b) return 0;
         if (b.t === 'a' && Math.abs(b.rest) < 0.5) {
           const v = (p.axes || [])[b.i];
-          return typeof v === 'number' ? v * Math.sign(b.v) : 0;
+          return typeof v === 'number' ? Math.max(-1, Math.min(1, axisCalibrated(v, b))) : 0;
         }
         return bindingAmount(p, b);
       }
@@ -23471,6 +23477,12 @@
       }
       function closePadSetup(saved) {
         if (setupState && saved) {
+          const p = Array.from(navigator.getGamepads()).find((g) => g && g.id === setupState.padId);
+          if (p) {
+            Object.keys(setupState.map).forEach((id) => {
+              if (bindingAmount(p, setupState.map[id]) > 0.5) delete setupState.map[id];
+            });
+          }
           savePadMap(setupState.padId, setupState.map);
           showPadToastText(padText().done);
         }
@@ -23499,6 +23511,11 @@
         s.waitRelease = s.waitRelease.map((w, i) => w && btnDown[i]);
         const axes = p.axes || [];
         if (!s.active) {
+          // Follow tiny drift of the resting values while nothing is pushed
+          axes.forEach((v, i) => {
+            const r = s.rest[i] || 0;
+            if (Math.abs(v - r) < 0.15) s.rest[i] = r * 0.9 + v * 0.1;
+          });
           const bi = btnDown.findIndex((d, i) => d && !s.waitRelease[i]);
           if (bi >= 0) {
             s.active = { t: 'b', i: bi };
@@ -23506,7 +23523,7 @@
             // Sticks rest at 0 and need a big push; D-pad "hats" / triggers rest elsewhere and move in small steps
             const ai = axes.findIndex((v, i) => {
               const r = s.rest[i] || 0;
-              return Math.abs(v - r) > (Math.abs(r) >= 0.5 ? 0.2 : 0.6);
+              return Math.abs(v - r) > (Math.abs(r) >= 0.5 ? 0.2 : 0.4);
             });
             if (ai >= 0) s.active = { t: 'a', i: ai, rest: s.rest[ai] || 0, v: axes[ai], start: performance.now() };
           }
@@ -23523,7 +23540,8 @@
         const v = axes[a.i];
         const dev = Math.abs(v - a.rest);
         const hatLike = Math.abs(a.rest) >= 0.5;
-        const releasedAt = hatLike ? 0.08 : 0.25;
+        a.maxDev = Math.max(a.maxDev || 0, dev);
+        const releasedAt = hatLike ? 0.08 : Math.max(0.12, a.maxDev * 0.35);
         if (dev >= releasedAt && performance.now() - a.start > 2500) {
           // Held for a long time without letting go: this is really the resting value
           s.rest[a.i] = v;
@@ -23547,6 +23565,7 @@
         if (dev < releasedAt) {
           s.active = null;
           const val = hatLike && a.stable !== undefined ? a.stable : a.v;
+          if (Math.abs(val - a.rest) < 0.15) return; // too small to be a real press
           advanceSetup({ t: 'a', i: a.i, rest: Math.round(a.rest * 100) / 100, v: Math.round(val * 100) / 100 });
         }
       }
