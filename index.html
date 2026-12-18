@@ -11411,19 +11411,20 @@
     // ===== Secret Level Codes =====
     // Each level hides a faint 6-letter code in its background. Typing it into Settings -> Level Code
     // teleports the player straight to that level (from the Home Screen too). Codes are the same in every language.
+    // Shown clearly in the middle of each level, a bit above the floor (Level 12: on the campfire floor below the fire).
     var LEVEL_SECRET_CODES = {
-      1: { code: 'BINARY', left: 80, top: 70, rot: 0, size: 1.05, color: '#94a3b8', op: 0.30 },
-      2: { code: 'SOCKET', left: 6, top: 74, rot: -90, size: 1.0, color: '#94a3b8', op: 0.30 },
-      3: { code: 'KERNEL', left: 58, top: 9, rot: 0, size: 0.95, color: '#7dd3fc', op: 0.28 },
-      4: { code: 'MEMORY', left: 73, top: 44, rot: 90, size: 1.0, color: '#94a3b8', op: 0.30 },
-      5: { code: 'CURSOR', left: 16, top: 58, rot: 0, size: 1.0, color: '#86efac', op: 0.26 },
-      6: { code: 'PIXELS', left: 47, top: 70, rot: -8, size: 1.0, color: '#94a3b8', op: 0.30 },
-      7: { code: 'SERVER', left: 91, top: 28, rot: 90, size: 0.95, color: '#94a3b8', op: 0.30 },
-      8: { code: 'BUFFER', left: 33, top: 22, rot: 0, size: 0.95, color: '#fcd34d', op: 0.24 },
-      9: { code: 'ROUTER', left: 66, top: 80, rot: 0, size: 1.0, color: '#94a3b8', op: 0.30 },
-      10: { code: 'SIGNAL', left: 9, top: 36, rot: -90, size: 1.0, color: '#7dd3fc', op: 0.28 },
-      11: { code: 'CABLES', left: 30, top: 78, rot: 6, size: 1.0, color: '#94a3b8', op: 0.30 },
-      12: { code: 'EMBERS', left: 80, top: 86, rot: -4, size: 1.1, color: '#000000', op: 0.38, onFloor: true },
+      1: { code: 'BINARY', left: 50, top: 80, rot: 0, size: 2.2, color: '#e2e8f0', op: 0.8 },
+      2: { code: 'SOCKET', left: 50, top: 80, rot: 0, size: 2.2, color: '#e2e8f0', op: 0.8 },
+      3: { code: 'KERNEL', left: 50, top: 80, rot: 0, size: 2.2, color: '#e2e8f0', op: 0.8 },
+      4: { code: 'MEMORY', left: 50, top: 80, rot: 0, size: 2.2, color: '#e2e8f0', op: 0.8 },
+      5: { code: 'CURSOR', left: 50, top: 80, rot: 0, size: 2.2, color: '#e2e8f0', op: 0.8 },
+      6: { code: 'PIXELS', left: 50, top: 80, rot: 0, size: 2.2, color: '#e2e8f0', op: 0.8 },
+      7: { code: 'SERVER', left: 50, top: 80, rot: 0, size: 2.2, color: '#e2e8f0', op: 0.8 },
+      8: { code: 'BUFFER', left: 50, top: 66, rot: 0, size: 2.2, color: '#e2e8f0', op: 0.8 },
+      9: { code: 'ROUTER', left: 50, top: 80, rot: 0, size: 2.2, color: '#e2e8f0', op: 0.8 },
+      10: { code: 'SIGNAL', left: 50, top: 80, rot: 0, size: 2.2, color: '#e2e8f0', op: 0.8 },
+      11: { code: 'CABLES', left: 50, top: 80, rot: 0, size: 2.2, color: '#e2e8f0', op: 0.8 },
+      12: { code: 'EMBERS', left: 50, top: 84, rot: 0, size: 2.2, color: '#e2e8f0', op: 0.8, onFloor: true },
     };
     var levelSecretCodeEl = document.getElementById('levelSecretCode');
     const levelCodeForm = document.getElementById('levelCodeForm');
@@ -11455,7 +11456,11 @@
       txt.setAttribute('transform', `rotate(${spec.rot} ${sx} ${sy})`);
       txt.setAttribute('font-size', String(spec.size * 13));
       txt.setAttribute('letter-spacing', String(spec.size * 4));
-      txt.setAttribute('fill', spec.color);
+      // Level 12 floor is white snow in Christmas mode, so the code turns dark there.
+      txt.setAttribute('fill', spec.onFloor && isChristmasMode ? '#0f172a' : spec.color);
+      txt.setAttribute('stroke', spec.onFloor && isChristmasMode ? 'none' : 'rgba(0,0,0,0.6)');
+      txt.setAttribute('stroke-width', '1.2');
+      txt.setAttribute('paint-order', 'stroke');
       txt.setAttribute('opacity', String(spec.op));
       levelSecretCodeEl.classList.remove('hidden');
     }
