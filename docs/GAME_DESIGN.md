@@ -25,6 +25,9 @@ Authoritative record of all gameplay rules, 12 levels, cosmetics, seasonal modes
     - `I`: Upgrade both Sword and Bomb (+0.5 range and +0.5 damage)
     - `L`: +1 pizza slice
     - `H`: Spawn interactive Gift Present in center of screen (click to open)
+- **Gamepad / Controller (v1.1, browser Gamepad API, Xbox / PlayStation / standard pads):** Keyboard & mouse keep working. Shows a green on-screen cursor and a "Controller connected" toast (5 languages).
+  - Playing: Left stick / D-pad move (down = crouch, up = move up on Level 12 only), `A` jump (`W`), `X` attack / use item / grab & rip USB-C (= left click, hold supported, double-tap = double-click), `Y` open chest (`Space`), `B` shield (`F`), `LB` / `RB` previous / next item (Sword → Bomb → Pizza → none), `LT` run (`Shift`), `R3` special skin ability (`Z`), `START` pause (`Escape`) / PLAY on Home Screen, right stick moves the cursor, `RT` = mouse left button at the cursor (drag USBs / HDMI head / Revive, click HUD buttons).
+  - Menus (Home, Pause, Settings, 42, Chest, Game Over, Pocket, Hacking Board, Give/Take, Christmas monitor): left stick moves cursor, D-pad jumps the cursor to the next button in that direction, `A` click, `B` back (`Escape`), right stick scrolls, `LB` / `RB` move a slider under the cursor. Ceiling hint monitor closes with `A` / `B` / `Y` / `START`.
 
 ---
 
