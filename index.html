@@ -22872,6 +22872,10 @@
     //  Right stick        : move the mouse cursor
     //  R3 (press stick)   : special skin ability (Z)
     //  START / OPTIONS    : pause / back (Escape), PLAY on the Home Screen
+    //
+    // Controllers with an unknown ("non-standard") layout, common in Firefox on Mac,
+    // get a one-time CONTROLLER SETUP (press each button once), saved in localStorage.
+    // It can be redone from Settings -> Guide -> How to Control.
     // =====================================================================
     (() => {
       if (!navigator.getGamepads) return;
@@ -22916,7 +22920,9 @@
       let toastTimer = null;
       function showPadToast(key) {
         const lang = typeof currentLanguage === 'string' ? currentLanguage : 'en';
-        const t = (GAME_TRANSLATIONS[lang] || GAME_TRANSLATIONS.en)[key] || GAME_TRANSLATIONS.en[key];
+        showPadToastText((GAME_TRANSLATIONS[lang] || GAME_TRANSLATIONS.en)[key] || GAME_TRANSLATIONS.en[key]);
+      }
+      function showPadToastText(t) {
         toastEl.textContent = t;
         toastEl.style.opacity = '1';
         clearTimeout(toastTimer);
@@ -23158,6 +23164,440 @@
         tapKey('Escape', 'Escape');
       }
 
+      // ---------- Controller setup (for controllers the browser does not recognise) ----------
+      // Some browsers (e.g. Firefox on Mac) report many controllers with a "non-standard"
+      // button layout, so button numbers are mixed up. The setup asks the player to press
+      // each button once and remembers the result (per controller) in localStorage.
+      const PAD_MAP_PREFIX = 'coded_pad_map_v1:';
+      const SETUP_STEPS = [
+        { id: 'moveLeft', kind: 'dir' },
+        { id: 'moveRight', kind: 'dir' },
+        { id: 'moveUp', kind: 'dir' },
+        { id: 'moveDown', kind: 'dir' },
+        { id: 'jump', btn: 0 },
+        { id: 'attack', btn: 2 },
+        { id: 'chest', btn: 3 },
+        { id: 'shield', btn: 1 },
+        { id: 'prevItem', btn: 4 },
+        { id: 'nextItem', btn: 5 },
+        { id: 'run', btn: 6 },
+        { id: 'click', btn: 7 },
+        { id: 'pause', btn: 9 },
+        { id: 'cursorRight', kind: 'stick' },
+        { id: 'cursorDown', kind: 'stick' },
+      ];
+      const PAD_TEXT = {
+        en: {
+          title: 'CONTROLLER SETUP',
+          intro: 'Your controller needs a quick setup. Press each button when asked.',
+          press: 'Press:',
+          hint: 'SPACE = skip this one · ESC = cancel',
+          done: '🎮 Controller ready!',
+          button: '🎮 CONTROLLER SETUP',
+          noPad: 'Press any button on your controller first.',
+          steps: {
+            moveLeft: 'MOVE LEFT (left stick or D-pad)',
+            moveRight: 'MOVE RIGHT (left stick or D-pad)',
+            moveUp: 'MOVE UP (left stick or D-pad)',
+            moveDown: 'MOVE DOWN / CROUCH (left stick or D-pad)',
+            jump: 'JUMP (A / ✕)',
+            attack: 'ATTACK (X / □)',
+            chest: 'OPEN CHEST (Y / △)',
+            shield: 'SHIELD (B / ○)',
+            prevItem: 'PREVIOUS ITEM (LB / L1)',
+            nextItem: 'NEXT ITEM (RB / R1)',
+            run: 'RUN (LT / L2)',
+            click: 'CURSOR CLICK (RT / R2)',
+            pause: 'PAUSE (START / OPTIONS / +)',
+            cursorRight: 'Push RIGHT stick to the RIGHT',
+            cursorDown: 'Push RIGHT stick DOWN',
+          },
+        },
+        zh: {
+          title: '手柄设置',
+          intro: '你的手柄需要快速设置。按提示依次按下每个按钮。',
+          press: '请按：',
+          hint: '空格 = 跳过此项 · ESC = 取消',
+          done: '🎮 手柄已就绪！',
+          button: '🎮 手柄设置',
+          noPad: '请先按手柄上的任意按钮。',
+          steps: {
+            moveLeft: '向左移动（左摇杆或方向键）',
+            moveRight: '向右移动（左摇杆或方向键）',
+            moveUp: '向上移动（左摇杆或方向键）',
+            moveDown: '向下 / 下蹲（左摇杆或方向键）',
+            jump: '跳跃（A / ✕）',
+            attack: '攻击（X / □）',
+            chest: '打开宝箱（Y / △）',
+            shield: '护盾（B / ○）',
+            prevItem: '上一个物品（LB / L1）',
+            nextItem: '下一个物品（RB / R1）',
+            run: '奔跑（LT / L2）',
+            click: '光标点击（RT / R2）',
+            pause: '暂停（START / OPTIONS / +）',
+            cursorRight: '把右摇杆推向右边',
+            cursorDown: '把右摇杆推向下边',
+          },
+        },
+        es: {
+          title: 'CONFIGURAR MANDO',
+          intro: 'Tu mando necesita una configuración rápida. Pulsa cada botón cuando se pida.',
+          press: 'Pulsa:',
+          hint: 'ESPACIO = saltar este · ESC = cancelar',
+          done: '🎮 ¡Mando listo!',
+          button: '🎮 CONFIGURAR MANDO',
+          noPad: 'Primero pulsa cualquier botón del mando.',
+          steps: {
+            moveLeft: 'MOVER IZQUIERDA (stick izquierdo o cruceta)',
+            moveRight: 'MOVER DERECHA (stick izquierdo o cruceta)',
+            moveUp: 'MOVER ARRIBA (stick izquierdo o cruceta)',
+            moveDown: 'MOVER ABAJO / AGACHARSE (stick izquierdo o cruceta)',
+            jump: 'SALTAR (A / ✕)',
+            attack: 'ATACAR (X / □)',
+            chest: 'ABRIR COFRE (Y / △)',
+            shield: 'ESCUDO (B / ○)',
+            prevItem: 'OBJETO ANTERIOR (LB / L1)',
+            nextItem: 'OBJETO SIGUIENTE (RB / R1)',
+            run: 'CORRER (LT / L2)',
+            click: 'CLIC DEL CURSOR (RT / R2)',
+            pause: 'PAUSA (START / OPTIONS / +)',
+            cursorRight: 'Empuja el stick DERECHO a la DERECHA',
+            cursorDown: 'Empuja el stick DERECHO hacia ABAJO',
+          },
+        },
+        de: {
+          title: 'CONTROLLER EINRICHTEN',
+          intro: 'Dein Controller braucht eine kurze Einrichtung. Drücke jede Taste, wenn sie angezeigt wird.',
+          press: 'Drücke:',
+          hint: 'LEERTASTE = überspringen · ESC = abbrechen',
+          done: '🎮 Controller bereit!',
+          button: '🎮 CONTROLLER EINRICHTEN',
+          noPad: 'Drücke zuerst eine Taste auf dem Controller.',
+          steps: {
+            moveLeft: 'NACH LINKS (linker Stick oder Steuerkreuz)',
+            moveRight: 'NACH RECHTS (linker Stick oder Steuerkreuz)',
+            moveUp: 'NACH OBEN (linker Stick oder Steuerkreuz)',
+            moveDown: 'NACH UNTEN / DUCKEN (linker Stick oder Steuerkreuz)',
+            jump: 'SPRINGEN (A / ✕)',
+            attack: 'ANGRIFF (X / □)',
+            chest: 'TRUHE ÖFFNEN (Y / △)',
+            shield: 'SCHILD (B / ○)',
+            prevItem: 'VORHERIGES ITEM (LB / L1)',
+            nextItem: 'NÄCHSTES ITEM (RB / R1)',
+            run: 'RENNEN (LT / L2)',
+            click: 'CURSOR-KLICK (RT / R2)',
+            pause: 'PAUSE (START / OPTIONS / +)',
+            cursorRight: 'RECHTEN Stick nach RECHTS drücken',
+            cursorDown: 'RECHTEN Stick nach UNTEN drücken',
+          },
+        },
+        cs: {
+          title: 'NASTAVENÍ OVLADAČE',
+          intro: 'Tvůj ovladač potřebuje krátké nastavení. Zmáčkni vždy tlačítko, které hra ukáže.',
+          press: 'Zmáčkni:',
+          hint: 'MEZERNÍK = přeskočit · ESC = zrušit',
+          done: '🎮 Ovladač je připravený!',
+          button: '🎮 NASTAVIT OVLADAČ',
+          noPad: 'Nejdřív zmáčkni libovolné tlačítko na ovladači.',
+          steps: {
+            moveLeft: 'POHYB VLEVO (levá páčka nebo šipky)',
+            moveRight: 'POHYB VPRAVO (levá páčka nebo šipky)',
+            moveUp: 'POHYB NAHORU (levá páčka nebo šipky)',
+            moveDown: 'POHYB DOLŮ / PŘIKRČENÍ (levá páčka nebo šipky)',
+            jump: 'SKOK (A / ✕)',
+            attack: 'ÚTOK (X / □)',
+            chest: 'OTEVŘÍT TRUHLU (Y / △)',
+            shield: 'ŠTÍT (B / ○)',
+            prevItem: 'PŘEDCHOZÍ VĚC (LB / L1)',
+            nextItem: 'DALŠÍ VĚC (RB / R1)',
+            run: 'BĚH (LT / L2)',
+            click: 'KLIK KURZOREM (RT / R2)',
+            pause: 'PAUZA (START / OPTIONS / +)',
+            cursorRight: 'Zatlač PRAVOU páčku DOPRAVA',
+            cursorDown: 'Zatlač PRAVOU páčku DOLŮ',
+          },
+        },
+      };
+      function padText() {
+        const lang = typeof currentLanguage === 'string' ? currentLanguage : 'en';
+        return PAD_TEXT[lang] || PAD_TEXT.en;
+      }
+
+      const padMaps = {}; // pad.id -> saved mapping (or null)
+      function loadPadMap(id) {
+        if (!(id in padMaps)) {
+          try {
+            padMaps[id] = JSON.parse(localStorage.getItem(PAD_MAP_PREFIX + id) || 'null');
+          } catch (err) {
+            padMaps[id] = null;
+          }
+        }
+        return padMaps[id];
+      }
+      function savePadMap(id, map) {
+        padMaps[id] = map;
+        try {
+          localStorage.setItem(PAD_MAP_PREFIX + id, JSON.stringify(map));
+        } catch (err) {
+          /* storage may be blocked; the mapping still works until reload */
+        }
+      }
+
+      // How strongly a saved binding is pressed right now (0..1)
+      function bindingAmount(p, b) {
+        if (!b) return 0;
+        if (b.t === 'b') {
+          const btn = p.buttons[b.i];
+          return btn && (btn.pressed || btn.value > 0.5) ? 1 : 0;
+        }
+        const v = (p.axes || [])[b.i];
+        if (typeof v !== 'number') return 0;
+        if (Math.abs(b.rest) < 0.5) {
+          // Centred analog stick axis: use the direction it was pushed
+          return Math.max(0, Math.min(1, v * Math.sign(b.v)));
+        }
+        // Axis that rests away from 0 (D-pad "hat" or trigger): match the recorded value
+        return Math.abs(v - b.v) < 0.12 ? 1 : 0;
+      }
+      // A centred analog axis bound to one direction also gives the opposite direction
+      function bidirectional(p, b) {
+        if (!b) return 0;
+        if (b.t === 'a' && Math.abs(b.rest) < 0.5) {
+          const v = (p.axes || [])[b.i];
+          return typeof v === 'number' ? v * Math.sign(b.v) : 0;
+        }
+        return bindingAmount(p, b);
+      }
+
+      // Turn a pad into standard-layout buttons + sticks (null = unknown layout, not set up yet)
+      function readPad(p) {
+        const map = loadPadMap(p.id);
+        if (!map) {
+          if (p.mapping !== 'standard') return null;
+          const ax = p.axes || [];
+          return {
+            pressed: p.buttons.map((b) => !!(b && (b.pressed || b.value > 0.5))),
+            lx: ax[0] || 0,
+            ly: ax[1] || 0,
+            rx: ax[2] || 0,
+            ry: ax[3] || 0,
+          };
+        }
+        const pressed = [];
+        SETUP_STEPS.forEach((s) => {
+          if (s.btn !== undefined && bindingAmount(p, map[s.id]) > 0.5) pressed[s.btn] = true;
+        });
+        let lx = 0;
+        let ly = 0;
+        const dirs = { moveLeft: [14, -1, 'x'], moveRight: [15, 1, 'x'], moveUp: [12, -1, 'y'], moveDown: [13, 1, 'y'] };
+        Object.keys(dirs).forEach((id) => {
+          const b = map[id];
+          if (!b) return;
+          const [dpadIndex, sign, axis] = dirs[id];
+          if (b.t === 'a' && Math.abs(b.rest) < 0.5) {
+            const amt = bindingAmount(p, b) * sign;
+            if (axis === 'x' && Math.abs(amt) > Math.abs(lx)) lx = amt;
+            if (axis === 'y' && Math.abs(amt) > Math.abs(ly)) ly = amt;
+          } else if (bindingAmount(p, b) > 0.5) {
+            pressed[dpadIndex] = true;
+          }
+        });
+        return { pressed, lx, ly, rx: bidirectional(p, map.cursorRight), ry: bidirectional(p, map.cursorDown) };
+      }
+
+      // ----- Setup overlay -----
+      const setupEl = document.createElement('div');
+      setupEl.id = 'gamepadSetupOverlay';
+      setupEl.style.cssText =
+        'position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.82);z-index:2147483645;font-family:monospace;';
+      const setupBox = document.createElement('div');
+      setupBox.style.cssText =
+        'max-width:440px;margin:16px;padding:18px 20px;background:#0d1117;border:2px solid #00ff41;border-radius:8px;color:#e2e8f0;text-align:center;box-shadow:0 0 24px rgba(0,255,65,0.35);';
+      const setupTitle = document.createElement('div');
+      setupTitle.style.cssText = 'font-weight:900;color:#00ff41;font-size:18px;letter-spacing:0.08em;margin-bottom:8px;';
+      const setupIntro = document.createElement('div');
+      setupIntro.style.cssText = 'font-size:12px;margin-bottom:14px;';
+      const setupPress = document.createElement('div');
+      setupPress.style.cssText = 'font-size:12px;color:#94a3b8;';
+      const setupStep = document.createElement('div');
+      setupStep.style.cssText = 'font-weight:900;color:#ffe600;font-size:17px;margin:6px 0 10px;';
+      const setupProgress = document.createElement('div');
+      setupProgress.style.cssText = 'font-size:12px;color:#00ff41;margin-bottom:10px;';
+      const setupHint = document.createElement('div');
+      setupHint.style.cssText = 'font-size:11px;color:#94a3b8;';
+      setupBox.append(setupTitle, setupIntro, setupPress, setupStep, setupProgress, setupHint);
+      setupEl.appendChild(setupBox);
+      document.body.appendChild(setupEl);
+
+      let setupState = null; // { padIndex, padId, step, map, rest, active, extreme }
+      const setupOfferedFor = {}; // pad ids we already opened the setup for this session
+
+      function renderSetup() {
+        const t = padText();
+        setupTitle.textContent = t.title;
+        setupIntro.textContent = t.intro;
+        setupPress.textContent = t.press;
+        setupHint.textContent = t.hint;
+        if (!setupState) return;
+        const step = SETUP_STEPS[setupState.step];
+        setupStep.textContent = step ? t.steps[step.id] : '';
+        setupProgress.textContent = `${Math.min(setupState.step + 1, SETUP_STEPS.length)} / ${SETUP_STEPS.length}`;
+      }
+      function snapshotRest(p) {
+        return (p.axes || []).map((v) => v);
+      }
+      function openPadSetup(p) {
+        if (!p) {
+          showPadToastText(padText().noPad);
+          return;
+        }
+        // Pause the game first if we are playing
+        if (!isOnHomeScreen && !pauseMenuOpen && typeof openPauseModal === 'function') openPauseModal();
+        releaseAllKeys();
+        cursorRelease();
+        attackRelease();
+        setupOfferedFor[p.id] = true;
+        setupState = {
+          padIndex: p.index,
+          padId: p.id,
+          step: 0,
+          map: {},
+          rest: snapshotRest(p),
+          active: null,
+          waitRelease: p.buttons.map((b) => !!(b && (b.pressed || b.value > 0.5))),
+        };
+        renderSetup();
+        setupEl.style.display = 'flex';
+      }
+      function closePadSetup(saved) {
+        if (setupState && saved) {
+          savePadMap(setupState.padId, setupState.map);
+          showPadToastText(padText().done);
+        }
+        setupState = null;
+        setupEl.style.display = 'none';
+        // Buttons still held from the setup must be released before they count
+        prevButtons = new Array(17).fill(true);
+      }
+      function advanceSetup(binding) {
+        const step = SETUP_STEPS[setupState.step];
+        if (binding) setupState.map[step.id] = binding;
+        setupState.step += 1;
+        if (setupState.step >= SETUP_STEPS.length) {
+          closePadSetup(true);
+        } else {
+          renderSetup();
+        }
+      }
+      // Watches the pad: an input counts once it is pressed AND released again
+      function updatePadSetup() {
+        const p = Array.from(navigator.getGamepads()).find((g) => g && g.id === setupState.padId);
+        if (!p) return;
+        const s = setupState;
+        const btnDown = p.buttons.map((b) => !!(b && (b.pressed || b.value > 0.5)));
+        // Buttons still held from before must be released first
+        s.waitRelease = s.waitRelease.map((w, i) => w && btnDown[i]);
+        const axes = p.axes || [];
+        if (!s.active) {
+          const bi = btnDown.findIndex((d, i) => d && !s.waitRelease[i]);
+          if (bi >= 0) {
+            s.active = { t: 'b', i: bi };
+          } else {
+            // Sticks rest at 0 and need a big push; D-pad "hats" / triggers rest elsewhere and move in small steps
+            const ai = axes.findIndex((v, i) => {
+              const r = s.rest[i] || 0;
+              return Math.abs(v - r) > (Math.abs(r) >= 0.5 ? 0.2 : 0.6);
+            });
+            if (ai >= 0) s.active = { t: 'a', i: ai, rest: s.rest[ai] || 0, v: axes[ai], start: performance.now() };
+          }
+          return;
+        }
+        const a = s.active;
+        if (a.t === 'b') {
+          if (!btnDown[a.i]) {
+            s.active = null;
+            advanceSetup({ t: 'b', i: a.i });
+          }
+          return;
+        }
+        const v = axes[a.i];
+        const dev = Math.abs(v - a.rest);
+        const hatLike = Math.abs(a.rest) >= 0.5;
+        const releasedAt = hatLike ? 0.08 : 0.25;
+        if (dev >= releasedAt && performance.now() - a.start > 2500) {
+          // Held for a long time without letting go: this is really the resting value
+          s.rest[a.i] = v;
+          s.active = null;
+          return;
+        }
+        if (hatLike) {
+          // D-pad hat / trigger: remember the value once it stays still for a few frames
+          if (dev > 0.2) {
+            if (Math.abs(v - a.v) < 0.05) {
+              a.still = (a.still || 0) + 1;
+              if (a.still >= 3) a.stable = v;
+            } else {
+              a.still = 0;
+            }
+            a.v = v;
+          }
+        } else if (dev > Math.abs(a.v - a.rest)) {
+          a.v = v;
+        }
+        if (dev < releasedAt) {
+          s.active = null;
+          const val = hatLike && a.stable !== undefined ? a.stable : a.v;
+          advanceSetup({ t: 'a', i: a.i, rest: Math.round(a.rest * 100) / 100, v: Math.round(val * 100) / 100 });
+        }
+      }
+      // Keyboard while the setup is open: SPACE skips, ESC cancels; nothing reaches the game
+      window.addEventListener(
+        'keydown',
+        (e) => {
+          if (!setupState || !e.isTrusted) return;
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          if (e.repeat) return;
+          if (e.code === 'Escape') closePadSetup(false);
+          else if (e.code === 'Space') advanceSetup(null);
+        },
+        true
+      );
+      window.addEventListener(
+        'keyup',
+        (e) => {
+          if (setupState && e.isTrusted) e.stopImmediatePropagation();
+        },
+        true
+      );
+
+      // "CONTROLLER SETUP" button at the bottom of Settings -> Guide -> How to Control
+      const setupBtn = document.createElement('button');
+      setupBtn.type = 'button';
+      setupBtn.id = 'gamepadSetupBtn';
+      setupBtn.className =
+        'mt-2 w-full h-9 bg-[#111318] hover:bg-[#00ff41] hover:text-black border-2 border-[#00ff41] rounded px-3 font-mono font-black text-xs text-[#00ff41] uppercase cursor-pointer shadow-[3px_3px_0_#005916] transition-colors';
+      setupBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+      setupBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const pads = Array.from(navigator.getGamepads()).filter(Boolean);
+        openPadSetup(pads[0] || null);
+      });
+      const ctrlPanelEl = document.getElementById('guidePanelControl');
+      if (ctrlPanelEl) ctrlPanelEl.appendChild(setupBtn);
+      function refreshSetupButtonText() {
+        setupBtn.textContent = padText().button;
+      }
+      refreshSetupButtonText();
+      let setupBtnLang = null;
+      function refreshSetupTexts() {
+        const lang = typeof currentLanguage === 'string' ? currentLanguage : 'en';
+        if (lang === setupBtnLang) return;
+        setupBtnLang = lang;
+        refreshSetupButtonText();
+        if (setupState) renderSetup();
+      }
+
       window.addEventListener('gamepadconnected', () => {
         anyPadConnected = true;
         showPadToast('padConnected');
@@ -23194,19 +23634,36 @@
         const pads = Array.from(navigator.getGamepads ? navigator.getGamepads() : []).filter(Boolean);
         if (pads.length) {
           anyPadConnected = true;
+          refreshSetupTexts();
+          if (setupState) {
+            updatePadSetup();
+            renderCursor();
+            requestAnimationFrame(pollGamepads);
+            return;
+          }
           // Merge all connected pads (so any controller works)
           const pressed = [];
           let lx = 0, ly = 0, rx = 0, ry = 0;
-          pads.forEach((p) => {
-            p.buttons.forEach((b, i) => {
-              if (b && (b.pressed || b.value > 0.5)) pressed[i] = true;
+          for (const p of pads) {
+            const r = readPad(p);
+            if (!r) {
+              // Unknown button layout: run the one-time setup when the game can be paused
+              if (!setupOfferedFor[p.id] && (isOnHomeScreen || pauseMenuOpen || canOpenSettings())) {
+                openPadSetup(p);
+                renderCursor();
+                requestAnimationFrame(pollGamepads);
+                return;
+              }
+              continue;
+            }
+            r.pressed.forEach((v, i) => {
+              if (v) pressed[i] = true;
             });
-            const ax = p.axes || [];
-            if (Math.abs(ax[0] || 0) > Math.abs(lx)) lx = ax[0];
-            if (Math.abs(ax[1] || 0) > Math.abs(ly)) ly = ax[1];
-            if (Math.abs(ax[2] || 0) > Math.abs(rx)) rx = ax[2];
-            if (Math.abs(ax[3] || 0) > Math.abs(ry)) ry = ax[3];
-          });
+            if (Math.abs(r.lx) > Math.abs(lx)) lx = r.lx;
+            if (Math.abs(r.ly) > Math.abs(ly)) ly = r.ly;
+            if (Math.abs(r.rx) > Math.abs(rx)) rx = r.rx;
+            if (Math.abs(r.ry) > Math.abs(ry)) ry = r.ry;
+          }
           Object.keys(suppressedButtons).forEach((i) => {
             if (!pressed[i]) delete suppressedButtons[i];
           });
