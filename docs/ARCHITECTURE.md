@@ -1,0 +1,52 @@
+# Architecture & Codebase Map
+
+## High-Level Layout of `index.html`
+
+`index.html` (**22,837 lines**, ~1.15 MB) is a self-contained single-file HTML/CSS/SVG/JS application with zero build tooling:
+
+| Section | Exact Lines | Contents |
+| :--- | :--- | :--- |
+| `<head>` & `<style>` | `1–589` | Tailwind CDN (`tailwindcss.min.js`), keyframe animations (`glitch-anim`, `screen-glitch-anim`, `crt-tv-shutdown`, `portal-green-light`, `pcFanSpin`, `pcLedBreathe`, `campFlameTall/Med/Small`), cyber-tactile button styling, `.christmas-theme` overrides, `.eight-bit-mode` retro filter & scanlines. |
+| Top-Left HUD (outside `#world`) | `590–739` | Pause button (`#settingsBtn`), USB Output Port (`#usbPortBadge`), Quest/Shop/Skin button (`42`), Coin Counter, `HACK` button, Revive HUD item, and **Level 12 Vertical Monster Bar** (`#lvl12MonsterBarWrap`, directly under Pause button). |
+| `#world` Stage | `740–3568` | Illuminated PC interior (`#pcInteriorBg` with 5 rotating hardware modules: Fan, CPU, GPU, RAM/NVMe, PSU/VRM + zero-text grid), tempered-glass floor deck (`#floorBar` + snow + cracks + Level 8 pit), platforms (`#platformsContainer`), **Level 12 Campfire Defense Layer** (`#lvl12CampfireLayer`), **Level 11 Hanging HDMI Cable Layer** (`#lvl13HdmiLayer`, `z-[30]` cable above `z-[10]` holes), hanging USB-C, PC Chest + volumetric portal, bombs, viruses (Ball, Cube, Triangle, HDMI, Micro-USB-Cs, Cube Boss, Grey Rectangle), Level 10 zipline & lasers, player `#figure` SVG rig (with Santa Special Skin, Big Red Bag, Sleigh, suits, hats, flames). |
+| Top-Right & Floating HUD (outside `#world`) | `3569–3698` | Boss health bar (`VIRUS 2.0`), Inventory bar (`PKT`/USB, `E`, `R`, `T`), USB Pocket popup (`#usbPocketPopup` including `#pocketHdmiItemWrap`), dragged USB/HDMI & Revive Pi overlays. |
+| Full-Screen Modals & Screens (outside `#world`) | `3699–5118` | Chest Modal, 6-Slice Full Pizza Overlay, Quests/Shop/Skin Modal (with Skins/Body/Head bookmarks & purchase confirm), Settings Modal (with `8-BIT`, `Language`, `Helper`, `Give / Take`, sliders & nested Guide), Game Over (`VIRUS SPRED`), Skin Coding Animation, Hacking Board, Pause Menu, Home Screen (60s falling binary / snow), Christmas Welcome Monitor, Level Hint Monitor, Center Present (`H`), and Give/Take Modal. |
+| `<script>` — DOM Refs & Procedural SFX | `5119–6060` | All `getElementById` bindings, procedural Web Audio API SFX (lose life, bomb explosion, pizza eat, kamikaze impact, natural thunder roar, lightning crack, circuit beeps — **no background music**), SVG icon templates. |
+| `<script>` — Organized PC Cables, Platforms & State | `6061–7909` | `buildOrganizedPcCableHarnessHtml()` (parallel sleeved PC bundles with cable combs & zero-text IC chips), `updatePcHardwareBackdropForLevel(lvl)`, `prebuildAllLevelWireCaches()`, `buildPlatformsDataForLevel(lvl)`, `renderPlatformsForLevel(lvl)`, `getPcPos(lvl)`, `getUsbcPos(lvl)`, `MAX_LEVEL = 12`, `UNLIMITED_FPS_SENTINEL = 241`, core game state. |
+| `<script>` — Skins, Quests, Shop & Hacking Board | `7910–10850` | `SKIN_CATALOG`, `ACCESSORY_CATALOG`, `buildMiniSkinPreviewSvg()`, `QUEST_ITEMS`, `renderQuestShopUI()`, `applyGuySkinAndDigits()`, `syncFpsCapUI()`, `hackState`, `normalizeHackingTypos()`, `performSingleHackingClause()`, `executeHackingBoardCommand()`. |
+| `<script>` — Home/Pause, Christmas/Silvester, Settings & Inventory | `10851–12760` | Home/Pause screens, `applyChristmasModeVisuals()`, `isSilvesterActive()`, ceiling Christmas monitor, `applySharpnessSetting()`, `applyBrightnessSetting()`, coins, sword/bomb/Santa bag visuals, 6-slice pizza/gingerbread animation, `renderInventoryUI()`, USB & HDMI head drag-and-drop (`startDraggingUsbOfType`, `pointerup`). |
+| `<script>` — Combat, Cutscenes & Level Spawners | `12761–16639` | `checkSwordHits()`, `useSword()`, `useBomb()`, `explodeBomb()`, `usePizza()`, damage handlers, lightning/revive/chest/death cutscenes, `clearSpecialEntities()`, `spawnLevel6..10World()`, `triggerPortalAndNextLevel()`, `switchToLevelImmediately()`, `restartToLevel1()`, `triggerHitSequence()`, `applyCameraFovTransform()`. |
+| `<script>` — Main Simulation Loop | `16640–20261` | `update(now)` (uncapped `MAX` FPS at `targetFps >= 241`, sub-stepped `<= 0.02s` physics) and `stepGameSimulation(dt, now)` (hack effects, Level 1–10 entities, Level 12 8-directional top-down movement & bomb arc, player animation & sleigh/bag sync). |
+| `<script>` — Ceiling Hint Monitor & Level 11 HDMI Engine | `20262–21390` | `LEVEL_HINTS` (11 & 12), `showLevelHintMonitor()`, `LVL13_HOLES` (4 pure holes), `plugHdmiHeadIntoX90Hole()`, exact Level 1/2/3/7 monster SVG builders (spinning balls!), cubic Bézier 3D braided HDMI cable + ferrite core + 3-slice wire cut + balanced non-repeating hole bag. |
+| `<script>` — Level 12 Campfire Defense Engine | `21391–21767` | `spawnLevel12CampfireWorld()`, `updateLvl12CampfireFloorColor()`, `updateLvl12HudBars()`, self-contained Ball/Square/Triangle SVGs, `updateLevel12CampfireWorld()`, `checkSwordHitsLevel12()`, `checkBombHitsLevel12()`. |
+| `<script>` — Give / Take System | `21768–22339` | Persistent `PC-XXXX-XX` trade code, `BroadcastChannel` + `localStorage` mailbox + cross-device packet import/export, slider/checkbox selection, `GIVE ALL`, `[G]` transfer. |
+| `<script>` — 8-Bit Mode & 5-Language i18n Engine | `22340–22835` | `applyEightBitMode()`, `GAME_TRANSLATIONS` (`en`, `zh`, `es`, `de`, `cs`), `applyGameLanguage(langCode)`, startup initialization. |
+
+---
+
+## Coordinate Systems
+
+1. **Side-View World Physics (Levels 1–11):**
+   - `x`: left edge of `#figure` in `%` of `#world` width (`0..100`, clamped `1..93.5`). Center is `x + FIG_W * 0.5` (`FIG_W = 6.5`).
+   - `y`: height of feet in `%` **above the 10% floor bar** (`0` = floor; DOM uses `bottom: (10 + y)%`).
+2. **Top-Down Design Coordinates (Level specs, Level 11 Holes/Cable, Level 12 Campfire):**
+   - `X`: `0..100` left to right.
+   - `Y`: `0..100` top to bottom (`top: Y%`, corresponding to `y ≈ 90 - Y`).
+   - On Level 12, guy center is `(x + FIG_W * 0.5, 90 - (y + effectiveFigH * 0.5))`; guy spawns at `X:40, Y:50` (`x = 40 - FIG_W * 0.5`, `y = 40 - FIG_H * 0.5`) beside the center campfire at `(50, 50)`.
+3. **SVG ViewBoxes:**
+   - `#pcInteriorBg`: `1000 × 506` (`h-[90%]`).
+   - `#lvl13CableSvg`: `1000 × 562.5` (`h-full`; `svgX = X * 10`, `svgY = Y * 5.625`).
+
+---
+
+## Performance Rules (Zero Lag)
+
+- **Persistent SVG updates only:** Never set `.innerHTML` inside the `requestAnimationFrame` loop on animated elements (e.g. Level 11 HDMI cable, thunder warning glow, Christmas snowflakes). Create nodes once and mutate attributes (`.setAttribute()`).
+- **Cache child refs:** Store `.l13-ball-spin`, `.l13-sq-flip`, `.l12-spin`, `.l12-tri-flip` on monster state objects at spawn time instead of calling `.querySelector()` every frame.
+- **Avoid heavy software SVG blurs per frame:** Use crisp CSS gradients, layered SVG strokes, and GPU `transform` animations.
+
+---
+
+## Suggested Refactoring Path
+
+See [.agents/skills/refactor-to-modules/SKILL.md](../.agents/skills/refactor-to-modules/SKILL.md) for the step-by-step zero-regression modularization plan (`styles/game.css` → `src/audio.js` → `src/data/` → `src/i18n.js` → `src/systems/`).

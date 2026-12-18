@@ -1,0 +1,87 @@
+# Game Design Specification — Place With Floor
+
+Authoritative record of all gameplay rules, 12 levels, cosmetics, seasonal modes, settings, and systems implemented in `index.html`. Preserve every existing mechanic unless explicitly asked to change it.
+
+---
+
+## 1. Screens, Controls & Core Loop
+
+- **Home Screen:** Animated background (slow 60s falling green `0`/`1` digits with rare blue `3`, yellow `5`, grey `9`; or falling snow in Christmas Mode) with **PLAY**, **SETTINGS**, and **CHRISTMAS / 0101** toggle buttons.
+- **Pause Menu (Top-Left Pause Button):** Freezes simulation and shows **RESUME**, **SETTINGS**, and **QUIT** (back to Home Screen).
+- **Side-View Core Loop (Levels 1–10):** Rip the hanging **USB-C Key** (or Candy Cane in Christmas Mode), unlock the **PC Chest** (`Space` with USB-C in hand and no other weapon selected), claim items/upgrades, and touch the **green portal light** (or golden spark beam in Christmas Mode) to advance.
+- **Controls:**
+  - `A` / `D` or `←` / `→`: Move left/right (`Shift` to run)
+  - `W` / `↑`: Jump in Levels 1–11 (0.1s wait; slash Sword mid-air to double-jump) / Move Up in Level 12
+  - `S` / `↓`: Crouch in Levels 1–11 / Move Down in Level 12 (all 8 directions supported on Level 12!)
+  - `Space`: Unlock PC Chest (or close Ceiling Hint Monitor)
+  - `E` / `R` / `T`: Toggle Sword / Bomb / Pizza (0.2s cooldown; selecting any slot hides held USB-C)
+  - Left Click: Attack with Sword/Santa Bag/Bomb, eat Pizza, grab/rip USB-C mid-air, or grab Level 10 zipline wire
+  - `F` / `Q` / Right Click: Activate White `)` / `(` Shield (only if a USB is plugged in for the current level and NOT holding a non-USBC item)
+  - `1` / `2`: Summon White / Blue USB from closed Pocket onto screen for dragging into the top-left USB port
+  - `Z` (Special Santa Skin only): Tap mid-air for **Kamikaze Dive** (-2 HP to monster, no self-damage); hold **3 seconds** to charge bar → **Fast / Flame Mode** (10s: 2.5× speed, 2× jump height, yellow body flames, passes through monsters harmlessly, rides **Santa's Sleigh** with no reindeers!)
+  - **Debug / Helper Keycaps:**
+    - `P`: Switch levels immediately (`1 → 2 → … → 12 → 1`)
+    - `O`: +2 coins
+    - `I`: Upgrade both Sword and Bomb (+0.5 range and +0.5 damage)
+    - `L`: +1 pizza slice
+    - `H`: Spawn interactive Gift Present in center of screen (click to open)
+
+---
+
+## 2. Lives, Uncapped MAX FPS, Settings, 8-Bit Mode & 5 Languages
+
+- **Lives:** 3 lives normally (1/3 of digits turn red per lost life), **4 lives** when wearing the Special Santa Skin (1/4 of digits turn yellow per lost life). Optional small hearts above head via **Settings → Helper → Visible Hearts**.
+- **Uncapped `MAX` FPS:** At full lives, default `FPS: MAX` (`UNLIMITED_FPS_SENTINEL = 241`) runs completely uncapped at whatever refresh rate the PC/monitor supports (144Hz/240Hz/360Hz+). Injured caps: 2 lives = 100 FPS; 1 life starts at 75 FPS and drops 1/s down to 10 FPS. Physics speed is 100% FPS-independent (even at `6 FPS`).
+- **8-Bit Mode (`Settings → 8-BIT`):** Toggles retro pixelation, 6-step quantized palette, subtle pixel scanline grid, and crisp sharp corners.
+- **5-Language System (`Settings → Language`):** Ordered by global usage: **English (`en`)**, **中文 (`zh`)**, **Español (`es`)**, **Deutsch (`de`)**, **Čeština (`cs`)**. Persisted in `localStorage` (`pwf_language`) and translates Home, Pause, Settings, Guide/Controls/About Monsters/About Items, Quests, Shop, Skins, Chest, Give/Take, Monitors, Game Over, and Level 12 `"JUMP IN"`.
+- **No Background Music:** Looping chiptune soundtrack is deleted; crisp procedural Web Audio SFX remain (lose life, bomb explosion, pizza eat, kamikaze impact, natural thunder roar, lightning crack).
+- **Ceiling Monitors (Christmas Welcome & Level Hints):** Auto-height so 100% of text is visible without scrolling; clicking outside the monitor bezel closes it immediately.
+- **Give / Take (`Home-Screen Settings` ONLY):** Generates persistent player code (`PC-XXXX-XX`), lets players send skins/accessories, coins, Sword/Bomb (with power/range/count sliders), Pizza, Revives, and USBs (`GIVE ALL`, press `G` to transfer via `BroadcastChannel` + `localStorage` mailbox + cross-device packet; deducted from sender).
+
+---
+
+## 3. Visuals & Seasonal Modes
+
+- **PC Interior Visuals:** Organized realistic PC cable-management harnesses (parallel sleeved ATX/EPS/PCIe bundles with black plastic cable combs), 5 rotating inside-PC hardware backdrops (**Fan** on Levels 1/6/11, **CPU Waterblock** on 2/7, **Dual-Fan GPU** on 3/8, **DDR5 RAM & NVMe** on 4/9, **PSU Coils & Capacitors** on 5/10), **zero text in background**, tempered-glass floor deck, machined 3D platforms, upgraded 3D monsters, and cyber-tactile buttons.
+- **Christmas Mode (`CHRISTMAS` / `0101` on Home Screen):**
+  - White settings/pause theme, winter aurora sky, falling snow (each snowflake landing adds `0.001 mm` floor snow), red platforms (flash green before exploding), icicles hanging under 2/3 of non-circle platforms (top-touching bomb explosion detaches them to smash monsters), candy cane on brown twine, white gift box with red silk ribbon & floating lid over golden spark portal, red sword, Christmas ornament bomb, gingerbread man pizza (6 → Gingerbread House), comet revive, tiny collectible level presents (`1/200` chance for Special Santa Skin), snow scatter on landing when wearing Santa Suit + Hat.
+  - Christmas Sale pricing (+5 coins crossed-out original price until `30.12.2026`).
+- **Silvester Mode (`31.12.2026` & `31.12.2027`):** Fireworks background & explosions, champagne cookie, sparkling sword, celebrating party hat, yellow `2027` t-shirt.
+
+---
+
+## 4. Items & Upgrades
+
+- **PC Chests:** Level 1 offers `TAKE ALL` free; Level 2+ lets you pick 1 item or buy `TAKE ALL` for **5 coins**.
+- **Sword (`E`):** 1s cooldown, mid-air double-jump; at `swordDamage >= 2.0` deflects `ESC` buttons (-1 HP to monsters except `0.1.0`). With **Special Santa Skin**, swaps to **Big Red Bag Slam**!
+- **8-Bit Bomb (`R`):** Thrown arc explosive (top-down lob on Level 12); explosion visual matches exact blast range.
+- **8-Bit Pizza (`T`):** Single slice heals 1 lost life. Collecting **6 slices** triggers the Whole Pizza assembly animation (double-click or waits 2s → inventory Whole Pizza; stacks e.g. 12 = 2 pizzas). Eating Whole Pizza grants **20s immortality** (blinks during last 2s).
+- **USB Pocket (`PKT`):** Creates itself when holding **2+ unplugged USBs** OR when holding the **severed Level 11 HDMI Head**. Plugged USBs do not count. Plugging White/Blue USB into top-left port enables Shield for **1 level**.
+
+---
+
+## 5. All 12 Levels & Monsters
+
+| Level | Mode & Monsters | Key Layout & Special Mechanics |
+| :--- | :--- | :--- |
+| **1** | Ball (`1`/`0`, 1 HP, +1 coin) | Opening LG-TV pixel-assembly intro; Ball rolls `X:35..70`; PC Chest `X:90`. |
+| **2** | Cube (`0`/`3`, 3 HP, +2 coins) | Cube flips and jumps vertically at player's `X`. |
+| **3** | Ball + Cube | Killing Ball expands Cube's patrol range. |
+| **4** | None | USB-C at `X:50, Y:20` requires **4th rip** → cracks floor hole → 3s fall through 3D RGB wires into Level 5. |
+| **5** | None | Landing spot cracks floor; unlocking PC glitches into Level 6. |
+| **6** | Ball + Triangle (`5`/`0`, 5 HP, +3 coins) | Triangle drops after 2s; turns red after 2 hits. PC at `X:45, Y:20`. |
+| **7** | Ball + Cube + Triangle + HDMI (`1.0`) + 3 Micro-USB-Cs (`0.1.0`) | HDMI glides `X:80`, shoots `ESC` buttons, drops White USB. Micro-USB-Cs killed by bombs. USB-C glides down to `X:70, Y:40` once monsters die. |
+| **8** | 5 Snake Wires in pit `X:35..65` | Wires cannot attack through PC chest (crashing into chest kills wire, +1 coin). USB-C at `X:90, Y:40` slides up/down. |
+| **9** | Cube → **VIRUS 2.0 (Cube Boss)** | Kill Cube → auto-walk to `X:10`, 6-cube Boss crawls up. Left hand drops 2-HP cubes (`X:10..60`); right hand fires normal laser (`Y:80..20`). Health bar between coins & inventory. At 95% gone charges player → hit on time → explodes (`X:30`) leaving 5 red 1-HP cubes → killing all 5 spawns PC & USB-C. |
+| **10** | Triangle (`X:5..30`) + **Grey Rectangle** (9 HP, `0`/`9`) | Guy spawns `X:40`. PC at `X:10, Y:25`; jump-through trapdoor platform `X:25..35, Y:25`; circle `X:35, Y:50`. Rectangle takes **0 damage until Triangle dies**; longer-side flip deals -2 HP, shakes screen, knocks off platforms & opens trapdoor; drops **Zipline Holder**. Zipline `(45,15)→(100,60)`; 3 laser circles `(100,50)`, `(70,50)`, `(70,10)` (vertical 3s OFF / 2s ON). USB-C `X:80, Y:20` (4th rip). |
+| **11** | **Hanging HDMI Cable** + Exact L1 Balls (spinning!), L2 Squares & L7 HDMI Shooters | 1.5× bigger braided HDMI cable anchored at `(X:80, Y:0)` with resting head at `(X:70, Y:20)` turned left (no guy tracking), always rendered IN FRONT of holes (`z-[30] > z-[10]`). Circle platform `(X:50, Y:50)`. **4 pure HDMI holes** (no plates/screws/spoilers) at `(50,35)`, `(30,35)`, `(30,70)`, `(90,30)`. Connects every 5s (balanced non-repeating bag of first 3 holes, NEVER `X:90, Y:30`) for 20s: `(50,35)` drops spinning Ball/Square every 3s + 1 final drop; `(30,35)` spawns 8 staggered L7 HDMI shooters; `(30,70)` plays natural thunder roar 1s before striking locked `X`. Slice wire 3× while disconnected (1st exposed, 2nd frayed/sparking, 3rd severed head falls) → pick up into Pocket → **drag HDMI head from Pocket all the way onto `(X:90, Y:30)`** → screen shakes → unlocked closed PC Chest spawns at `X:20` (`Space` to open). |
+| **12** | **Top-Down 8-Directional Campfire Defense** (10 Balls + 6 Squares + 4 Triangles = 20) | Background IS the top-down floor (**dark green** in Normal Mode, **white snow** in Christmas Mode). Guy spawns at `X:40, Y:50`, moves freely in all **8 directions**. Center **Campfire** at `X:50, Y:50` has **3 different-sized flickering flames**, **dark green logs** base, and a **20-HP bar** above it. 20 monsters march from the sides toward the fire; reaching the fire burns the monster while reducing campfire HP by the monster's remaining HP. **Vertical monster bar** under Pause button tracks remaining monsters (`20 → 0`). Killing all 20 turns the fire emerald-gold and displays **`JUMP IN`** — walk/jump in to finish! |
+
+---
+
+## 6. Quests, Shop, Skins (`42`) & Hacking Board (`HACK`)
+
+- **Quests:** Light up green when done and wait for click to collect (no `"REWARD:"` prefix; shows reward banner): 7 quests (beat level, kill V3 no-hit, beat on 6 FPS, kill 10 cubes, kill 5 triangles, die 5×, let all cubes live until level 5).
+- **Shop:** Clean layout (no descriptions/parentheses): **Swapp Skin (`30 COINS`)** and **`?????` Hacking Board (`100 COINS`)**.
+- **Skin Tab:** 3-column large previews with bookmarks **SKINS / BODY / HEAD**, purchase confirmation modal in front of skins. Includes Classic, Skin 02, Skin 03, quest skins, Christmas Event skins (`EVENT` tape), Santa's Suit, Christmas Hat, Reindeer Headdress, Silvester gear, and the hidden `SPECIAL` **Santa Skin** (`1/200` from gifts: 4 lives, yellow digits/outline, Big Red Bag in back hand / Bag Slam as Sword, blue leg flames on landing, Kamikaze `Z`, Hold-`Z` 3s → Fast Mode seated in **Santa's Sleigh** with yellow body flames).
+- **Hacking Board (`HACK`):** Black terminal with green text. Mandatory phrase **`make it happen`**, anti-win guard, typo tolerance, key/jump/click/timer triggers, compound clauses, entity & physics manipulation.
