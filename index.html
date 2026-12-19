@@ -11644,6 +11644,7 @@
     let usbcGrabHoldTime = 0;
     let wireSlipTimer = 0;
     let level4UsbcTries = 0;
+    const LEVEL4_FAILED_RIPS = 0; // unsuccessful pulls before the Level 4 USB-C comes off
     let level4RamLatched = false;
     let level4CutscenePhase = null;
     let level4CutsceneTimer = 0;
@@ -12417,8 +12418,9 @@
 
       if (currentLevel === 4) {
         level4UsbcTries += 1;
-        // Changed from 10 to ONLY 3 unsuccessful rips on Level 4 (unless hackState.usbcOneRip is active)!
-        if (!hackState.usbcOneRip && level4UsbcTries <= 3) {
+        // Level 4: the USB-C rips off on the FIRST pull (v1.3; was 3 unsuccessful rips before).
+        // The challenge is reaching it with a double jump, see the Level 4 helper below.
+        if (!hackState.usbcOneRip && level4UsbcTries <= LEVEL4_FAILED_RIPS) {
           // Tries 1-3: Ram the USB-C (sparks + glitch, no wiggle), then fall!
           // Since you didn't rip it off yet, the selected item in your hand does NOT unselect,
           // and you are knocked down so you HAVE to fall and jump again to try again!
@@ -22395,6 +22397,10 @@
         ],
         padConnected: '🎮 Controller connected!',
         padDisconnected: '🎮 Controller disconnected',
+        padFirefoxSwitch: '🎮 This Nintendo controller does not work well in Firefox. Please play in Google Chrome.',
+        level4DoubleJumpSign: 'DOUBLE JUMP ↑',
+        level4HintTitle: 'LEVEL 4 — THE HIGH USB-C',
+        level4HintBody: 'The USB-C hangs too high for one jump. Hold the SWORD, jump, and slash in mid-air to jump again (double jump)! Then click the USB-C to rip it off. Controller: A = jump, X = slash.',
         monHeader: 'ABOUT MONSTERS',
         monBall: 'Ability: Rolls across the arena and leaps when lag is active. Drops 1 coin.',
         monSquare: 'Ability: Flips across the arena and jumps up at your X. Turns red as it loses lives. Drops 2 coins.',
@@ -22468,6 +22474,10 @@
         ],
         padConnected: '🎮 手柄已连接！',
         padDisconnected: '🎮 手柄已断开',
+        padFirefoxSwitch: '🎮 这个任天堂手柄在 Firefox 中无法正常工作。请使用 Google Chrome 游玩。',
+        level4DoubleJumpSign: '二段跳 ↑',
+        level4HintTitle: '第 4 关 — 高处的 USB-C',
+        level4HintBody: 'USB-C 挂得太高，跳一次够不到。手持宝剑跳起，在空中挥剑即可再跳一次（二段跳）！然后点击 USB-C 把它扯下来。手柄：A = 跳跃，X = 挥剑。',
         monHeader: '关于怪物',
         monBall: '能力：在场地中滚动，卡顿时会跳跃。掉落 1 枚金币。',
         monSquare: '能力：在场地中翻滚并在你的位置垂直跳起，掉血后变红。掉落 2 枚金币。',
@@ -22541,6 +22551,10 @@
         ],
         padConnected: '🎮 ¡Mando conectado!',
         padDisconnected: '🎮 Mando desconectado',
+        padFirefoxSwitch: '🎮 Este mando de Nintendo no funciona bien en Firefox. Juega en Google Chrome, por favor.',
+        level4DoubleJumpSign: 'DOBLE SALTO ↑',
+        level4HintTitle: 'NIVEL 4 — EL USB-C ALTO',
+        level4HintBody: 'El USB-C cuelga demasiado alto para un solo salto. Lleva la ESPADA, salta y ataca en el aire para saltar otra vez (doble salto). Luego haz clic en el USB-C para arrancarlo. Mando: A = saltar, X = atacar.',
         monHeader: 'SOBRE MONSTRUOS',
         monBall: 'Habilidad: Rueda por la arena y salta cuando hay lag. Suelta 1 moneda.',
         monSquare: 'Habilidad: Gira por la arena y salta en tu X. Se vuelve rojo al perder vidas. Suelta 2 monedas.',
@@ -22614,6 +22628,10 @@
         ],
         padConnected: '🎮 Controller verbunden!',
         padDisconnected: '🎮 Controller getrennt',
+        padFirefoxSwitch: '🎮 Dieser Nintendo-Controller funktioniert in Firefox nicht gut. Bitte spiele in Google Chrome.',
+        level4DoubleJumpSign: 'DOPPELSPRUNG ↑',
+        level4HintTitle: 'LEVEL 4 — DER HOHE USB-C',
+        level4HintBody: 'Der USB-C hängt zu hoch für einen Sprung. Halte das SCHWERT, spring und schlag in der Luft, um noch einmal zu springen (Doppelsprung)! Dann klick auf den USB-C, um ihn abzureißen. Controller: A = springen, X = schlagen.',
         monHeader: 'ÜBER MONSTER',
         monBall: 'Fähigkeit: Rollt über das Feld und springt bei Lag. Lässt 1 Münze fallen.',
         monSquare: 'Fähigkeit: Kippt über das Feld und springt bei deinem X hoch. Wird rot bei Schaden. Lässt 2 Münzen fallen.',
@@ -22687,6 +22705,10 @@
         ],
         padConnected: '🎮 Ovladač připojen!',
         padDisconnected: '🎮 Ovladač odpojen',
+        padFirefoxSwitch: '🎮 Tenhle Nintendo ovladač ve Firefoxu nefunguje dobře. Hraj prosím v Google Chrome.',
+        level4DoubleJumpSign: 'DVOJSKOK ↑',
+        level4HintTitle: 'LEVEL 4 — VYSOKO VISÍCÍ USB-C',
+        level4HintBody: 'USB-C visí moc vysoko na jeden skok. Vezmi do ruky MEČ, skoč a ve vzduchu sekni, tím skočíš ještě jednou (dvojskok)! Pak klikni na USB-C a utrhni ho. Ovladač: A = skok, X = seknutí.',
         monHeader: 'O MONSTRECH',
         monBall: 'Schopnost: Kutálí se po aréně a skáče při lagu. Dává 1 minci.',
         monSquare: 'Schopnost: Překlápí se po aréně a vyskakuje u tvého X. Při ztrátě životů červená. Dává 2 mince.',
@@ -22851,6 +22873,55 @@
   </script>
   <script>
     // =====================================================================
+    // LEVEL 4 HELPER: "DOUBLE JUMP" sign under the high USB-C, and a hint
+    // monitor if the player still hasn't ripped it off after 20 seconds of play.
+    // =====================================================================
+    (() => {
+      const HINT_AFTER_SECONDS = 20;
+      const sign = document.createElement('div');
+      sign.id = 'level4DoubleJumpSign';
+      sign.style.cssText =
+        'position:absolute;left:50%;bottom:62%;transform:translateX(-50%);padding:3px 10px;border:2px solid #ffe600;border-radius:6px;background:rgba(13,17,23,0.85);color:#ffe600;font:900 14px monospace;letter-spacing:1px;white-space:nowrap;pointer-events:none;z-index:9;display:none;animation:level4SignBob 1.2s ease-in-out infinite;';
+      const style = document.createElement('style');
+      style.textContent =
+        '@keyframes level4SignBob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-6px)}}';
+      document.head.appendChild(style);
+      (document.getElementById('world') || document.getElementById('place') || document.body).appendChild(sign);
+
+      function tr(key) {
+        const lang = typeof currentLanguage === 'string' ? currentLanguage : 'en';
+        return (GAME_TRANSLATIONS[lang] || GAME_TRANSLATIONS.en)[key] || GAME_TRANSLATIONS.en[key];
+      }
+
+      let playSeconds = 0;
+      let hintShownThisVisit = false;
+      let last = performance.now();
+      setInterval(() => {
+        const now = performance.now();
+        const dt = Math.min(1, (now - last) / 1000);
+        last = now;
+        const onLevel4 = currentLevel === 4 && !usbcRipped && !isOnHomeScreen;
+        if (!onLevel4) {
+          sign.style.display = 'none';
+          playSeconds = 0;
+          hintShownThisVisit = false;
+          return;
+        }
+        sign.textContent = tr('level4DoubleJumpSign');
+        sign.style.display = 'block';
+        const playing =
+          !pauseMenuOpen && !levelHintMonitorOpen && !guideModalOpen && !questShopModalOpen && !chestModalOpen && !isGameOver;
+        if (!playing) return;
+        playSeconds += dt;
+        if (!hintShownThisVisit && playSeconds >= HINT_AFTER_SECONDS) {
+          hintShownThisVisit = true;
+          showLevelHintMonitor(tr('level4HintTitle'), 'SYSTEM HINT', tr('level4HintBody'));
+        }
+      }, 250);
+    })();
+  </script>
+  <script>
+    // =====================================================================
     // GAMEPAD / CONTROLLER SUPPORT (Xbox, PlayStation & other standard pads)
     // Uses the browser Gamepad API. Controller input is turned into the SAME
     // keyboard & pointer events the game already listens to, so every existing
@@ -22915,7 +22986,7 @@
       const toastEl = document.createElement('div');
       toastEl.id = 'gamepadToast';
       toastEl.style.cssText =
-        'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:8px 14px;background:#0d1117;border:2px solid #00ff41;border-radius:6px;color:#00ff41;font:700 13px monospace;z-index:2147483646;pointer-events:none;opacity:0;transition:opacity 0.3s;';
+        'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:8px 14px;background:#0d1117;border:2px solid #00ff41;border-radius:6px;color:#00ff41;font:700 13px monospace;z-index:2147483646;pointer-events:none;opacity:0;transition:opacity 0.3s;max-width:80vw;text-align:center;';
       document.body.appendChild(toastEl);
       let toastTimer = null;
       function showPadToast(key) {
@@ -23028,6 +23099,7 @@
         firePointer(target || window, 'pointermove', cursorX, cursorY, cursorPressed ? 1 : 0);
       }
       function renderCursor() {
+        if (typeof renderFocusRing === 'function') renderFocusRing();
         cursorEl.style.display = cursorVisible && anyPadConnected ? 'block' : 'none';
         cursorEl.style.transform = `translate(${cursorX}px, ${cursorY}px)`;
       }
@@ -23122,6 +23194,61 @@
         slider.value = String(Math.max(min, Math.min(max, Number(slider.value) + dir * step)));
         slider.dispatchEvent(new Event('input', { bubbles: true }));
         slider.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+
+      // Left stick in menus: one push = jump to the next button in that direction.
+      // Holding the stick repeats after a short pause. On a slider, left / right changes its value.
+      let menuStickDir = null;
+      let menuStickNext = 0;
+      const STICK_DIRS = { L: [-1, 0], R: [1, 0], U: [0, -1], D: [0, 1] };
+      function menuStickNav(sx, sy, now) {
+        let dir = null;
+        if (Math.hypot(sx, sy) > 0.5) dir = Math.abs(sx) > Math.abs(sy) ? (sx > 0 ? 'R' : 'L') : sy > 0 ? 'D' : 'U';
+        if (!dir) {
+          menuStickDir = null;
+          return;
+        }
+        if (dir !== menuStickDir) {
+          menuStickDir = dir;
+          menuStickNext = now + 380;
+        } else if (now >= menuStickNext) {
+          menuStickNext = now + 140;
+        } else {
+          return;
+        }
+        const [dx, dy] = STICK_DIRS[dir];
+        const el = elementAtCursor();
+        if (dx && el && el.closest('input[type="range"]')) {
+          nudgeSliderAtCursor(dx);
+          return;
+        }
+        snapCursorInDirection(dx, dy);
+      }
+
+      // Highlight frame around the button the controller is pointing at in menus
+      const focusRingEl = document.createElement('div');
+      focusRingEl.id = 'gamepadFocusRing';
+      focusRingEl.setAttribute('aria-hidden', 'true');
+      focusRingEl.style.cssText =
+        'position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:2147483646;display:none;border:3px solid #ffe600;border-radius:8px;box-shadow:0 0 12px rgba(255,230,0,0.8);transition:left 0.08s,top 0.08s,width 0.08s,height 0.08s;';
+      document.body.appendChild(focusRingEl);
+      function renderFocusRing() {
+        let target = null;
+        if (anyPadConnected && cursorVisible && isMenuMode()) {
+          const el = elementAtCursor();
+          const c = el && el.closest(CLICKABLE_SELECTOR);
+          if (c && c !== place) target = c;
+        }
+        if (!target) {
+          focusRingEl.style.display = 'none';
+          return;
+        }
+        const r = target.getBoundingClientRect();
+        focusRingEl.style.display = 'block';
+        focusRingEl.style.left = r.left - 4 + 'px';
+        focusRingEl.style.top = r.top - 4 + 'px';
+        focusRingEl.style.width = r.width + 8 + 'px';
+        focusRingEl.style.height = r.height + 8 + 'px';
       }
 
       // Menus, pop-ups and screens where the controller should act like a mouse
@@ -23598,7 +23725,21 @@
         if (setupState) renderSetup();
       }
 
-      window.addEventListener('gamepadconnected', () => {
+      // Firefox on Mac reads the Nintendo Switch Pro Controller wrongly (buttons press by themselves,
+      // sticks mixed up). The game can't repair that data, so tell the player to use Chrome.
+      const isFirefox = /firefox/i.test(navigator.userAgent);
+      let firefoxWarned = false;
+      function warnFirefoxNintendo(pad) {
+        if (!isFirefox || firefoxWarned || !pad || !/057e/i.test(pad.id)) return false;
+        firefoxWarned = true;
+        const lang = typeof currentLanguage === 'string' ? currentLanguage : 'en';
+        showPadToastText((GAME_TRANSLATIONS[lang] || GAME_TRANSLATIONS.en).padFirefoxSwitch || GAME_TRANSLATIONS.en.padFirefoxSwitch);
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => (toastEl.style.opacity = '0'), 9000);
+        return true;
+      }
+      window.addEventListener('gamepadconnected', (e) => {
+        if (warnFirefoxNintendo(e.gamepad)) return;
         anyPadConnected = true;
         showPadToast('padConnected');
       });
@@ -23632,6 +23773,13 @@
         const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
         lastTime = now;
         const pads = Array.from(navigator.getGamepads ? navigator.getGamepads() : []).filter(Boolean);
+        // Ignore Nintendo pads in Firefox (their data is garbage there; see warnFirefoxNintendo)
+        for (let i = pads.length - 1; i >= 0; i--) {
+          if (isFirefox && /057e/i.test(pads[i].id)) {
+            warnFirefoxNintendo(pads[i]);
+            pads.splice(i, 1);
+          }
+        }
         if (pads.length) {
           anyPadConnected = true;
           refreshSetupTexts();
@@ -23712,7 +23860,8 @@
             // Level hint monitor: A / B / Y / START close it (same as SPACE)
             if (justDown(BTN.A) || justDown(BTN.B) || justDown(BTN.Y) || justDown(BTN.START)) tapKey(' ', 'Space');
           } else if (menu) {
-            moveCursor(curve(lx) * CURSOR_SPEED * dt, curve(ly) * CURSOR_SPEED * dt);
+            // Left stick jumps between buttons (like the D-pad), holding it repeats
+            menuStickNav(lx, ly, now);
             if (justDown(BTN.UP)) snapCursorInDirection(0, -1);
             if (justDown(BTN.DOWN)) snapCursorInDirection(0, 1);
             if (justDown(BTN.LEFT)) snapCursorInDirection(-1, 0);
