@@ -12515,7 +12515,7 @@
 
       if (currentLevel === 4) {
         level4UsbcTries += 1;
-        // Level 4: the USB-C rips off on the FIRST pull (v1.3; was 3 unsuccessful rips before).
+        // Level 4: the USB-C rips off on the FIRST pull (v1.6; was 3 unsuccessful rips before).
         // The challenge is reaching it with a double jump, see the Level 4 helper below.
         if (!hackState.usbcOneRip && level4UsbcTries <= LEVEL4_FAILED_RIPS) {
           // Tries 1-3: Ram the USB-C (sparks + glitch, no wiggle), then fall!
