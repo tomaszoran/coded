@@ -9127,6 +9127,8 @@
       return flameBoostTimer > 0 && isExclusiveSkinActive();
     }
 
+    var wasExclusiveSkinActiveForLives = false;
+
     function getMaxLives() {
       return isExclusiveSkinActive() ? 4 : 3;
     }
@@ -9283,11 +9285,14 @@
 
       const isExclusiveFrostNow = isExclusiveSkinActive();
       if (!isExclusiveFrostNow) {
-        if (!isGameOver && deathCutscenePhase === null && hitsTaken >= 3) {
+        // Only when you take OFF the 4-life Santa Skin: keep at least 1 life left.
+        // (Before, this ran on every hit, so losing your last life put you back to 1 life and you could never die!)
+        if (wasExclusiveSkinActiveForLives && !isGameOver && deathCutscenePhase === null && hitsTaken >= 3) {
           hitsTaken = 2;
         }
         resetExclusiveSkinActiveEffects();
       }
+      wasExclusiveSkinActiveForLives = isExclusiveFrostNow;
 
       const updateDigitEls = (els) => {
         els.forEach((el, idx) => {
