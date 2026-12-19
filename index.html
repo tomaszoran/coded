@@ -586,6 +586,28 @@
     .camp-flame-1 { transform-box: fill-box; transform-origin: center bottom; animation: campFlameTall 0.42s ease-in-out infinite; }
     .camp-flame-2 { transform-box: fill-box; transform-origin: center bottom; animation: campFlameMed 0.34s ease-in-out infinite; }
     .camp-flame-3 { transform-box: fill-box; transform-origin: center bottom; animation: campFlameSmall 0.28s ease-in-out infinite; }
+
+    /* FULLSCREEN mode: the whole page goes fullscreen, the game box grows to fill the screen while keeping 16:9 */
+    html.pwf-fullscreen,
+    html.pwf-fullscreen body {
+      width: 100%;
+      height: 100%;
+      background: #000000 !important;
+      overflow: hidden;
+    }
+    html.pwf-fullscreen body {
+      padding: 0 !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    html.pwf-fullscreen #place {
+      max-width: none !important;
+      width: min(100vw, calc(100vh * 16 / 9)) !important;
+      margin: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+    }
   </style>
 </head>
 <body class="bg-transparent antialiased p-4 select-none">
@@ -4655,6 +4677,13 @@
         SETTINGS
       </button>
       <button
+        id="pauseFullscreenBtn"
+        type="button"
+        class="pixel-btn-green w-48 py-2.5 text-sm sm:text-base uppercase cursor-pointer"
+      >
+        FULLSCREEN
+      </button>
+      <button
         id="pauseQuitBtn"
         type="button"
         class="pixel-btn-green w-48 py-2.5 text-sm sm:text-base uppercase cursor-pointer"
@@ -4707,6 +4736,15 @@
           class="pixel-btn-green w-48 py-2 text-xs sm:text-sm uppercase cursor-pointer mt-1"
         >
           CHRISTMAS
+        </button>
+
+        <!-- Fullscreen toggle (FULLSCREEN / EXIT FULLSCREEN) -->
+        <button
+          id="homeFullscreenBtn"
+          type="button"
+          class="pixel-btn-green w-48 py-2 text-xs sm:text-sm uppercase cursor-pointer"
+        >
+          FULLSCREEN
         </button>
       </div>
     </div>
@@ -5295,6 +5333,8 @@
     const pauseResumeBtn = document.getElementById('pauseResumeBtn');
     const pauseSettingsBtn = document.getElementById('pauseSettingsBtn');
     const pauseQuitBtn = document.getElementById('pauseQuitBtn');
+    const homeFullscreenBtn = document.getElementById('homeFullscreenBtn');
+    const pauseFullscreenBtn = document.getElementById('pauseFullscreenBtn');
     const settingsTitleText = document.getElementById('settingsTitleText');
     const christmasBgSnowGroup = document.getElementById('christmasBgSnowGroup');
     const silvesterBgFireworksGroup = document.getElementById('silvesterBgFireworksGroup');
@@ -11218,7 +11258,7 @@
       }
       const homeBtnCls = isChristmasMode ? 'pixel-btn-white' : 'pixel-btn-green';
       const oldHomeBtnCls = isChristmasMode ? 'pixel-btn-green' : 'pixel-btn-white';
-      [homePlayBtn, homeSettingsBtn, homeThemeToggleBtn, pauseResumeBtn, pauseSettingsBtn, pauseQuitBtn].forEach((btn) => {
+      [homePlayBtn, homeSettingsBtn, homeThemeToggleBtn, homeFullscreenBtn, pauseResumeBtn, pauseSettingsBtn, pauseFullscreenBtn, pauseQuitBtn].forEach((btn) => {
         if (!btn) return;
         btn.classList.remove(oldHomeBtnCls);
         btn.classList.add(homeBtnCls);
@@ -11337,6 +11377,46 @@
         showHomeScreen();
       });
     }
+
+    // FULLSCREEN: puts the whole page into browser fullscreen (Esc also leaves it)
+    function isGameFullscreen() {
+      return !!(document.fullscreenElement || document.webkitFullscreenElement);
+    }
+    function updateFullscreenUi() {
+      const on = isGameFullscreen();
+      document.documentElement.classList.toggle('pwf-fullscreen', on);
+      const t = (typeof GAME_TRANSLATIONS !== 'undefined' && typeof currentLanguage !== 'undefined' && GAME_TRANSLATIONS[currentLanguage])
+        ? GAME_TRANSLATIONS[currentLanguage]
+        : null;
+      const label = on ? (t ? t.exitFullscreen : 'EXIT FULLSCREEN') : (t ? t.fullscreen : 'FULLSCREEN');
+      [homeFullscreenBtn, pauseFullscreenBtn].forEach((btn) => {
+        if (btn) btn.textContent = label;
+      });
+    }
+    function toggleGameFullscreen(e) {
+      if (e) e.stopPropagation();
+      const root = document.documentElement;
+      try {
+        if (isGameFullscreen()) {
+          const exit = document.exitFullscreen || document.webkitExitFullscreen;
+          if (exit) {
+            const r = exit.call(document);
+            if (r && r.catch) r.catch(() => {});
+          }
+        } else {
+          const req = root.requestFullscreen || root.webkitRequestFullscreen;
+          if (req) {
+            const r = req.call(root);
+            if (r && r.catch) r.catch(() => {});
+          }
+        }
+      } catch (_) {}
+      if (place) place.focus();
+    }
+    document.addEventListener('fullscreenchange', updateFullscreenUi);
+    document.addEventListener('webkitfullscreenchange', updateFullscreenUi);
+    if (homeFullscreenBtn) homeFullscreenBtn.addEventListener('click', toggleGameFullscreen);
+    if (pauseFullscreenBtn) pauseFullscreenBtn.addEventListener('click', toggleGameFullscreen);
 
     if (homeScreenOverlay) homeScreenOverlay.addEventListener('pointerdown', (e) => e.stopPropagation());
     if (homePlayBtn) homePlayBtn.addEventListener('click', startGameFromHome);
@@ -22346,6 +22426,8 @@
         paused: 'PAUSED',
         resume: 'RESUME',
         quit: 'QUIT',
+        fullscreen: 'FULLSCREEN',
+        exitFullscreen: 'EXIT FULLSCREEN',
         eightBitOn: '8-BIT: ON',
         eightBitOff: '8-BIT: OFF',
         language: 'Language',
@@ -22419,6 +22501,8 @@
         paused: '已暂停',
         resume: '继续',
         quit: '退出',
+        fullscreen: '全屏',
+        exitFullscreen: '退出全屏',
         eightBitOn: '8位模式: 开',
         eightBitOff: '8位模式: 关',
         language: '语言',
@@ -22492,6 +22576,8 @@
         paused: 'PAUSA',
         resume: 'REANUDAR',
         quit: 'SALIR',
+        fullscreen: 'PANTALLA COMPLETA',
+        exitFullscreen: 'MODO VENTANA',
         eightBitOn: '8-BIT: SÍ',
         eightBitOff: '8-BIT: NO',
         language: 'Idioma',
@@ -22565,6 +22651,8 @@
         paused: 'PAUSE',
         resume: 'WEITER',
         quit: 'BEENDEN',
+        fullscreen: 'VOLLBILD',
+        exitFullscreen: 'FENSTERMODUS',
         eightBitOn: '8-BIT: AN',
         eightBitOff: '8-BIT: AUS',
         language: 'Sprache',
@@ -22638,6 +22726,8 @@
         paused: 'PAUZA',
         resume: 'POKRAČOVAT',
         quit: 'ODEJÍT',
+        fullscreen: 'CELÁ OBRAZOVKA',
+        exitFullscreen: 'ZPĚT DO OKNA',
         eightBitOn: '8-BIT: ZAP',
         eightBitOff: '8-BIT: VYP',
         language: 'Jazyk',
@@ -22730,6 +22820,7 @@
       setTxt('pauseResumeBtn', t.resume);
       setTxt('pauseSettingsBtn', t.settings);
       setTxt('pauseQuitBtn', t.quit);
+      if (typeof updateFullscreenUi === 'function') updateFullscreenUi();
       setTxt('settingsTitleText', t.settings);
       setTxt('settingsLanguageBtn', t.language);
       setTxt('settingsLangPanelTitle', t.selectLang);
