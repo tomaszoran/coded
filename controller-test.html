@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coded - Controller Test</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { background:#0d1117; color:#e6edf3; font:15px/1.45 monospace; margin:0; padding:24px; }
+  h1 { color:#00ff41; margin:0 0 6px; font-size:24px; }
+  .box { border:2px solid #30363d; border-radius:8px; padding:14px; margin:14px 0; max-width:900px; }
+  .big { font-size:22px; color:#ffe600; font-weight:bold; min-height:34px; }
+  button { font:bold 16px monospace; padding:10px 18px; margin:4px 8px 4px 0; border-radius:6px; border:2px solid #00ff41; background:#00ff41; color:#000; cursor:pointer; }
+  button.alt { background:transparent; color:#00ff41; }
+  .row { display:flex; align-items:center; gap:8px; margin:3px 0; }
+  .bar { position:relative; width:260px; height:14px; background:#21262d; border-radius:3px; }
+  .bar i { position:absolute; top:0; bottom:0; background:#00ff41; }
+  .bar b { position:absolute; left:50%; top:-2px; bottom:-2px; width:1px; background:#8b949e; }
+  .btn { display:inline-block; min-width:34px; text-align:center; padding:4px; margin:2px; border:1px solid #30363d; border-radius:4px; }
+  .btn.on { background:#00ff41; color:#000; }
+  textarea { width:100%; max-width:900px; height:220px; background:#010409; color:#e6edf3; border:1px solid #30363d; font:12px monospace; }
+  .muted { color:#8b949e; }
+</style>
+</head>
+<body>
+<h1>Controller Test</h1>
+<div class="muted">For the game Coded. Plug in or connect the controller, then press any button on it.</div>
+
+<div class="box">
+  <div id="status" class="big">Press any button on the controller...</div>
+  <div id="step" style="font-size:18px;margin-top:6px"></div>
+  <div style="margin-top:10px">
+    <button id="startBtn">Start test</button>
+    <button id="skipBtn" class="alt" style="display:none">Skip this button</button>
+  </div>
+</div>
+
+<div class="box" id="reportBox" style="display:none">
+  <div class="big">Done! Click "Copy report" and paste it to Claude.</div>
+  <button id="copyBtn">Copy report</button> <span id="copied" class="muted"></span>
+  <textarea id="report" readonly></textarea>
+</div>
+
+<div class="box">
+  <div><span class="muted">Name:</span> <span id="pid">-</span></div>
+  <div><span class="muted">Mapping:</span> <span id="pmap">-</span></div>
+  <div style="margin-top:8px" class="muted">Sticks / axes (should sit in the middle when you don't touch them):</div>
+  <div id="axes"></div>
+  <div style="margin-top:8px" class="muted">Buttons (green = pressed):</div>
+  <div id="buttons"></div>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const r3 = (v) => (Math.round(v * 1000) / 1000).toFixed(3);
+  let padIndex = null;
+  const getPad = () => {
+    const pads = Array.from(navigator.getGamepads ? navigator.getGamepads() : []).filter(Boolean);
+    if (!pads.length) return null;
+    const p = pads.find((g) => g.index === padIndex) || pads[0];
+    padIndex = p.index;
+    return p;
+  };
+  const isDown = (b) => !!b && (b.pressed || b.value > 0.5);
+
+  // ---------- Guided test ----------
+  const BUTTONS = [
+    ['A', 'the A button (right one of the four)'],
+    ['B', 'the B button (bottom one)'],
+    ['X', 'the X button (top one)'],
+    ['Y', 'the Y button (left one)'],
+    ['L', 'L (left shoulder)'],
+    ['R', 'R (right shoulder)'],
+    ['ZL', 'ZL (left back trigger)'],
+    ['ZR', 'ZR (right back trigger)'],
+    ['Minus', 'the - (minus) button'],
+    ['Plus', 'the + (plus) button'],
+    ['LStickPress', 'PRESS DOWN the left stick (click it)'],
+    ['RStickPress', 'PRESS DOWN the right stick (click it)'],
+    ['DpadUp', 'D-pad UP'],
+    ['DpadDown', 'D-pad DOWN'],
+    ['DpadLeft', 'D-pad LEFT'],
+    ['DpadRight', 'D-pad RIGHT'],
+    ['Home', 'the HOME button (house)'],
+    ['Capture', 'the CAPTURE button (square)'],
+  ];
+  const res = { rest: null, restButtons: [], restNoise: [], left: null, right: null, buttons: {} };
+  let phase = null; // {name, until, ...}
+  let btnIdx = 0;
+  let btnState = 'wait'; // wait -> held -> released
+  let btnSeen = null;
+
+  function track(p, store) {
+    p.axes.forEach((v, i) => {
+      store.min[i] = Math.min(store.min[i] ?? v, v);
+      store.max[i] = Math.max(store.max[i] ?? v, v);
+    });
+  }
+  const newStore = () => ({ min: [], max: [] });
+
+  function startTest() {
+    if (!getPad()) { $('status').textContent = 'No controller found. Press a button on it first.'; return; }
+    $('reportBox').style.display = 'none';
+    phase = { name: 'rest', until: performance.now() + 3000, store: newStore(), samples: [] };
+  }
+
+  function changesFromRest(p) {
+    const out = [];
+    p.buttons.forEach((b, i) => {
+      if (isDown(b) && !res.restButtons.includes(i)) out.push('button ' + i + ' (value ' + r3(b.value) + ')');
+    });
+    p.axes.forEach((v, i) => {
+      if (Math.abs(v - res.rest[i]) > 0.4) out.push('axis ' + i + ' = ' + r3(v) + ' (rest ' + r3(res.rest[i]) + ')');
+    });
+    return out;
+  }
+
+  function stepTick(p, now) {
+    if (!phase) return;
+    const left = Math.max(0, Math.ceil((phase.until - now) / 1000));
+    if (phase.name === 'rest') {
+      $('status').textContent = 'Step 1: put the controller DOWN. Don\'t touch it. (' + left + ')';
+      $('step').textContent = '';
+      track(p, phase.store);
+      if (now >= phase.until) {
+        res.rest = p.axes.map((v, i) => (phase.store.min[i] + phase.store.max[i]) / 2);
+        res.restNoise = p.axes.map((v, i) => [phase.store.min[i], phase.store.max[i]]);
+        res.restButtons = [];
+        p.buttons.forEach((b, i) => { if (isDown(b)) res.restButtons.push(i); });
+        phase = { name: 'left', until: now + 6000, store: newStore() };
+      }
+    } else if (phase.name === 'left' || phase.name === 'right') {
+      const which = phase.name === 'left' ? 'LEFT' : 'RIGHT';
+      $('status').textContent = 'Step ' + (phase.name === 'left' ? 2 : 3) + ': turn the ' + which + ' stick in BIG circles, all the way to the edge. (' + left + ')';
+      track(p, phase.store);
+      if (now >= phase.until) {
+        res[phase.name] = phase.store;
+        if (phase.name === 'left') phase = { name: 'right', until: now + 6000, store: newStore() };
+        else { phase = { name: 'buttons' }; btnIdx = 0; btnState = 'wait'; btnSeen = null; $('skipBtn').style.display = ''; }
+      }
+    } else if (phase.name === 'buttons') {
+      const [key, label] = BUTTONS[btnIdx];
+      $('status').textContent = 'Step 4: press ' + label + ', then let go.';
+      $('step').textContent = 'Button ' + (btnIdx + 1) + ' of ' + BUTTONS.length;
+      const ch = changesFromRest(p);
+      if (btnState === 'wait' && ch.length) { btnState = 'held'; btnSeen = ch; }
+      else if (btnState === 'held') {
+        if (ch.length) { if (ch.length >= btnSeen.length) btnSeen = ch; }
+        else { res.buttons[key] = btnSeen; nextButton(); }
+      }
+    }
+  }
+  function nextButton() {
+    btnIdx++; btnState = 'wait'; btnSeen = null;
+    if (btnIdx >= BUTTONS.length) finish();
+  }
+  function skipButton() {
+    if (!phase || phase.name !== 'buttons') return;
+    res.buttons[BUTTONS[btnIdx][0]] = ['(skipped / nothing happened)'];
+    nextButton();
+  }
+  function finish() {
+    phase = null;
+    $('skipBtn').style.display = 'none';
+    $('status').textContent = 'Test finished!';
+    $('step').textContent = '';
+    const p = getPad();
+    const L = [];
+    L.push('CONTROLLER TEST REPORT');
+    L.push('Browser: ' + navigator.userAgent);
+    L.push('Name: ' + p.id);
+    L.push('Mapping: ' + (p.mapping || '(empty = non-standard)'));
+    L.push('Axes: ' + p.axes.length + ', Buttons: ' + p.buttons.length);
+    L.push('');
+    L.push('REST (not touching):');
+    res.rest.forEach((v, i) => L.push('  axis ' + i + ': ' + r3(v) + '  (wobble ' + r3(res.restNoise[i][0]) + ' .. ' + r3(res.restNoise[i][1]) + ')'));
+    L.push('  buttons pressed at rest: ' + (res.restButtons.length ? res.restButtons.join(', ') : 'none'));
+    ['left', 'right'].forEach((s) => {
+      L.push('');
+      L.push(s.toUpperCase() + ' STICK circles (min .. max per axis):');
+      res[s].min.forEach((mn, i) => {
+        const mx = res[s].max[i];
+        const moved = mx - mn > 0.3 ? '  <- moved' : '';
+        L.push('  axis ' + i + ': ' + r3(mn) + ' .. ' + r3(mx) + moved);
+      });
+    });
+    L.push('');
+    L.push('BUTTONS:');
+    BUTTONS.forEach(([k]) => L.push('  ' + k + ': ' + (res.buttons[k] || ['?']).join(' + ')));
+    $('report').value = L.join('\n');
+    $('reportBox').style.display = '';
+    $('reportBox').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // ---------- Live view ----------
+  function render(p) {
+    $('pid').textContent = p.id;
+    $('pmap').textContent = p.mapping ? p.mapping : '(empty = non-standard)';
+    let ah = '';
+    p.axes.forEach((v, i) => {
+      const x = Math.max(-1, Math.min(1, v));
+      const l = x < 0 ? 50 + x * 50 : 50;
+      const w = Math.abs(x) * 50;
+      ah += '<div class="row"><span style="width:60px">axis ' + i + '</span><div class="bar"><b></b><i style="left:' + l + '%;width:' + w + '%"></i></div><span>' + r3(v) + '</span></div>';
+    });
+    $('axes').innerHTML = ah;
+    $('buttons').innerHTML = p.buttons.map((b, i) => '<span class="btn' + (isDown(b) ? ' on' : '') + '">' + i + '</span>').join('');
+  }
+
+  function loop(now) {
+    const p = getPad();
+    if (p) {
+      if (!phase && $('status').textContent.startsWith('Press any')) $('status').textContent = 'Controller found! Click "Start test".';
+      render(p);
+      stepTick(p, now);
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  window.addEventListener('gamepadconnected', () => {});
+  $('startBtn').addEventListener('click', startTest);
+  $('skipBtn').addEventListener('click', skipButton);
+  $('copyBtn').addEventListener('click', () => {
+    const t = $('report');
+    t.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(t.value) : Promise.reject()).then(
+      () => ($('copied').textContent = 'Copied!'),
+      () => { document.execCommand('copy'); $('copied').textContent = 'Copied!'; }
+    );
+  });
+})();
+</script>
+</body>
+</html>
