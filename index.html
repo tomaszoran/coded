@@ -601,12 +601,17 @@
       align-items: center;
       justify-content: center;
     }
+    /* The game keeps its normal 640 x 360 layout and is scaled up as a whole,
+       so buttons, texts and icons grow together with the picture */
     html.pwf-fullscreen #place {
+      flex: 0 0 auto;
       max-width: none !important;
-      width: min(100vw, calc(100vh * 16 / 9)) !important;
+      width: 640px !important;
       margin: 0 !important;
       border: 0 !important;
       border-radius: 0 !important;
+      scale: var(--pwf-fs-scale, 1);
+      transform-origin: center center;
     }
   </style>
 </head>
@@ -11385,6 +11390,7 @@
     function updateFullscreenUi() {
       const on = isGameFullscreen();
       document.documentElement.classList.toggle('pwf-fullscreen', on);
+      updateFullscreenScale();
       const t = (typeof GAME_TRANSLATIONS !== 'undefined' && typeof currentLanguage !== 'undefined' && GAME_TRANSLATIONS[currentLanguage])
         ? GAME_TRANSLATIONS[currentLanguage]
         : null;
@@ -11393,6 +11399,17 @@
         if (btn) btn.textContent = label;
       });
     }
+    // Scale factor that makes the 640 x 360 game fill the screen (keeps 16:9)
+    function updateFullscreenScale() {
+      const root = document.documentElement;
+      if (!root.classList.contains('pwf-fullscreen')) {
+        root.style.removeProperty('--pwf-fs-scale');
+        return;
+      }
+      const s = Math.min(window.innerWidth / 640, window.innerHeight / 360);
+      root.style.setProperty('--pwf-fs-scale', String(Math.max(0.1, s)));
+    }
+    window.addEventListener('resize', updateFullscreenScale);
     function toggleGameFullscreen(e) {
       if (e) e.stopPropagation();
       const root = document.documentElement;
