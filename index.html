@@ -23022,6 +23022,23 @@
   </script>
   <script>
     // =====================================================================
+    // VERSION LABEL: small text in the bottom-right corner so players can see which
+    // version the browser is showing (helps rule out an old cached copy).
+    // Update GAME_VERSION with every release / test build.
+    // =====================================================================
+    const GAME_VERSION = 'v1.4 · build 2026-12-19 11:20';
+    (() => {
+      const host = document.getElementById('place') || document.body;
+      const el = document.createElement('div');
+      el.id = 'gameVersionLabel';
+      el.textContent = GAME_VERSION;
+      el.style.cssText =
+        'position:absolute;right:6px;bottom:3px;font:700 10px monospace;color:#8b949e;opacity:0.75;pointer-events:none;z-index:2147483000;text-shadow:0 0 3px #000;';
+      host.appendChild(el);
+    })();
+  </script>
+  <script>
+    // =====================================================================
     // HUD HELPER: hide the top-left buttons (Pause, USB port, 42, coins) while a menu,
     // pop-up or the USB Pocket is open. They come back while a USB is being dragged,
     // so it can still be dropped into the USB port.
@@ -23516,7 +23533,7 @@
       homePadHelpBtn.id = 'homePadHelpBtn';
       homePadHelpBtn.type = 'button';
       homePadHelpBtn.className = 'pixel-btn-green uppercase cursor-pointer';
-      homePadHelpBtn.style.cssText = 'display:none;position:absolute;right:2.5%;bottom:4%;padding:6px 12px;font-size:12px;z-index:6;';
+      homePadHelpBtn.style.cssText = 'display:none;position:absolute;right:2.5%;bottom:6%;padding:6px 12px;font-size:12px;z-index:6;';
       if (homeOverlayEl) {
         homeOverlayEl.appendChild(homePadHelpBtn);
         homeOverlayEl.appendChild(homePadHelp);
