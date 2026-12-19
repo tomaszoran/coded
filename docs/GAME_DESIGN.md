@@ -6,8 +6,9 @@ Authoritative record of all gameplay rules, 12 levels, cosmetics, seasonal modes
 
 ## 1. Screens, Controls & Core Loop
 
-- **Home Screen:** Animated background (slow 60s falling green `0`/`1` digits with rare blue `3`, yellow `5`, grey `9`; or falling snow in Christmas Mode) with **PLAY**, **SETTINGS**, and **CHRISTMAS / 0101** toggle buttons.
-- **Pause Menu (Top-Left Pause Button):** Freezes simulation and shows **RESUME**, **SETTINGS**, and **QUIT** (back to Home Screen).
+- **Home Screen:** Animated background (slow 60s falling green `0`/`1` digits with rare blue `3`, yellow `5`, grey `9`; or falling snow in Christmas Mode) with **PLAY**, **SETTINGS**, **CHRISTMAS / 0101** toggle, and **FULLSCREEN** buttons.
+- **Pause Menu (Top-Left Pause Button):** Freezes simulation and shows **RESUME**, **SETTINGS**, **FULLSCREEN**, and **QUIT** (back to Home Screen).
+- **Fullscreen:** **FULLSCREEN** button on the Home Screen and in the Pause Menu puts the whole page into browser fullscreen; `#place` grows to the largest 16:9 box that fits (black bars if the screen is not 16:9). Label switches to **EXIT FULLSCREEN**; `Esc` also leaves fullscreen. 5 languages (`fullscreen` / `exitFullscreen`). Needs a mouse click or key press (browsers don't allow fullscreen from a controller button alone).
 - **Side-View Core Loop (Levels 1–10):** Rip the hanging **USB-C Key** (or Candy Cane in Christmas Mode), unlock the **PC Chest** (`Space` with USB-C in hand and no other weapon selected), claim items/upgrades, and touch the **green portal light** (or golden spark beam in Christmas Mode) to advance.
 - **Controls:**
   - `A` / `D` or `←` / `→`: Move left/right (`Shift` to run)
