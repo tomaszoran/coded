@@ -16121,10 +16121,21 @@
       lastSeenLevelForCheckpoint = 1;
       pendingCheckpointToast = false;
       runWasWon = false;
+      levelStartSnapshot = null;
+      levelStartSnapshotLevel = 0;
     }
 
+    // Sister Mode (Settings): losing all lives sends you back to the START of the level you died in
+    // (with what you had when you entered it) instead of Level 1 / the last checkpoint.
+    let levelStartSnapshot = null;
+    let levelStartSnapshotLevel = 0;
+
     function saveCheckpointSnapshot() {
-      checkpointSnapshot = {
+      checkpointSnapshot = makeProgressSnapshot();
+    }
+
+    function makeProgressSnapshot() {
+      return {
         coins,
         hasEarnedFirstCoin,
         revives,
@@ -16145,8 +16156,16 @@
       };
     }
 
+    function sisterRespawnAvailable() {
+      return sisterModeEnabled && !runWasWon && levelStartSnapshot && levelStartSnapshotLevel >= 1;
+    }
+
     // Called every simulation step: notices when you enter a new checkpoint level.
     function checkForCheckpointReached() {
+      if (currentLevel !== levelStartSnapshotLevel && !isGameOver) {
+        levelStartSnapshotLevel = currentLevel;
+        levelStartSnapshot = makeProgressSnapshot();
+      }
       if (currentLevel !== lastSeenLevelForCheckpoint) {
         lastSeenLevelForCheckpoint = currentLevel;
         if (CHECKPOINT_LEVELS.includes(currentLevel) && currentLevel > checkpointLevel) {
@@ -16170,17 +16189,23 @@
 
     function updateTryAgainLabel() {
       const t = GAME_TRANSLATIONS[currentLanguage] || GAME_TRANSLATIONS.en;
-      if (checkpointLevel > 1 && checkpointSnapshot && !runWasWon) {
+      if (sisterRespawnAvailable()) {
+        tryAgainBtn.textContent = `${t.backToLevel || 'BACK TO LEVEL'} ${levelStartSnapshotLevel}`;
+      } else if (checkpointLevel > 1 && checkpointSnapshot && !runWasWon) {
         tryAgainBtn.textContent = `${t.backToLevel || 'BACK TO LEVEL'} ${checkpointLevel}`;
       } else {
         tryAgainBtn.textContent = t.tryAgain;
       }
     }
 
-    function restartFromCheckpoint() {
-      const snap = checkpointSnapshot;
-      const cpLevel = checkpointLevel;
+    function restartFromCheckpoint(snapOverride, levelOverride) {
+      const snap = snapOverride || checkpointSnapshot;
+      const cpLevel = levelOverride || checkpointLevel;
+      const keepCpLevel = checkpointLevel;
+      const keepCpSnap = checkpointSnapshot;
       restartToLevel1();
+      checkpointLevel = keepCpLevel;
+      checkpointSnapshot = keepCpSnap;
       coins = snap.coins;
       hasEarnedFirstCoin = snap.hasEarnedFirstCoin;
       revives = snap.revives;
@@ -16205,14 +16230,18 @@
       updateCoinsUI();
       // Mark as already seen so arriving back here doesn't save a new snapshot.
       lastSeenLevelForCheckpoint = cpLevel;
-      switchToLevelImmediately(cpLevel);
+      levelStartSnapshotLevel = cpLevel;
+      levelStartSnapshot = snap;
+      if (cpLevel > 1) switchToLevelImmediately(cpLevel);
       renderInventoryUI();
       updateCoinsUI();
     }
 
     function handleTryAgainClick(e) {
       if (e) e.stopPropagation();
-      if (checkpointLevel > 1 && checkpointSnapshot && !runWasWon) {
+      if (sisterRespawnAvailable()) {
+        restartFromCheckpoint(levelStartSnapshot, levelStartSnapshotLevel);
+      } else if (checkpointLevel > 1 && checkpointSnapshot && !runWasWon) {
         restartFromCheckpoint();
       } else {
         clearCheckpoint();
@@ -23368,7 +23397,7 @@
     // version the browser is showing (helps rule out an old cached copy).
     // Update GAME_VERSION with every release / test build.
     // =====================================================================
-    const GAME_VERSION = 'v1.9 · build 2026-12-20 10:50';
+    const GAME_VERSION = 'v1.10 · build 2026-12-20 11:10';
     (() => {
       const host = document.getElementById('place') || document.body;
       const el = document.createElement('div');
