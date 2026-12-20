@@ -15845,6 +15845,14 @@
         ballAlive = false;
         squareAlive = false;
         configureUsbcForLevel(currentLevel);
+        if (currentLevel === 5) {
+          // Level 5 has no hanging USB-C: normally you bring it from the Level 4 fall.
+          // When you start here (checkpoint, level code), you already hold the USB-C key so you can open the PC and aren't stuck!
+          usbcRipped = true;
+          hasUsbc = true;
+          equippedItem = null;
+          usbcPlugGroup.classList.add('hidden');
+        }
       }
 
       x = currentLevel === 12 ? (40 - FIG_W * 0.5) : (levelHasGreyRectAndZipline() ? 40 - FIG_W * 0.5 : 4);
@@ -23307,7 +23315,7 @@
     // version the browser is showing (helps rule out an old cached copy).
     // Update GAME_VERSION with every release / test build.
     // =====================================================================
-    const GAME_VERSION = 'v1.7 · build 2026-12-20 10:30';
+    const GAME_VERSION = 'v1.8 · build 2026-12-20 10:20';
     (() => {
       const host = document.getElementById('place') || document.body;
       const el = document.createElement('div');
