@@ -23026,7 +23026,7 @@
     // version the browser is showing (helps rule out an old cached copy).
     // Update GAME_VERSION with every release / test build.
     // =====================================================================
-    const GAME_VERSION = 'v1.4 · build 2026-12-19 19:50';
+    const GAME_VERSION = 'v1.4 · build 2026-12-20 09:50';
     (() => {
       const host = document.getElementById('place') || document.body;
       const el = document.createElement('div');
@@ -23155,7 +23155,7 @@
       const DEADZONE = 0.3;
       const CURSOR_SPEED = 900; // px per second at full stick tilt
       const CLICKABLE_SELECTOR =
-        'button, [role="button"], .cursor-pointer, .cursor-grab, .lang-choice-btn, input[type="range"]';
+        'button, [role="button"], .cursor-pointer, .cursor-grab, .lang-choice-btn, input[type="range"], .pixel-item-card.selectable';
 
       const heldKeys = {}; // code -> true while the controller is holding that key
       let prevButtons = [];
@@ -23301,7 +23301,8 @@
       }
       function renderCursor() {
         if (typeof renderFocusRing === 'function') renderFocusRing();
-        cursorEl.style.display = cursorVisible && anyPadConnected ? 'block' : 'none';
+        // In menus only the yellow frame shows which button is picked (no green arrow)
+        cursorEl.style.display = cursorVisible && anyPadConnected && !isMenuMode() ? 'block' : 'none';
         cursorEl.style.transform = `translate(${cursorX}px, ${cursorY}px)`;
       }
 
