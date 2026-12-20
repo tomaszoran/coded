@@ -4157,6 +4157,17 @@
         </button>
       </div>
 
+      <!-- Sister Mode Toggle (full width): when ON, just touching the hanging USB-C / Candy Cane rips it off -->
+      <div class="w-full max-w-[500px] mb-3">
+        <button
+          id="settingsSisterBtn"
+          type="button"
+          class="h-11 w-full bg-[#111318] hover:bg-[#00ff41] hover:text-black border-2 border-[#00ff41] rounded px-3 flex items-center justify-center font-mono font-black text-xs sm:text-sm text-[#00ff41] tracking-wider uppercase cursor-pointer shadow-[3px_3px_0_#005916] transition-colors"
+        >
+          SISTER MODE: OFF
+        </button>
+      </div>
+
       <!-- 2-Column Layout:
            Row 1: FPS (Left) | FOV (Right)
            Row 2: Sharpness (Left) | Brightness (Right)
@@ -5236,6 +5247,7 @@
     const closeLevelHintBtn = document.getElementById('closeLevelHintBtn');
     const settingsGiveTakeBtn = document.getElementById('settingsGiveTakeBtn');
     const settings8BitBtn = document.getElementById('settings8BitBtn');
+    const settingsSisterBtn = document.getElementById('settingsSisterBtn');
     const settingsLanguageBtn = document.getElementById('settingsLanguageBtn');
     const settingsLanguagePanel = document.getElementById('settingsLanguagePanel');
     const settingsLangPanelTitle = document.getElementById('settingsLangPanelTitle');
@@ -7397,6 +7409,7 @@
     const MAX_LEVEL = 12;
     const UNLIMITED_FPS_SENTINEL = 241;
     let eightBitModeEnabled = false;
+    let sisterModeEnabled = false; // Settings: touching the USB-C / Candy Cane rips it off
     function levelHasBall(l = currentLevel) { return l === 1 || l === 3 || l === 6 || l === 7; }
     function levelHasSquare(l = currentLevel) { return l === 2 || l === 3 || l === 7 || l === 9; }
     function levelHasTriangle(l = currentLevel) { return l === 6 || l === 7 || l === 10; }
@@ -12655,7 +12668,7 @@
         level4UsbcTries += 1;
         // Level 4: the USB-C rips off on the FIRST pull (v1.4; was 3 unsuccessful rips before).
         // The challenge is reaching it with a double jump, see the Level 4 helper below.
-        if (!hackState.usbcOneRip && level4UsbcTries <= LEVEL4_FAILED_RIPS) {
+        if (!hackState.usbcOneRip && !sisterModeEnabled && level4UsbcTries <= LEVEL4_FAILED_RIPS) {
           // Tries 1-3: Ram the USB-C (sparks + glitch, no wiggle), then fall!
           // Since you didn't rip it off yet, the selected item in your hand does NOT unselect,
           // and you are knocked down so you HAVE to fall and jump again to try again!
@@ -12706,7 +12719,7 @@
       if (currentLevel === 10 || currentLevel === 11 || currentLevel === 12 || currentLevel === 27 || currentLevel === 29) {
         level10UsbcTries += 1;
         const requiredFailedTries = (currentLevel === 12 || currentLevel === 27) ? 4 : 3;
-        if (!hackState.usbcOneRip && level10UsbcTries <= requiredFailedTries) {
+        if (!hackState.usbcOneRip && !sisterModeEnabled && level10UsbcTries <= requiredFailedTries) {
           // Small upward/hovering recoil at Y:20 so you can click it 4 times in the air above the Y:50 horizontal laser!
           canTryUsbcThisJump = true;
           vy = Math.max(vy, 42);
@@ -20310,6 +20323,14 @@
             if (!isPlayerTouchingUnrippedUsbc()) {
               level4RamLatched = false;
             }
+            // Sister Mode (Settings): just touching the hanging USB-C / Candy Cane rips it off at once,
+            // no click, no jump and no extra failed rips needed.
+            if (sisterModeEnabled && !usbcRipped && level4CutscenePhase === null && isPlayerTouchingUnrippedUsbc()) {
+              isHoldingUsbc = false;
+              holdingRippedWire = false;
+              usbcGrabHoldTime = 0;
+              performUsbcRipOnClick();
+            }
           }
 
           // Spacebar unlocks the chest when holding USB-C (with no weapon in hand), OR on Level 13 when the chest at X:20 is already unlocked & closed!
@@ -22731,6 +22752,27 @@
       }
     }
 
+    function applySisterMode() {
+      if (!settingsSisterBtn) return;
+      const t = GAME_TRANSLATIONS[currentLanguage] || GAME_TRANSLATIONS.en;
+      settingsSisterBtn.textContent = sisterModeEnabled ? t.sisterOn : t.sisterOff;
+      settingsSisterBtn.style.backgroundColor = sisterModeEnabled ? (isChristmasMode ? '#ffffff' : '#00ff41') : '#111318';
+      settingsSisterBtn.style.color = sisterModeEnabled ? '#000000' : (isChristmasMode ? '#ffffff' : '#00ff41');
+    }
+
+    try {
+      sisterModeEnabled = localStorage.getItem('pwf_sister_mode') === '1';
+    } catch (_) {}
+
+    if (settingsSisterBtn) {
+      settingsSisterBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        sisterModeEnabled = !sisterModeEnabled;
+        try { localStorage.setItem('pwf_sister_mode', sisterModeEnabled ? '1' : '0'); } catch (_) {}
+        applySisterMode();
+      });
+    }
+
     try {
       eightBitModeEnabled = localStorage.getItem('pwf_eight_bit_mode') === '1';
     } catch (_) {}
@@ -22758,6 +22800,8 @@
         exitFullscreen: 'EXIT FULLSCREEN',
         eightBitOn: '8-BIT: ON',
         eightBitOff: '8-BIT: OFF',
+        sisterOn: 'SISTER MODE: ON',
+        sisterOff: 'SISTER MODE: OFF',
         language: 'Language',
         selectLang: 'SELECT LANGUAGE',
         helper: 'Helper',
@@ -22841,6 +22885,8 @@
         exitFullscreen: '退出全屏',
         eightBitOn: '8位模式: 开',
         eightBitOff: '8位模式: 关',
+        sisterOn: '妹妹模式: 开',
+        sisterOff: '妹妹模式: 关',
         language: '语言',
         selectLang: '选择语言',
         helper: '辅助',
@@ -22924,6 +22970,8 @@
         exitFullscreen: 'MODO VENTANA',
         eightBitOn: '8-BIT: SÍ',
         eightBitOff: '8-BIT: NO',
+        sisterOn: 'MODO HERMANA: SÍ',
+        sisterOff: 'MODO HERMANA: NO',
         language: 'Idioma',
         selectLang: 'SELECCIONAR IDIOMA',
         helper: 'Ayuda',
@@ -23007,6 +23055,8 @@
         exitFullscreen: 'FENSTERMODUS',
         eightBitOn: '8-BIT: AN',
         eightBitOff: '8-BIT: AUS',
+        sisterOn: 'SCHWESTER-MODUS: AN',
+        sisterOff: 'SCHWESTER-MODUS: AUS',
         language: 'Sprache',
         selectLang: 'SPRACHE WÄHLEN',
         helper: 'Helfer',
@@ -23090,6 +23140,8 @@
         exitFullscreen: 'ZPĚT DO OKNA',
         eightBitOn: '8-BIT: ZAP',
         eightBitOff: '8-BIT: VYP',
+        sisterOn: 'SESTRA MÓD: ZAP',
+        sisterOff: 'SESTRA MÓD: VYP',
         language: 'Jazyk',
         selectLang: 'VYBRAT JAZYK',
         helper: 'Pomocník',
@@ -23258,6 +23310,7 @@
       }
 
       applyEightBitMode();
+      applySisterMode();
       if (typeof renderQuestShopUI === 'function') renderQuestShopUI();
       if (typeof syncFpsCapUI === 'function') syncFpsCapUI();
 
@@ -23315,7 +23368,7 @@
     // version the browser is showing (helps rule out an old cached copy).
     // Update GAME_VERSION with every release / test build.
     // =====================================================================
-    const GAME_VERSION = 'v1.8 · build 2026-12-20 10:20';
+    const GAME_VERSION = 'v1.9 · build 2026-12-20 10:50';
     (() => {
       const host = document.getElementById('place') || document.body;
       const el = document.createElement('div');
