@@ -21,6 +21,7 @@
 | `<script>` — Level 12 Campfire Defense Engine | `21391–21767` | `spawnLevel12CampfireWorld()`, `updateLvl12CampfireFloorColor()`, `updateLvl12HudBars()`, self-contained Ball/Square/Triangle SVGs, `updateLevel12CampfireWorld()`, `checkSwordHitsLevel12()`, `checkBombHitsLevel12()`. |
 | `<script>` — Give / Take System | `21768–22339` | Persistent `PC-XXXX-XX` trade code, `BroadcastChannel` + `localStorage` mailbox + cross-device packet import/export, slider/checkbox selection, `GIVE ALL`, `[G]` transfer. |
 | `<script>` — 8-Bit Mode & 5-Language i18n Engine | `22340–22850` | `applyEightBitMode()`, `GAME_TRANSLATIONS` (`en`, `zh`, `es`, `de`, `cs`), `applyGameLanguage(langCode)`, startup initialization. |
+| Second `<script>` — Level 4 Helper | before the gamepad script | IIFE that shows `#level4DoubleJumpSign` inside `#world` on Level 4 until the USB-C is ripped, and opens the ceiling hint monitor once after 20 s of unpaused play. |
 | Second `<script>` — Gamepad / Controller Support | `22852–23312` | Self-contained IIFE: polls `navigator.getGamepads()` every frame and turns controller input into synthetic `KeyboardEvent`s (`W/A/S/D`, `Shift`, `Space`, `F`, `Z`, `E/R/T`, `Escape`) and `PointerEvent`s (virtual cursor `#gamepadCursor`, click / drag / double-click). `isMenuMode()` switches between gameplay mapping and menu-cursor mapping. Toast `#gamepadToast` uses `padConnected` / `padDisconnected` translations. Line numbers above this row are approximate after v1.1 (Guide + translations each gained 1–2 lines). |
 
 ---
