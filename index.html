@@ -3614,7 +3614,7 @@
           id="usbPocketPopup"
           class="hidden absolute top-14 left-1/2 -translate-x-1/2 bg-[#0d1117] border-2 border-[#00a2ff] rounded-md p-2 shadow-[0_6px_16px_rgba(0,0,0,0.9)] flex items-center gap-3 z-50"
         >
-          <div class="flex flex-col items-center gap-1">
+          <div id="pocketWhiteItemWrap" class="flex flex-col items-center gap-1">
             <div class="w-11 h-7 bg-[#181c24] border border-white rounded p-1 flex items-center justify-center">
               <svg viewBox="0 0 44 22" class="w-full h-full">
                 <rect x="2" y="3" width="28" height="16" rx="3" fill="#ffffff" stroke="#090a0c" stroke-width="2" />
@@ -3626,7 +3626,7 @@
             </div>
             <span class="font-mono font-black text-xs text-white leading-none">1</span>
           </div>
-          <div class="flex flex-col items-center gap-1">
+          <div id="pocketBlueItemWrap" class="flex flex-col items-center gap-1">
             <div class="w-11 h-7 bg-[#181c24] border border-[#00a2ff] rounded p-1 flex items-center justify-center">
               <svg viewBox="0 0 44 22" class="w-full h-full">
                 <rect x="2" y="3" width="28" height="16" rx="3" fill="#0088ff" stroke="#090a0c" stroke-width="2" />
@@ -23307,7 +23307,7 @@
     // version the browser is showing (helps rule out an old cached copy).
     // Update GAME_VERSION with every release / test build.
     // =====================================================================
-    const GAME_VERSION = 'v1.6 · build 2026-12-20 09:55';
+    const GAME_VERSION = 'v1.7 · build 2026-12-20 10:30';
     (() => {
       const host = document.getElementById('place') || document.body;
       const el = document.createElement('div');
@@ -23436,7 +23436,7 @@
       const DEADZONE = 0.3;
       const CURSOR_SPEED = 900; // px per second at full stick tilt
       const CLICKABLE_SELECTOR =
-        'button, [role="button"], .cursor-pointer, .cursor-grab, .lang-choice-btn, input[type="range"], .pixel-item-card.selectable';
+        'button, [role="button"], .cursor-pointer, .cursor-grab, .lang-choice-btn, input[type="range"], .pixel-item-card.selectable, #pocketWhiteItemWrap, #pocketBlueItemWrap, #usbPortBadge, #questBtn, #invSlotUsb';
 
       const heldKeys = {}; // code -> true while the controller is holding that key
       let prevButtons = [];
@@ -23590,8 +23590,10 @@
       // ---------- Menu helpers: find buttons on screen ----------
       function getVisibleClickables() {
         const out = [];
+        const hudOnly = (hudMode || usbPocketOpen) && !hudRealMenuOpen();
         document.querySelectorAll(CLICKABLE_SELECTOR).forEach((el) => {
           if (el === place || el.disabled) return;
+          if (hudOnly && !el.closest(HUD_SCOPE)) return;
           const r = el.getBoundingClientRect();
           if (r.width < 4 || r.height < 4) return;
           const cx = r.left + r.width / 2;
@@ -23736,11 +23738,11 @@
 
       // ---------- Home Screen: controller picture with the controls (only while a pad is connected) ----------
       const PAD_HELP = {
-        en: { move: 'Move', jump: 'Jump', attack: 'Attack / bomb / pizza', chest: 'Open chest', chestRip: 'Open chest / rip USB-C', shield: 'Shield', prev: 'Previous item', next: 'Next item', away: 'Put item away', click: 'Cursor click', cursor: 'Cursor', pause: 'Pause', skill: 'Skin ability (press)', menu: 'MENUS: stick / D-pad pick · A = OK · B = back', title: 'CONTROLLER' },
-        zh: { move: '移动', jump: '跳跃', attack: '攻击 / 炸弹 / 披萨', chest: '打开宝箱', chestRip: '打开宝箱 / 扯下 USB-C', shield: '护盾', prev: '上一个物品', next: '下一个物品', away: '收起物品', click: '光标点击', cursor: '光标', pause: '暂停', skill: '皮肤技能（按下）', menu: '菜单：摇杆 / 方向键选择 · A = 确定 · B = 返回', title: '手柄' },
-        es: { move: 'Mover', jump: 'Saltar', attack: 'Atacar / bomba / pizza', chest: 'Abrir cofre', chestRip: 'Abrir cofre / arrancar USB-C', shield: 'Escudo', prev: 'Objeto anterior', next: 'Objeto siguiente', away: 'Guardar objeto', click: 'Clic del cursor', cursor: 'Cursor', pause: 'Pausa', skill: 'Habilidad (pulsar)', menu: 'MENÚS: stick / cruceta eligen · A = OK · B = atrás', title: 'MANDO' },
-        de: { move: 'Bewegen', jump: 'Springen', attack: 'Angriff / Bombe / Pizza', chest: 'Truhe öffnen', chestRip: 'Truhe öffnen / USB-C abreißen', shield: 'Schild', prev: 'Vorheriges Item', next: 'Nächstes Item', away: 'Item wegstecken', click: 'Cursor-Klick', cursor: 'Cursor', pause: 'Pause', skill: 'Skin-Fähigkeit (drücken)', menu: 'MENÜS: Stick / Steuerkreuz wählen · A = OK · B = zurück', title: 'CONTROLLER' },
-        cs: { move: 'Pohyb', jump: 'Skok', attack: 'Útok / bomba / pizza', chest: 'Otevřít truhlu', chestRip: 'Otevřít truhlu / utrhnout USB-C', shield: 'Štít', prev: 'Předchozí věc', next: 'Další věc', away: 'Schovat věc', click: 'Klik kurzorem', cursor: 'Kurzor', pause: 'Pauza', skill: 'Schopnost skinu (zmáčknout)', menu: 'MENU: páčka / šipky vybírají · A = OK · B = zpět', title: 'OVLADAČ' },
+        en: { move: 'Move', jump: 'Jump', attack: 'Attack / bomb / pizza', chest: 'Open chest', chestRip: 'Open chest / rip USB-C', shield: 'Shield', prev: 'Previous item', next: 'Next item', away: 'Put item away', click: 'Cursor click', cursor: 'Cursor', pause: 'Pause', skill: 'Skin ability (press)', hud: 'Top bar: 42 / pocket / USB', menu: 'MENUS: stick / D-pad pick · A = OK · B = back', title: 'CONTROLLER' },
+        zh: { move: '移动', jump: '跳跃', attack: '攻击 / 炸弹 / 披萨', chest: '打开宝箱', chestRip: '打开宝箱 / 扯下 USB-C', shield: '护盾', prev: '上一个物品', next: '下一个物品', away: '收起物品', click: '光标点击', cursor: '光标', pause: '暂停', skill: '皮肤技能（按下）', hud: '顶部栏：42 / 口袋 / USB', menu: '菜单：摇杆 / 方向键选择 · A = 确定 · B = 返回', title: '手柄' },
+        es: { move: 'Mover', jump: 'Saltar', attack: 'Atacar / bomba / pizza', chest: 'Abrir cofre', chestRip: 'Abrir cofre / arrancar USB-C', shield: 'Escudo', prev: 'Objeto anterior', next: 'Objeto siguiente', away: 'Guardar objeto', click: 'Clic del cursor', cursor: 'Cursor', pause: 'Pausa', skill: 'Habilidad (pulsar)', hud: 'Barra: 42 / bolsillo / USB', menu: 'MENÚS: stick / cruceta eligen · A = OK · B = atrás', title: 'MANDO' },
+        de: { move: 'Bewegen', jump: 'Springen', attack: 'Angriff / Bombe / Pizza', chest: 'Truhe öffnen', chestRip: 'Truhe öffnen / USB-C abreißen', shield: 'Schild', prev: 'Vorheriges Item', next: 'Nächstes Item', away: 'Item wegstecken', click: 'Cursor-Klick', cursor: 'Cursor', pause: 'Pause', skill: 'Skin-Fähigkeit (drücken)', hud: 'Leiste: 42 / Tasche / USB', menu: 'MENÜS: Stick / Steuerkreuz wählen · A = OK · B = zurück', title: 'CONTROLLER' },
+        cs: { move: 'Pohyb', jump: 'Skok', attack: 'Útok / bomba / pizza', chest: 'Otevřít truhlu', chestRip: 'Otevřít truhlu / utrhnout USB-C', shield: 'Štít', prev: 'Předchozí věc', next: 'Další věc', away: 'Schovat věc', click: 'Klik kurzorem', cursor: 'Kurzor', pause: 'Pauza', skill: 'Schopnost skinu (zmáčknout)', hud: 'Horní lišta: 42 / kapsa / USB', menu: 'MENU: páčka / šipky vybírají · A = OK · B = zpět', title: 'OVLADAČ' },
       };
       function padHelpSvg(nintendo) {
         const lang = typeof currentLanguage === 'string' ? currentLanguage : 'en';
@@ -23793,6 +23795,7 @@
   ${line(472, 118, 462, 240)}${label(466, 248, 'start', face.left[0], face.left[1])}
   ${line(445, 155, 570, 170)}${label(574, 174, 'start', '◉', t.cursor + ' · ' + t.skill)}
   ${line(420, 90, 430, 20)}${label(432, 16, 'start', L[2], t.pause)}
+  ${line(340, 90, 330, 20)}${label(326, 16, 'end', nintendo ? '−' : 'BACK', t.hud)}
 </svg>`;
       }
       // Full-screen picture over the Home Screen. Opens by itself the first time a controller is
@@ -23893,8 +23896,66 @@
             giveTakeModalOpen ||
             christmasMonitorOpen ||
             isGameOver ||
-            usbPocketOpen
+            usbPocketOpen ||
+            hudMode
         );
+      }
+
+      // ---------- HUD mode ("−" / BACK while playing) ----------
+      // The yellow frame jumps between the HUD buttons (Pause, USB port, 42, Pocket / USB slot,
+      // items, a USB summoned on screen). A clicks. A on a USB picks it up and carries it to the
+      // USB port, A again plugs it in, B puts it back. "−" or B leaves HUD mode.
+      let hudMode = false;
+      let carryingUsb = false;
+      const HUD_SCOPE = '#hudTopLeft, #inventoryBar, #summonedScreenUsb';
+      const POCKET_ITEMS = { pocketWhiteItemWrap: 'white', pocketBlueItemWrap: 'blue' };
+      function hudRealMenuOpen() {
+        return Boolean(
+          isOnHomeScreen || pauseMenuOpen || guideModalOpen || questShopModalOpen || chestModalOpen ||
+            hackingBoardOpen || giveTakeModalOpen || christmasMonitorOpen || isGameOver
+        );
+      }
+      function cursorToElement(el) {
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        if (r.width <= 0) return;
+        cursorVisible = true;
+        moveCursor(r.left + r.width / 2 - cursorX, r.top + r.height / 2 - cursorY);
+      }
+      function startCarry() {
+        carryingUsb = true;
+        const port = document.getElementById('usbPortBadge');
+        // The port is in the top-left HUD, which shows again while a USB is dragged
+        requestAnimationFrame(() => cursorToElement(port));
+      }
+      function finishCarry(plug) {
+        if (!carryingUsb) return;
+        carryingUsb = false;
+        if (!plug) {
+          // Drop it far away from the port = nothing happens, the USB stays in your inventory
+          cursorX = 1;
+          cursorY = 1;
+        }
+        cursorRelease();
+        if (plug) hudMode = false;
+      }
+      function hudPick() {
+        const el = elementAtCursor();
+        const item = el && el.closest('#pocketWhiteItemWrap, #pocketBlueItemWrap');
+        if (item) {
+          const type = POCKET_ITEMS[item.id];
+          if ((type === 'white' && !whiteUsbInInventory) || (type === 'blue' && !blueUsbInInventory)) return;
+          usbPocketOpen = false;
+          renderInventoryUI();
+          startDraggingUsbOfType({ stopPropagation() {}, clientX: cursorX, clientY: cursorY }, type);
+          if (isDraggingWhiteUsb) {
+            cursorPressed = true; // the carry ends with a normal pointerup at the port
+            startCarry();
+          }
+          return;
+        }
+        cursorPress();
+        if (isDraggingWhiteUsb) startCarry();
       }
 
       // LB / RB: cycle Sword -> Bomb -> Pizza -> nothing (uses the existing E / R / T keys)
@@ -24479,6 +24540,11 @@
             return;
           }
 
+          if (hudMode && (hudRealMenuOpen() || !canOpenSettings())) {
+            finishCarry(false);
+            hudMode = false;
+          }
+          if (carryingUsb && !isDraggingWhiteUsb) carryingUsb = false;
           const menu = isMenuMode();
           if (menu !== wasMenuMode) {
             // Switching between playing and a menu: let go of everything held
@@ -24495,7 +24561,7 @@
           }
 
           // Letting go of every "click" button ends a cursor click / drag (also across menu <-> game)
-          if (cursorPressed && !pressed[CONFIRM] && !pressed[BTN.LT] && !pressed[BTN.X]) cursorRelease();
+          if (cursorPressed && !carryingUsb && !pressed[CONFIRM] && !pressed[BTN.LT] && !pressed[BTN.X]) cursorRelease();
 
           // Curve gives fine control near the centre of the stick
           const curve = (v) => Math.sign(v) * v * v;
@@ -24517,12 +24583,28 @@
             if (justDown(BTN.DOWN)) snapCursorInDirection(0, 1);
             if (justDown(BTN.LEFT)) snapCursorInDirection(-1, 0);
             if (justDown(BTN.RIGHT)) snapCursorInDirection(1, 0);
-            if (justDown(CONFIRM) || justDown(BTN.LT) || justDown(BTN.X)) cursorPress();
+            const clickNow = justDown(CONFIRM) || justDown(BTN.LT) || justDown(BTN.X);
+            const hudOnly = (hudMode || usbPocketOpen) && !hudRealMenuOpen();
+            if (hudOnly) {
+              if (clickNow) {
+                if (carryingUsb) finishCarry(true);
+                else hudPick();
+              }
+              if (justDown(BACK_BTN) || justDown(BTN.BACK)) {
+                if (carryingUsb) finishCarry(false);
+                else if (usbPocketOpen) {
+                  usbPocketOpen = false;
+                  renderInventoryUI();
+                } else hudMode = false;
+              }
+            } else {
+              if (clickNow) cursorPress();
+              if (justDown(BACK_BTN)) tapKey('Escape', 'Escape');
+            }
             if (justDown(BTN.RT) && usbPocketOpen) {
               usbPocketOpen = false;
               renderInventoryUI();
             }
-            if (justDown(BACK_BTN)) tapKey('Escape', 'Escape');
             if (justDown(BTN.LB)) nudgeSliderAtCursor(-1);
             if (justDown(BTN.RB)) nudgeSliderAtCursor(1);
             if (justDown(BTN.START)) pressStart();
@@ -24574,6 +24656,14 @@
             }
             if (justDown(BTN.RB)) cycleItem(1);
             if (justDown(BTN.START)) pressStart();
+            // − (Nintendo) / BACK: HUD mode to reach Pause, USB port, 42 and the Pocket
+            if (justDown(BTN.BACK) && canOpenSettings()) {
+              hudMode = true;
+              releaseAllKeys();
+              const start = document.getElementById('invSlotUsb');
+              const startOk = start && start.offsetParent !== null && start.getBoundingClientRect().width > 0;
+              cursorToElement(startOk ? start : document.getElementById('questBtn'));
+            }
           }
           prevButtons = pressed.map((v, i) => v && !suppressedButtons[i]);
         } else if (anyPadConnected) {
