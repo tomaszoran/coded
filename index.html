@@ -9158,6 +9158,8 @@
       return flameBoostTimer > 0 && isExclusiveSkinActive();
     }
 
+    var wasExclusiveSkinActiveForLives = false;
+
     function getMaxLives() {
       return isExclusiveSkinActive() ? 4 : 3;
     }
@@ -9314,11 +9316,14 @@
 
       const isExclusiveFrostNow = isExclusiveSkinActive();
       if (!isExclusiveFrostNow) {
-        if (!isGameOver && deathCutscenePhase === null && hitsTaken >= 3) {
+        // Only when you take OFF the 4-life Santa Skin: keep at least 1 life left.
+        // (Before, this ran on every hit, so losing your last life put you back to 1 life and you could never die!)
+        if (wasExclusiveSkinActiveForLives && !isGameOver && deathCutscenePhase === null && hitsTaken >= 3) {
           hitsTaken = 2;
         }
         resetExclusiveSkinActiveEffects();
       }
+      wasExclusiveSkinActiveForLives = isExclusiveFrostNow;
 
       const updateDigitEls = (els) => {
         els.forEach((el, idx) => {
@@ -11145,7 +11150,9 @@
         hasStartedGameOnce = true;
         startIntroCutscene();
       } else {
+        clearCheckpoint();
         restartToLevel1();
+        updateTryAgainLabel();
         startIntroCutscene();
       }
       applyChristmasModeVisuals();
@@ -14397,6 +14404,7 @@
         inventoryBar.classList.add('hidden');
         gameOverScreen.classList.remove('hidden');
         tryAgainBtn.classList.add('invisible');
+        updateTryAgainLabel();
         updateCoinsUI();
 
         tryAgainTimer = setTimeout(() => {
@@ -15498,6 +15506,8 @@
           gameOverTitle.style.color = '#00ff41';
           gameOverTitle.style.textShadow = '4px 4px 0 #003b0f, -2px -2px 0 #000000';
           gameOverScreen.classList.remove('hidden');
+          runWasWon = true;
+          updateTryAgainLabel();
           tryAgainBtn.classList.remove('invisible');
           isGameOver = true;
           isTransitioningLevel = false;
@@ -16073,7 +16083,124 @@
     }
 
     tryAgainBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
-    tryAgainBtn.addEventListener('click', restartToLevel1);
+    // ===== RESPAWN CHECKPOINTS =====
+    // Reaching Level 5 or Level 9 saves a checkpoint and refills your lives.
+    // Losing all your lives (VIRUS SPRED) + TRY AGAIN sends you back to the last checkpoint
+    // with the coins, revives and upgrades you had when you reached it (not back to Level 1).
+    const CHECKPOINT_LEVELS = [5, 9];
+    let checkpointLevel = 0;
+    let checkpointSnapshot = null;
+    let lastSeenLevelForCheckpoint = 1;
+    let pendingCheckpointToast = false;
+    let runWasWon = false;
+
+    function clearCheckpoint() {
+      checkpointLevel = 0;
+      checkpointSnapshot = null;
+      lastSeenLevelForCheckpoint = 1;
+      pendingCheckpointToast = false;
+      runWasWon = false;
+    }
+
+    function saveCheckpointSnapshot() {
+      checkpointSnapshot = {
+        coins,
+        hasEarnedFirstCoin,
+        revives,
+        inventory: { ...inventory },
+        swordRangeMult,
+        swordDamage,
+        bombRangeX,
+        bombDamage,
+        swordUpgradeCount,
+        bombUpgradeCount,
+        pizzaSlicesCollected,
+        wholePizzaCount,
+        wholePizzaReady,
+        whiteUsbInInventory,
+        hasEverCollectedWhiteUsb,
+        blueUsbInInventory,
+        cubesKilledBeforeLvl5: questProgress.cubesKilledBeforeLvl5,
+      };
+    }
+
+    // Called every simulation step: notices when you enter a new checkpoint level.
+    function checkForCheckpointReached() {
+      if (currentLevel !== lastSeenLevelForCheckpoint) {
+        lastSeenLevelForCheckpoint = currentLevel;
+        if (CHECKPOINT_LEVELS.includes(currentLevel) && currentLevel > checkpointLevel) {
+          checkpointLevel = currentLevel;
+          saveCheckpointSnapshot();
+          // Lives refill at a checkpoint!
+          hitsTaken = 0;
+          oneLifeFpsReduction = 0;
+          oneLifeFpsTimer = 0;
+          questProgress.levelStartHitsTaken = 0;
+          applyGuySkinAndDigits();
+          pendingCheckpointToast = true;
+        }
+      }
+      if (pendingCheckpointToast && !isAnyAnimationActive() && !isGameOver) {
+        pendingCheckpointToast = false;
+        const t = GAME_TRANSLATIONS[currentLanguage] || GAME_TRANSLATIONS.en;
+        showWorldFloatingToast(t.checkpointReached || 'CHECKPOINT! LIVES REFILLED', '#00ff41', x + FIG_W * 0.5, y + FIG_H * 0.8);
+      }
+    }
+
+    function updateTryAgainLabel() {
+      const t = GAME_TRANSLATIONS[currentLanguage] || GAME_TRANSLATIONS.en;
+      if (checkpointLevel > 1 && checkpointSnapshot && !runWasWon) {
+        tryAgainBtn.textContent = `${t.backToLevel || 'BACK TO LEVEL'} ${checkpointLevel}`;
+      } else {
+        tryAgainBtn.textContent = t.tryAgain;
+      }
+    }
+
+    function restartFromCheckpoint() {
+      const snap = checkpointSnapshot;
+      const cpLevel = checkpointLevel;
+      restartToLevel1();
+      coins = snap.coins;
+      hasEarnedFirstCoin = snap.hasEarnedFirstCoin;
+      revives = snap.revives;
+      inventory = { ...snap.inventory };
+      swordRangeMult = snap.swordRangeMult;
+      swordDamage = snap.swordDamage;
+      bombRangeX = snap.bombRangeX;
+      bombDamage = snap.bombDamage;
+      swordUpgradeCount = snap.swordUpgradeCount;
+      bombUpgradeCount = snap.bombUpgradeCount;
+      pizzaSlicesCollected = snap.pizzaSlicesCollected;
+      wholePizzaCount = snap.wholePizzaCount;
+      wholePizzaReady = snap.wholePizzaReady;
+      whiteUsbInInventory = snap.whiteUsbInInventory;
+      hasEverCollectedWhiteUsb = snap.hasEverCollectedWhiteUsb;
+      blueUsbInInventory = snap.blueUsbInInventory;
+      questProgress.cubesKilledBeforeLvl5 = snap.cubesKilledBeforeLvl5;
+      applySwordUpgradeVisuals();
+      applyBombUpgradeVisuals();
+      hitsTaken = 0;
+      applyGuySkinAndDigits();
+      updateCoinsUI();
+      // Mark as already seen so arriving back here doesn't save a new snapshot.
+      lastSeenLevelForCheckpoint = cpLevel;
+      switchToLevelImmediately(cpLevel);
+      renderInventoryUI();
+      updateCoinsUI();
+    }
+
+    function handleTryAgainClick(e) {
+      if (e) e.stopPropagation();
+      if (checkpointLevel > 1 && checkpointSnapshot && !runWasWon) {
+        restartFromCheckpoint();
+      } else {
+        clearCheckpoint();
+        restartToLevel1();
+      }
+      updateTryAgainLabel();
+    }
+
+    tryAgainBtn.addEventListener('click', handleTryAgainClick);
 
     function triggerHitSequence(livesLostAmount = 1) {
       if (
@@ -16966,6 +17093,7 @@
       if (isOnHomeScreen || pauseMenuOpen || levelHintMonitorOpen || giveTakeModalOpen) {
         return;
       }
+      checkForCheckpointReached();
       if (itemSwitchCooldown > 0) {
         itemSwitchCooldown = Math.max(0, itemSwitchCooldown - dt);
       }
@@ -22640,6 +22768,8 @@
         yes: 'YES',
         no: 'NO',
         tryAgain: 'TRY AGAIN',
+        backToLevel: 'BACK TO LEVEL',
+        checkpointReached: 'CHECKPOINT! LIVES REFILLED',
         revive: 'REVIVE',
         gotIt: 'GOT IT [SPACE]',
         letsPlay: "LET'S PLAY!",
@@ -22721,6 +22851,8 @@
         yes: '确定',
         no: '取消',
         tryAgain: '再试一次',
+        backToLevel: '返回关卡',
+        checkpointReached: '检查点！生命已补满',
         revive: '复活',
         gotIt: '知道了 [SPACE]',
         letsPlay: '开始玩！',
@@ -22802,6 +22934,8 @@
         yes: 'SÍ',
         no: 'NO',
         tryAgain: 'REINTENTAR',
+        backToLevel: 'VOLVER AL NIVEL',
+        checkpointReached: '¡PUNTO DE CONTROL! VIDAS RECARGADAS',
         revive: 'REVIVIR',
         gotIt: 'ENTENDIDO [SPACE]',
         letsPlay: '¡A JUGAR!',
@@ -22883,6 +23017,8 @@
         yes: 'JA',
         no: 'NEIN',
         tryAgain: 'NOCHMAL',
+        backToLevel: 'ZURÜCK ZU LEVEL',
+        checkpointReached: 'CHECKPOINT! LEBEN AUFGEFÜLLT',
         revive: 'WIEDERBELEBEN',
         gotIt: 'VERSTANDEN [SPACE]',
         letsPlay: 'LOS GEHT’S!',
@@ -22964,6 +23100,8 @@
         yes: 'ANO',
         no: 'NE',
         tryAgain: 'ZKUSIT ZNOVU',
+        backToLevel: 'ZPĚT NA LEVEL',
+        checkpointReached: 'CHECKPOINT! ŽIVOTY DOPLNĚNY',
         revive: 'OŽIVIT',
         gotIt: 'ROZUMÍM [SPACE]',
         letsPlay: 'JDE SE HRÁT!',
@@ -23169,7 +23307,7 @@
     // version the browser is showing (helps rule out an old cached copy).
     // Update GAME_VERSION with every release / test build.
     // =====================================================================
-    const GAME_VERSION = 'v1.4 · build 2026-12-20 09:50';
+    const GAME_VERSION = 'v1.6 · build 2026-12-20 09:55';
     (() => {
       const host = document.getElementById('place') || document.body;
       const el = document.createElement('div');
