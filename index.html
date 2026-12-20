@@ -622,7 +622,8 @@
     class="relative w-full max-w-[640px] mx-auto aspect-video bg-[#000000] border border-[var(--border)] rounded-xl overflow-hidden shadow-sm outline-none cursor-pointer"
   >
     <!-- Top-Left Pause Button, USB Port, Quest Button (42) & Coin Counter (Appears after 1st Coin) -->
-    <div class="absolute top-[4%] left-[2.5%] z-[60] flex items-center gap-2">
+    <!-- Hidden while a menu, pop-up or the USB Pocket is open (v1.4, see the HUD helper script) -->
+    <div id="hudTopLeft" class="absolute top-[4%] left-[2.5%] z-[60] flex items-center gap-2">
       <button
         id="settingsBtn"
         type="button"
@@ -4242,7 +4243,7 @@
           <div><span class="text-[#ffe600] font-bold">Left Click (in air on USB-C)</span>: Click to rip USB-C into your hand. Hold to hug the USB-C or hold the ripped wire from the side with one visible hand.</div>
           <div><span class="text-[#ffe600] font-bold">SPACE</span>: Unlock PC Chest when holding USB-C. Then <span class="text-[#00ff41] font-bold">jump straight into the green light portal</span> to teleport!</div>
           <div><span class="text-[#ffe600] font-bold">E / R / T</span>: Equip or unequip Sword, Bomb, or Pizza (0.2s switch cooldown). Change skins in the <span class="text-[#00ff41] font-bold">42 &rarr; SKIN</span> menu!</div>
-          <div><span class="text-[#ffe600] font-bold">CONTROLLER</span>: Left stick / D-pad move, A jump, X attack &amp; grab USB-C, Y open chest, B shield, LB / RB switch item, LT run, START pause. Right stick moves a cursor, RT clicks. In menus: A click, B back, right stick scrolls.</div>
+          <div><span class="text-[#ffe600] font-bold">CONTROLLER</span>: Left stick / D-pad move, A jump, X attack &amp; grab USB-C, Y open chest, B shield, LB / RB switch item, RT put item away, START pause. Right stick moves a cursor, LT clicks. In menus: stick / D-pad pick a button, A click, B back, right stick scrolls. Nintendo: B jump, Y attack, X chest / rip USB-C, A shield, L pause, R item.</div>
         </div>
 
         <!-- Panel 2: About Monsters (With EXACT In-Game Appearance Left to Each Description!) -->
@@ -11741,6 +11742,7 @@
     let usbcGrabHoldTime = 0;
     let wireSlipTimer = 0;
     let level4UsbcTries = 0;
+    const LEVEL4_FAILED_RIPS = 0; // unsuccessful pulls before the Level 4 USB-C comes off
     let level4RamLatched = false;
     let level4CutscenePhase = null;
     let level4CutsceneTimer = 0;
@@ -12514,8 +12516,9 @@
 
       if (currentLevel === 4) {
         level4UsbcTries += 1;
-        // Changed from 10 to ONLY 3 unsuccessful rips on Level 4 (unless hackState.usbcOneRip is active)!
-        if (!hackState.usbcOneRip && level4UsbcTries <= 3) {
+        // Level 4: the USB-C rips off on the FIRST pull (v1.4; was 3 unsuccessful rips before).
+        // The challenge is reaching it with a double jump, see the Level 4 helper below.
+        if (!hackState.usbcOneRip && level4UsbcTries <= LEVEL4_FAILED_RIPS) {
           // Tries 1-3: Ram the USB-C (sparks + glitch, no wiggle), then fall!
           // Since you didn't rip it off yet, the selected item in your hand does NOT unselect,
           // and you are knocked down so you HAVE to fall and jump again to try again!
@@ -16507,6 +16510,41 @@
       world.classList.remove('tv-shutting-down');
       world.classList.add('tv-turning-on');
     }
+
+    // Any button (keyboard or controller) skips the Level 1 intro "demo": jump straight to the last
+    // short zoom-out with the guy and the ball already in place (v1.4)
+    function skipIntroCutscene() {
+      if (introCutscenePhase === null || introCutscenePhase === 'zoom_out_start') return;
+      if (introCutscenePhase === 'tv_turn_on') {
+        introCutsceneTimer = 0.68;
+        updateIntroCutscene(0);
+      }
+      world.classList.remove('tv-turning-on');
+      figure.classList.remove('hidden');
+      figure.style.opacity = '1';
+      deathAndReviveFxContainer.innerHTML = '';
+      hideIntroBubble();
+      ballSvg.classList.remove('glitching');
+      // Spawn the ball exactly like the end of the 'pan_to_ball_glitch' step
+      ballTime = 0;
+      ballY = 0;
+      ballVy = 0;
+      ballAlive = true;
+      ball.style.left = `${52.5 - BALL_W * 0.5}%`;
+      ball.style.bottom = '10%';
+      ball.classList.remove('hidden');
+      introCamFov = 65;
+      introCamX = 52.5;
+      introCamYFromTop = 90 - BALL_H * 0.55;
+      introCutscenePhase = 'zoom_out_start';
+      introCutsceneTimer = 0;
+    }
+    window.addEventListener('keydown', (e) => {
+      if (introCutscenePhase !== null && !e.repeat) skipIntroCutscene();
+    });
+    window.addEventListener('pointerdown', () => {
+      if (introCutscenePhase !== null) skipIntroCutscene();
+    });
 
     function easeInOutCubic(t) {
       const c = Math.max(0, Math.min(1, t));
@@ -22495,10 +22533,14 @@
           'Left Click: Attack with Sword/Bomb, eat Pizza, summon Shield, or grab USB-C in mid-air.',
           'SPACE: Unlock PC Chest when holding USB-C. Jump into the green light portal to teleport!',
           'E / R / T: Equip Sword, Bomb, or Pizza. Open 42 for Quests, Shop & Skins!',
-          'CONTROLLER: Left stick / D-pad move, A jump, X attack & grab USB-C, Y open chest, B shield, LB / RB switch item, LT run, START pause. Right stick moves a cursor, RT clicks. In menus: A click, B back, right stick scrolls.',
+          'CONTROLLER: Left stick / D-pad move, A jump, X attack & grab USB-C, Y open chest, B shield, LB / RB switch item, RT put item away, START pause. Right stick moves a cursor, LT clicks. In menus: stick / D-pad pick a button, A click, B back, right stick scrolls. Nintendo: B jump, Y attack, X chest / rip USB-C, A shield, L pause, R item.',
         ],
         padConnected: '🎮 Controller connected!',
         padDisconnected: '🎮 Controller disconnected',
+        padFirefoxSwitch: '🎮 This Nintendo controller does not work well in Firefox. Please play in Google Chrome.',
+        level4DoubleJumpSign: 'DOUBLE JUMP ↑',
+        level4HintTitle: 'LEVEL 4 — THE HIGH USB-C',
+        level4HintBody: 'The USB-C hangs too high for one jump. Hold the SWORD, jump, and slash in mid-air to jump again (double jump)! Then click the USB-C to rip it off. Controller: A = jump, X = slash.',
         monHeader: 'ABOUT MONSTERS',
         monBall: 'Ability: Rolls across the arena and leaps when lag is active. Drops 1 coin.',
         monSquare: 'Ability: Flips across the arena and jumps up at your X. Turns red as it loses lives. Drops 2 coins.',
@@ -22570,10 +22612,14 @@
           '鼠标左键：挥剑、投掷炸弹、吃披萨、开启护盾或在空中抓取 USB-C。',
           '空格键 (SPACE)：手持 USB-C 时解锁电脑宝箱，跳入绿色传送门进入下一关！',
           'E / R / T：装备剑、炸弹或披萨。点击 42 打开任务、商店与皮肤！',
-          '手柄：左摇杆 / 方向键移动，A 跳跃，X 攻击并抓取 USB-C，Y 打开宝箱，B 护盾，LB / RB 切换物品，LT 奔跑，START 暂停。右摇杆移动光标，RT 点击。菜单中：A 点击，B 返回，右摇杆滚动。',
+          '手柄：左摇杆 / 方向键移动，A 跳跃，X 攻击并抓取 USB-C，Y 打开宝箱，B 护盾，LB / RB 切换物品，RT 收起物品，START 暂停。右摇杆移动光标，LT 点击。菜单中：摇杆 / 方向键选择按钮，A 点击，B 返回，右摇杆滚动。任天堂手柄：B 跳跃，Y 攻击，X 宝箱 / 扯下 USB-C，A 护盾，L 暂停，R 物品。',
         ],
         padConnected: '🎮 手柄已连接！',
         padDisconnected: '🎮 手柄已断开',
+        padFirefoxSwitch: '🎮 这个任天堂手柄在 Firefox 中无法正常工作。请使用 Google Chrome 游玩。',
+        level4DoubleJumpSign: '二段跳 ↑',
+        level4HintTitle: '第 4 关 — 高处的 USB-C',
+        level4HintBody: 'USB-C 挂得太高，跳一次够不到。手持宝剑跳起，在空中挥剑即可再跳一次（二段跳）！然后点击 USB-C 把它扯下来。手柄：A = 跳跃，X = 挥剑。',
         monHeader: '关于怪物',
         monBall: '能力：在场地中滚动，卡顿时会跳跃。掉落 1 枚金币。',
         monSquare: '能力：在场地中翻滚并在你的位置垂直跳起，掉血后变红。掉落 2 枚金币。',
@@ -22645,10 +22691,14 @@
           'Clic Izquierdo: Usar Espada/Bomba, comer Pizza, activar Escudo o agarrar USB-C.',
           'ESPACIO: Abrir el cofre PC con USB-C. ¡Salta a la luz verde del portal!',
           'E / R / T: Equipar Espada, Bomba o Pizza. ¡Abre 42 para Misiones, Tienda y Skins!',
-          'MANDO: Stick izquierdo / cruceta mover, A saltar, X atacar y agarrar USB-C, Y abrir cofre, B escudo, LB / RB cambiar objeto, LT correr, START pausa. Stick derecho mueve un cursor, RT hace clic. En menús: A clic, B atrás, stick derecho desplaza.',
+          'MANDO: Stick izquierdo / cruceta mover, A saltar, X atacar y agarrar USB-C, Y abrir cofre, B escudo, LB / RB cambiar objeto, RT guardar objeto, START pausa. Stick derecho mueve un cursor, LT hace clic. En menús: stick / cruceta eligen botón, A clic, B atrás, stick derecho desplaza. Nintendo: B saltar, Y atacar, X cofre / USB-C, A escudo, L pausa, R objeto.',
         ],
         padConnected: '🎮 ¡Mando conectado!',
         padDisconnected: '🎮 Mando desconectado',
+        padFirefoxSwitch: '🎮 Este mando de Nintendo no funciona bien en Firefox. Juega en Google Chrome, por favor.',
+        level4DoubleJumpSign: 'DOBLE SALTO ↑',
+        level4HintTitle: 'NIVEL 4 — EL USB-C ALTO',
+        level4HintBody: 'El USB-C cuelga demasiado alto para un solo salto. Lleva la ESPADA, salta y ataca en el aire para saltar otra vez (doble salto). Luego haz clic en el USB-C para arrancarlo. Mando: A = saltar, X = atacar.',
         monHeader: 'SOBRE MONSTRUOS',
         monBall: 'Habilidad: Rueda por la arena y salta cuando hay lag. Suelta 1 moneda.',
         monSquare: 'Habilidad: Gira por la arena y salta en tu X. Se vuelve rojo al perder vidas. Suelta 2 monedas.',
@@ -22720,10 +22770,14 @@
           'Linksklick: Schwert/Bombe nutzen, Pizza essen, Schild aktivieren oder USB-C greifen.',
           'LEERTASTE: PC-Truhe mit USB-C öffnen. Ins grüne Portal springen!',
           'E / R / T: Schwert, Bombe oder Pizza ausrüsten. 42 für Quests, Shop & Skins!',
-          'CONTROLLER: Linker Stick / Steuerkreuz bewegen, A springen, X angreifen & USB-C greifen, Y Truhe öffnen, B Schild, LB / RB Item wechseln, LT rennen, START Pause. Rechter Stick bewegt einen Cursor, RT klickt. In Menüs: A klicken, B zurück, rechter Stick scrollt.',
+          'CONTROLLER: Linker Stick / Steuerkreuz bewegen, A springen, X angreifen & USB-C greifen, Y Truhe öffnen, B Schild, LB / RB Item wechseln, RT Item wegstecken, START Pause. Rechter Stick bewegt einen Cursor, LT klickt. In Menüs: Stick / Steuerkreuz wählen Taste, A klicken, B zurück, rechter Stick scrollt. Nintendo: B springen, Y angreifen, X Truhe / USB-C, A Schild, L Pause, R Item.',
         ],
         padConnected: '🎮 Controller verbunden!',
         padDisconnected: '🎮 Controller getrennt',
+        padFirefoxSwitch: '🎮 Dieser Nintendo-Controller funktioniert in Firefox nicht gut. Bitte spiele in Google Chrome.',
+        level4DoubleJumpSign: 'DOPPELSPRUNG ↑',
+        level4HintTitle: 'LEVEL 4 — DER HOHE USB-C',
+        level4HintBody: 'Der USB-C hängt zu hoch für einen Sprung. Halte das SCHWERT, spring und schlag in der Luft, um noch einmal zu springen (Doppelsprung)! Dann klick auf den USB-C, um ihn abzureißen. Controller: A = springen, X = schlagen.',
         monHeader: 'ÜBER MONSTER',
         monBall: 'Fähigkeit: Rollt über das Feld und springt bei Lag. Lässt 1 Münze fallen.',
         monSquare: 'Fähigkeit: Kippt über das Feld und springt bei deinem X hoch. Wird rot bei Schaden. Lässt 2 Münzen fallen.',
@@ -22795,10 +22849,14 @@
           'Levé tlačítko myši: Útok mečem/bombou, snězení pizzy, štít nebo chycení USB-C.',
           'MEZERNÍK: Otevřít PC truhlu s USB-C. Skoč do zeleného světla portálu!',
           'E / R / T: Meč, bomba nebo pizza. Tlačítko 42 otevírá Úkoly, Obchod a Skiny!',
-          'OVLADAČ: Levá páčka / šipky pohyb, A skok, X útok a chycení USB-C, Y otevřít truhlu, B štít, LB / RB přepnout věc, LT běh, START pauza. Pravá páčka hýbe kurzorem, RT kliká. V menu: A klik, B zpět, pravá páčka posouvá.',
+          'OVLADAČ: Levá páčka / šipky pohyb, A skok, X útok a chycení USB-C, Y otevřít truhlu, B štít, LB / RB přepnout věc, RT schovat věc, START pauza. Pravá páčka hýbe kurzorem, LT kliká. V menu: páčka / šipky vybírají tlačítko, A klik, B zpět, pravá páčka posouvá. Nintendo: B skok, Y útok, X truhla / utržení USB-C, A štít, L pauza, R věc.',
         ],
         padConnected: '🎮 Ovladač připojen!',
         padDisconnected: '🎮 Ovladač odpojen',
+        padFirefoxSwitch: '🎮 Tenhle Nintendo ovladač ve Firefoxu nefunguje dobře. Hraj prosím v Google Chrome.',
+        level4DoubleJumpSign: 'DVOJSKOK ↑',
+        level4HintTitle: 'LEVEL 4 — VYSOKO VISÍCÍ USB-C',
+        level4HintBody: 'USB-C visí moc vysoko na jeden skok. Vezmi do ruky MEČ, skoč a ve vzduchu sekni, tím skočíš ještě jednou (dvojskok)! Pak klikni na USB-C a utrhni ho. Ovladač: A = skok, X = seknutí.',
         monHeader: 'O MONSTRECH',
         monBall: 'Schopnost: Kutálí se po aréně a skáče při lagu. Dává 1 minci.',
         monSquare: 'Schopnost: Překlápí se po aréně a vyskakuje u tvého X. Při ztrátě životů červená. Dává 2 mince.',
@@ -22964,14 +23022,112 @@
   </script>
   <script>
     // =====================================================================
+    // VERSION LABEL: small text in the bottom-right corner so players can see which
+    // version the browser is showing (helps rule out an old cached copy).
+    // Update GAME_VERSION with every release / test build.
+    // =====================================================================
+    const GAME_VERSION = 'v1.4 · build 2026-12-20 09:50';
+    (() => {
+      const host = document.getElementById('place') || document.body;
+      const el = document.createElement('div');
+      el.id = 'gameVersionLabel';
+      el.textContent = GAME_VERSION;
+      el.style.cssText =
+        'position:absolute;right:6px;bottom:3px;font:700 10px monospace;color:#8b949e;opacity:0.75;pointer-events:none;z-index:2147483000;text-shadow:0 0 3px #000;';
+      host.appendChild(el);
+      // Only on the Home Screen
+      setInterval(() => {
+        const v = typeof isOnHomeScreen !== 'undefined' && isOnHomeScreen ? '' : 'none';
+        if (el.style.display !== v) el.style.display = v;
+      }, 200);
+    })();
+  </script>
+  <script>
+    // =====================================================================
+    // HUD HELPER: hide the top-left buttons (Pause, USB port, 42, coins) while a menu,
+    // pop-up or the USB Pocket is open. They come back while a USB is being dragged,
+    // so it can still be dropped into the USB port.
+    // =====================================================================
+    (() => {
+      const hud = document.getElementById('hudTopLeft');
+      if (!hud) return;
+      function tick() {
+        const menuOpen =
+          pauseMenuOpen ||
+          guideModalOpen ||
+          questShopModalOpen ||
+          chestModalOpen ||
+          hackingBoardOpen ||
+          giveTakeModalOpen ||
+          christmasMonitorOpen ||
+          levelHintMonitorOpen ||
+          (usbPocketOpen && !isDraggingWhiteUsb);
+        const v = menuOpen ? 'hidden' : '';
+        if (hud.style.visibility !== v) hud.style.visibility = v;
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
+  <script>
+    // =====================================================================
+    // LEVEL 4 HELPER: "DOUBLE JUMP" sign under the high USB-C, and a hint
+    // monitor if the player still hasn't ripped it off after 20 seconds of play.
+    // =====================================================================
+    (() => {
+      const HINT_AFTER_SECONDS = 20;
+      const sign = document.createElement('div');
+      sign.id = 'level4DoubleJumpSign';
+      sign.style.cssText =
+        'position:absolute;left:50%;bottom:62%;transform:translateX(-50%);padding:3px 10px;border:2px solid #ffe600;border-radius:6px;background:rgba(13,17,23,0.85);color:#ffe600;font:900 14px monospace;letter-spacing:1px;white-space:nowrap;pointer-events:none;z-index:9;display:none;animation:level4SignBob 1.2s ease-in-out infinite;';
+      const style = document.createElement('style');
+      style.textContent =
+        '@keyframes level4SignBob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-6px)}}';
+      document.head.appendChild(style);
+      (document.getElementById('world') || document.getElementById('place') || document.body).appendChild(sign);
+
+      function tr(key) {
+        const lang = typeof currentLanguage === 'string' ? currentLanguage : 'en';
+        return (GAME_TRANSLATIONS[lang] || GAME_TRANSLATIONS.en)[key] || GAME_TRANSLATIONS.en[key];
+      }
+
+      let playSeconds = 0;
+      let hintShownThisVisit = false;
+      let last = performance.now();
+      setInterval(() => {
+        const now = performance.now();
+        const dt = Math.min(1, (now - last) / 1000);
+        last = now;
+        const onLevel4 = currentLevel === 4 && !usbcRipped && !isOnHomeScreen;
+        if (!onLevel4) {
+          sign.style.display = 'none';
+          playSeconds = 0;
+          hintShownThisVisit = false;
+          return;
+        }
+        sign.textContent = tr('level4DoubleJumpSign');
+        sign.style.display = 'block';
+        const playing =
+          !pauseMenuOpen && !levelHintMonitorOpen && !guideModalOpen && !questShopModalOpen && !chestModalOpen && !isGameOver;
+        if (!playing) return;
+        playSeconds += dt;
+        if (!hintShownThisVisit && playSeconds >= HINT_AFTER_SECONDS) {
+          hintShownThisVisit = true;
+          showLevelHintMonitor(tr('level4HintTitle'), 'SYSTEM HINT', tr('level4HintBody'));
+        }
+      }, 250);
+    })();
+  </script>
+  <script>
+    // =====================================================================
     // GAMEPAD / CONTROLLER SUPPORT (Xbox, PlayStation & other standard pads)
     // Uses the browser Gamepad API. Controller input is turned into the SAME
     // keyboard & pointer events the game already listens to, so every existing
     // mechanic keeps working and the keyboard + mouse still work as before.
     //
     // GAMEPLAY                               MENUS / SCREENS
-    //  Left stick / D-pad : move             Left stick       : move cursor
-    //  Stick/D-pad down   : crouch (S)       D-pad            : jump cursor to next button
+    //  Left stick / D-pad : move             Left stick/D-pad : jump to next button (yellow frame)
+    //  Stick/D-pad down   : crouch (S)       RT               : close the USB Pocket
     //                                        Right stick      : scroll
     //  Stick up           : up (Level 12)    A (Cross)        : click
     //  A (Cross)          : jump (W)         B (Circle)       : back (Escape)
@@ -22979,9 +23135,11 @@
     //                       item / grab USB-C (hold)
     //  Y (Triangle)       : open chest (SPACE)
     //  B (Circle)         : shield (F)
-    //  LB / RB            : previous / next item (Sword, Bomb, Pizza)
-    //  LT                 : run (SHIFT)
-    //  RT                 : mouse left button at the cursor (drag USBs, Revive...)
+    //  LB / RB            : previous / next item (owned ones first: Sword, Bomb, Pizza)
+    //  RT                 : put the item away (empty hands)
+    //  LT                 : mouse left button at the cursor (drag USBs, Revive...)
+    //  Nintendo pads (057e): B (bottom) jump, Y (left) attack / bomb / pizza, X (top) chest &
+    //                        rip USB-C, A (right) shield, L pause, R next item; menus A = OK, B = back
     //  Right stick        : move the mouse cursor
     //  R3 (press stick)   : special skin ability (Z)
     //  START / OPTIONS    : pause / back (Escape), PLAY on the Home Screen
@@ -22997,7 +23155,7 @@
       const DEADZONE = 0.3;
       const CURSOR_SPEED = 900; // px per second at full stick tilt
       const CLICKABLE_SELECTOR =
-        'button, [role="button"], .cursor-pointer, .cursor-grab, .lang-choice-btn, input[type="range"]';
+        'button, [role="button"], .cursor-pointer, .cursor-grab, .lang-choice-btn, input[type="range"], .pixel-item-card.selectable';
 
       const heldKeys = {}; // code -> true while the controller is holding that key
       let prevButtons = [];
@@ -23012,6 +23170,7 @@
       let lastTime = performance.now();
       let anyPadConnected = false;
       let lastAttackTime = 0;
+      let topRipClick = false; // Nintendo X is holding a USB-C rip click
       const suppressedButtons = {}; // buttons ignored until released (after switching menu <-> game)
 
       // ---------- Visible virtual mouse cursor ----------
@@ -23028,7 +23187,7 @@
       const toastEl = document.createElement('div');
       toastEl.id = 'gamepadToast';
       toastEl.style.cssText =
-        'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:8px 14px;background:#0d1117;border:2px solid #00ff41;border-radius:6px;color:#00ff41;font:700 13px monospace;z-index:2147483646;pointer-events:none;opacity:0;transition:opacity 0.3s;';
+        'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:8px 14px;background:#0d1117;border:2px solid #00ff41;border-radius:6px;color:#00ff41;font:700 13px monospace;z-index:2147483646;pointer-events:none;opacity:0;transition:opacity 0.3s;max-width:80vw;text-align:center;';
       document.body.appendChild(toastEl);
       let toastTimer = null;
       function showPadToast(key) {
@@ -23141,7 +23300,9 @@
         firePointer(target || window, 'pointermove', cursorX, cursorY, cursorPressed ? 1 : 0);
       }
       function renderCursor() {
-        cursorEl.style.display = cursorVisible && anyPadConnected ? 'block' : 'none';
+        if (typeof renderFocusRing === 'function') renderFocusRing();
+        // In menus only the yellow frame shows which button is picked (no green arrow)
+        cursorEl.style.display = cursorVisible && anyPadConnected && !isMenuMode() ? 'block' : 'none';
         cursorEl.style.transform = `translate(${cursorX}px, ${cursorY}px)`;
       }
 
@@ -23237,6 +23398,208 @@
         slider.dispatchEvent(new Event('change', { bubbles: true }));
       }
 
+      // Left stick in menus: one push = jump to the next button in that direction.
+      // Holding the stick repeats after a short pause. On a slider, left / right changes its value.
+      let menuStickDir = null;
+      let menuStickNext = 0;
+      const STICK_DIRS = { L: [-1, 0], R: [1, 0], U: [0, -1], D: [0, 1] };
+      function menuStickNav(sx, sy, now) {
+        let dir = null;
+        if (Math.hypot(sx, sy) > 0.5) dir = Math.abs(sx) > Math.abs(sy) ? (sx > 0 ? 'R' : 'L') : sy > 0 ? 'D' : 'U';
+        if (!dir) {
+          menuStickDir = null;
+          return;
+        }
+        if (dir !== menuStickDir) {
+          menuStickDir = dir;
+          menuStickNext = now + 380;
+        } else if (now >= menuStickNext) {
+          menuStickNext = now + 140;
+        } else {
+          return;
+        }
+        const [dx, dy] = STICK_DIRS[dir];
+        const el = elementAtCursor();
+        if (dx && el && el.closest('input[type="range"]')) {
+          nudgeSliderAtCursor(dx);
+          return;
+        }
+        snapCursorInDirection(dx, dy);
+      }
+
+      // Highlight frame around the button the controller is pointing at in menus
+      const focusRingEl = document.createElement('div');
+      focusRingEl.id = 'gamepadFocusRing';
+      focusRingEl.setAttribute('aria-hidden', 'true');
+      focusRingEl.style.cssText =
+        'position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:2147483646;display:none;border:3px solid #ffe600;border-radius:8px;box-shadow:0 0 12px rgba(255,230,0,0.8);transition:left 0.08s,top 0.08s,width 0.08s,height 0.08s;';
+      document.body.appendChild(focusRingEl);
+      function renderFocusRing() {
+        let target = null;
+        if (anyPadConnected && cursorVisible && isMenuMode()) {
+          const el = elementAtCursor();
+          const c = el && el.closest(CLICKABLE_SELECTOR);
+          if (c && c !== place) target = c;
+        }
+        if (!target) {
+          focusRingEl.style.display = 'none';
+          return;
+        }
+        const r = target.getBoundingClientRect();
+        focusRingEl.style.display = 'block';
+        focusRingEl.style.left = r.left - 4 + 'px';
+        focusRingEl.style.top = r.top - 4 + 'px';
+        focusRingEl.style.width = r.width + 8 + 'px';
+        focusRingEl.style.height = r.height + 8 + 'px';
+      }
+
+      // ---------- Home Screen: controller picture with the controls (only while a pad is connected) ----------
+      const PAD_HELP = {
+        en: { move: 'Move', jump: 'Jump', attack: 'Attack / bomb / pizza', chest: 'Open chest', chestRip: 'Open chest / rip USB-C', shield: 'Shield', prev: 'Previous item', next: 'Next item', away: 'Put item away', click: 'Cursor click', cursor: 'Cursor', pause: 'Pause', skill: 'Skin ability (press)', menu: 'MENUS: stick / D-pad pick · A = OK · B = back', title: 'CONTROLLER' },
+        zh: { move: '移动', jump: '跳跃', attack: '攻击 / 炸弹 / 披萨', chest: '打开宝箱', chestRip: '打开宝箱 / 扯下 USB-C', shield: '护盾', prev: '上一个物品', next: '下一个物品', away: '收起物品', click: '光标点击', cursor: '光标', pause: '暂停', skill: '皮肤技能（按下）', menu: '菜单：摇杆 / 方向键选择 · A = 确定 · B = 返回', title: '手柄' },
+        es: { move: 'Mover', jump: 'Saltar', attack: 'Atacar / bomba / pizza', chest: 'Abrir cofre', chestRip: 'Abrir cofre / arrancar USB-C', shield: 'Escudo', prev: 'Objeto anterior', next: 'Objeto siguiente', away: 'Guardar objeto', click: 'Clic del cursor', cursor: 'Cursor', pause: 'Pausa', skill: 'Habilidad (pulsar)', menu: 'MENÚS: stick / cruceta eligen · A = OK · B = atrás', title: 'MANDO' },
+        de: { move: 'Bewegen', jump: 'Springen', attack: 'Angriff / Bombe / Pizza', chest: 'Truhe öffnen', chestRip: 'Truhe öffnen / USB-C abreißen', shield: 'Schild', prev: 'Vorheriges Item', next: 'Nächstes Item', away: 'Item wegstecken', click: 'Cursor-Klick', cursor: 'Cursor', pause: 'Pause', skill: 'Skin-Fähigkeit (drücken)', menu: 'MENÜS: Stick / Steuerkreuz wählen · A = OK · B = zurück', title: 'CONTROLLER' },
+        cs: { move: 'Pohyb', jump: 'Skok', attack: 'Útok / bomba / pizza', chest: 'Otevřít truhlu', chestRip: 'Otevřít truhlu / utrhnout USB-C', shield: 'Štít', prev: 'Předchozí věc', next: 'Další věc', away: 'Schovat věc', click: 'Klik kurzorem', cursor: 'Kurzor', pause: 'Pauza', skill: 'Schopnost skinu (zmáčknout)', menu: 'MENU: páčka / šipky vybírají · A = OK · B = zpět', title: 'OVLADAČ' },
+      };
+      function padHelpSvg(nintendo) {
+        const lang = typeof currentLanguage === 'string' ? currentLanguage : 'en';
+        const t = PAD_HELP[lang] || PAD_HELP.en;
+        const esc = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+        // Face buttons: game action -> position. Nintendo pads follow their printed letters.
+        const face = nintendo
+          ? { top: ['X', t.chestRip], left: ['Y', t.attack], right: ['A', t.shield], bottom: ['B', t.jump] }
+          : { top: ['Y', t.chest], left: ['X', t.attack], right: ['B', t.shield], bottom: ['A', t.jump] };
+        const L = nintendo ? ['ZL', 'L', '+', '−'] : ['LT', 'LB', 'START', ''];
+        const R = nintendo ? ['ZR', 'R'] : ['RT', 'RB'];
+        const G = '#00ff41';
+        const Y = '#ffe600';
+        const label = (x, y, anchor, key, text) =>
+          `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="monospace" font-size="13" font-weight="900"><tspan fill="${Y}">${esc(key)}</tspan><tspan fill="#e6edf3"> ${esc(text)}</tspan></text>`;
+        const line = (x1, y1, x2, y2) => `<polyline points="${x1},${y1} ${x2},${y2}" fill="none" stroke="${G}" stroke-width="1.2" stroke-opacity="0.6"/>`;
+        const btn = (cx, cy, letter) =>
+          `<circle cx="${cx}" cy="${cy}" r="10" fill="#1b1f27" stroke="${G}" stroke-width="2"/><text x="${cx}" y="${cy + 4.5}" text-anchor="middle" font-family="monospace" font-size="12" font-weight="900" fill="${Y}">${letter}</text>`;
+        const fx = 500;
+        const fy = 108;
+        return `<svg viewBox="0 0 760 250" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+  <!-- shoulders -->
+  <rect x="222" y="40" width="80" height="16" rx="8" fill="#1b1f27" stroke="${G}" stroke-width="2"/>
+  <rect x="458" y="40" width="80" height="16" rx="8" fill="#1b1f27" stroke="${G}" stroke-width="2"/>
+  <!-- body -->
+  <path d="M250 52 H510 C560 52 585 85 596 140 C610 205 585 235 555 232 C528 229 515 200 490 180 H270 C245 200 232 229 205 232 C175 235 150 205 164 140 C175 85 200 52 250 52 Z" fill="#0d1117" stroke="${G}" stroke-width="2.5"/>
+  <!-- left stick -->
+  <circle cx="262" cy="108" r="22" fill="#1b1f27" stroke="${G}" stroke-width="2"/><circle cx="262" cy="108" r="12" fill="#22262e" stroke="${G}" stroke-width="1"/>
+  <!-- d-pad -->
+  <path d="M322 140 h12 v12 h12 v12 h-12 v12 h-12 v-12 h-12 v-12 h12 Z" fill="#1b1f27" stroke="${G}" stroke-width="2"/>
+  <!-- right stick -->
+  <circle cx="425" cy="150" r="20" fill="#1b1f27" stroke="${G}" stroke-width="2"/><circle cx="425" cy="150" r="11" fill="#22262e" stroke="${G}" stroke-width="1"/>
+  <!-- minus / plus -->
+  <circle cx="340" cy="90" r="7" fill="#1b1f27" stroke="${G}" stroke-width="1.5"/><circle cx="420" cy="90" r="7" fill="#1b1f27" stroke="${G}" stroke-width="1.5"/>
+  ${btn(fx, fy - 28, face.top[0])}
+  ${btn(fx - 28, fy, face.left[0])}
+  ${btn(fx + 28, fy, face.right[0])}
+  ${btn(fx, fy + 28, face.bottom[0])}
+  <!-- left labels -->
+  ${line(222, 48, 190, 22)}${label(186, 26, 'end', L[0], t.click)}
+  ${line(240, 48, 190, 50)}${label(186, 54, 'end', L[1], nintendo ? t.pause : t.prev)}
+  ${line(240, 108, 190, 108)}${label(186, 112, 'end', '◉', t.move)}
+  ${line(322, 158, 190, 160)}${label(186, 164, 'end', '✚', t.move)}
+  <!-- right labels -->
+  ${line(538, 48, 570, 22)}${label(574, 26, 'start', R[0], t.away)}
+  ${line(520, 48, 570, 50)}${label(574, 54, 'start', R[1], t.next)}
+  ${line(510, 80, 570, 82)}${label(574, 86, 'start', face.top[0], face.top[1])}
+  ${line(538, 108, 570, 110)}${label(574, 114, 'start', face.right[0], face.right[1])}
+  ${line(510, 136, 570, 138)}${label(574, 142, 'start', face.bottom[0], face.bottom[1])}
+  ${line(472, 118, 462, 240)}${label(466, 248, 'start', face.left[0], face.left[1])}
+  ${line(445, 155, 570, 170)}${label(574, 174, 'start', '◉', t.cursor + ' · ' + t.skill)}
+  ${line(420, 90, 430, 20)}${label(432, 16, 'start', L[2], t.pause)}
+</svg>`;
+      }
+      // Full-screen picture over the Home Screen. Opens by itself the first time a controller is
+      // seen on the Home Screen, and again from the small "CONTROLS" button. Any button closes it.
+      const PAD_HELP_UI = {
+        en: { btn: '🎮 CONTROLS', close: 'Press any button to continue' },
+        zh: { btn: '🎮 操作说明', close: '按任意键继续' },
+        es: { btn: '🎮 CONTROLES', close: 'Pulsa cualquier botón para continuar' },
+        de: { btn: '🎮 STEUERUNG', close: 'Drücke eine beliebige Taste' },
+        cs: { btn: '🎮 OVLÁDÁNÍ', close: 'Zmáčkni libovolné tlačítko' },
+      };
+      const homeOverlayEl = document.getElementById('homeScreenOverlay');
+      const homePadHelp = document.createElement('div');
+      homePadHelp.id = 'homePadHelp';
+      homePadHelp.style.cssText =
+        'display:none;position:absolute;inset:0;z-index:90;background:rgba(0,0,0,0.95);flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;';
+      const homePadHelpTitle = document.createElement('div');
+      homePadHelpTitle.style.cssText = 'color:#00ff41;font:900 22px monospace;letter-spacing:3px;';
+      const homePadHelpPic = document.createElement('div');
+      homePadHelpPic.style.cssText = 'width:min(1100px,94%);aspect-ratio:760/250;';
+      const homePadHelpMenu = document.createElement('div');
+      homePadHelpMenu.style.cssText = 'text-align:center;color:#00ff41;font:900 15px monospace;';
+      const homePadHelpClose = document.createElement('div');
+      homePadHelpClose.style.cssText = 'text-align:center;color:#ffe600;font:900 14px monospace;margin-top:8px;';
+      homePadHelp.append(homePadHelpTitle, homePadHelpPic, homePadHelpMenu, homePadHelpClose);
+      const homePadHelpBtn = document.createElement('button');
+      homePadHelpBtn.id = 'homePadHelpBtn';
+      homePadHelpBtn.type = 'button';
+      homePadHelpBtn.className = 'pixel-btn-green uppercase cursor-pointer';
+      homePadHelpBtn.style.cssText = 'display:none;position:absolute;right:2.5%;bottom:6%;padding:6px 12px;font-size:12px;z-index:6;';
+      if (homeOverlayEl) {
+        homeOverlayEl.appendChild(homePadHelpBtn);
+        homeOverlayEl.appendChild(homePadHelp);
+      }
+      let homePadHelpOpen = false;
+      let homePadHelpAutoShown = false;
+      let homePadHelpOpenedAt = 0;
+      let homePadHelpKey = '';
+      let lastPadNintendo = false;
+      function renderHomePadHelp() {
+        const lang = typeof currentLanguage === 'string' ? currentLanguage : 'en';
+        const key = lang + (lastPadNintendo ? ':n' : ':x');
+        if (key === homePadHelpKey) return;
+        homePadHelpKey = key;
+        const t = PAD_HELP[lang] || PAD_HELP.en;
+        const ui = PAD_HELP_UI[lang] || PAD_HELP_UI.en;
+        homePadHelpTitle.textContent = t.title;
+        homePadHelpPic.innerHTML = padHelpSvg(lastPadNintendo);
+        homePadHelpMenu.textContent = t.menu;
+        homePadHelpClose.textContent = ui.close;
+        homePadHelpBtn.textContent = ui.btn;
+      }
+      function openHomePadHelp() {
+        renderHomePadHelp();
+        homePadHelpOpen = true;
+        homePadHelpOpenedAt = performance.now();
+        homePadHelp.style.display = 'flex';
+      }
+      function closeHomePadHelp() {
+        homePadHelpOpen = false;
+        homePadHelp.style.display = 'none';
+      }
+      homePadHelp.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeHomePadHelp();
+      });
+      homePadHelpBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openHomePadHelp();
+      });
+      function updateHomePadHelp(pads) {
+        // The CONTROLS button is always on the Home Screen: browsers hide a controller until one
+        // of its buttons is pressed. The picture opens by itself once a controller shows up.
+        const onHome = !!(homeOverlayEl && isOnHomeScreen && !setupState);
+        if (pads.length) lastPadNintendo = pads.some((p) => /057e/i.test(p.id));
+        if (!onHome) {
+          if (homePadHelpOpen) closeHomePadHelp();
+          if (homePadHelpBtn.style.display !== 'none') homePadHelpBtn.style.display = 'none';
+          return;
+        }
+        renderHomePadHelp();
+        if (homePadHelpBtn.style.display !== 'block') homePadHelpBtn.style.display = 'block';
+        if (pads.length && !homePadHelpAutoShown) {
+          homePadHelpAutoShown = true;
+          openHomePadHelp();
+        }
+      }
+
       // Menus, pop-ups and screens where the controller should act like a mouse
       function isMenuMode() {
         return Boolean(
@@ -23256,14 +23619,17 @@
       // LB / RB: cycle Sword -> Bomb -> Pizza -> nothing (uses the existing E / R / T keys)
       const ITEM_CYCLE = [null, 'sword', 'bomb', 'pizza'];
       const ITEM_KEY = { sword: ['e', 'KeyE'], bomb: ['r', 'KeyR'], pizza: ['t', 'KeyT'] };
+      // LB / RB switch between the items you own (all three if you own none); RT puts the item away
       function cycleItem(dir) {
-        const idx = Math.max(0, ITEM_CYCLE.indexOf(equippedItem));
-        const next = ITEM_CYCLE[(idx + dir + ITEM_CYCLE.length) % ITEM_CYCLE.length];
-        if (next === null) {
-          if (equippedItem && ITEM_KEY[equippedItem]) tapKey(ITEM_KEY[equippedItem][0], ITEM_KEY[equippedItem][1]);
-        } else {
-          tapKey(ITEM_KEY[next][0], ITEM_KEY[next][1]);
-        }
+        const all = ITEM_CYCLE.filter(Boolean);
+        const owned = all.filter((it) => typeof inventory === 'object' && inventory[it] > 0);
+        const list = owned.length ? owned : all;
+        const idx = list.indexOf(equippedItem);
+        const next = idx < 0 ? list[dir > 0 ? 0 : list.length - 1] : list[(idx + dir + list.length) % list.length];
+        if (next !== equippedItem) tapKey(ITEM_KEY[next][0], ITEM_KEY[next][1]);
+      }
+      function putAwayItem() {
+        if (equippedItem && ITEM_KEY[equippedItem]) tapKey(ITEM_KEY[equippedItem][0], ITEM_KEY[equippedItem][1]);
       }
 
       function pressStart() {
@@ -23319,8 +23685,8 @@
             shield: 'SHIELD (B / ○)',
             prevItem: 'PREVIOUS ITEM (LB / L1)',
             nextItem: 'NEXT ITEM (RB / R1)',
-            run: 'RUN (LT / L2)',
-            click: 'CURSOR CLICK (RT / R2)',
+            run: 'CURSOR CLICK (LT / L2 / ZL)',
+            click: 'PUT ITEM AWAY (RT / R2 / ZR)',
             pause: 'PAUSE (START / OPTIONS / +)',
             cursorRight: 'Push RIGHT stick to the RIGHT',
             cursorDown: 'Push RIGHT stick DOWN',
@@ -23345,8 +23711,8 @@
             shield: '护盾（B / ○）',
             prevItem: '上一个物品（LB / L1）',
             nextItem: '下一个物品（RB / R1）',
-            run: '奔跑（LT / L2）',
-            click: '光标点击（RT / R2）',
+            run: '光标点击（LT / L2 / ZL）',
+            click: '收起物品（RT / R2 / ZR）',
             pause: '暂停（START / OPTIONS / +）',
             cursorRight: '把右摇杆推向右边',
             cursorDown: '把右摇杆推向下边',
@@ -23371,8 +23737,8 @@
             shield: 'ESCUDO (B / ○)',
             prevItem: 'OBJETO ANTERIOR (LB / L1)',
             nextItem: 'OBJETO SIGUIENTE (RB / R1)',
-            run: 'CORRER (LT / L2)',
-            click: 'CLIC DEL CURSOR (RT / R2)',
+            run: 'CLIC DEL CURSOR (LT / L2 / ZL)',
+            click: 'GUARDAR OBJETO (RT / R2 / ZR)',
             pause: 'PAUSA (START / OPTIONS / +)',
             cursorRight: 'Empuja el stick DERECHO a la DERECHA',
             cursorDown: 'Empuja el stick DERECHO hacia ABAJO',
@@ -23397,8 +23763,8 @@
             shield: 'SCHILD (B / ○)',
             prevItem: 'VORHERIGES ITEM (LB / L1)',
             nextItem: 'NÄCHSTES ITEM (RB / R1)',
-            run: 'RENNEN (LT / L2)',
-            click: 'CURSOR-KLICK (RT / R2)',
+            run: 'CURSOR-KLICK (LT / L2 / ZL)',
+            click: 'ITEM WEGSTECKEN (RT / R2 / ZR)',
             pause: 'PAUSE (START / OPTIONS / +)',
             cursorRight: 'RECHTEN Stick nach RECHTS drücken',
             cursorDown: 'RECHTEN Stick nach UNTEN drücken',
@@ -23423,8 +23789,8 @@
             shield: 'ŠTÍT (B / ○)',
             prevItem: 'PŘEDCHOZÍ VĚC (LB / L1)',
             nextItem: 'DALŠÍ VĚC (RB / R1)',
-            run: 'BĚH (LT / L2)',
-            click: 'KLIK KURZOREM (RT / R2)',
+            run: 'KLIK KURZOREM (LT / L2 / ZL)',
+            click: 'SCHOVAT VĚC (RT / R2 / ZR)',
             pause: 'PAUZA (START / OPTIONS / +)',
             cursorRight: 'Zatlač PRAVOU páčku DOPRAVA',
             cursorDown: 'Zatlač PRAVOU páčku DOLŮ',
@@ -23488,8 +23854,9 @@
         if (!map) {
           if (p.mapping !== 'standard') return null;
           const ax = p.axes || [];
+          const pressed = p.buttons.map((b) => !!(b && (b.pressed || b.value > 0.5)));
           return {
-            pressed: p.buttons.map((b) => !!(b && (b.pressed || b.value > 0.5))),
+            pressed,
             lx: ax[0] || 0,
             ly: ax[1] || 0,
             rx: ax[2] || 0,
@@ -23711,7 +24078,21 @@
         if (setupState) renderSetup();
       }
 
-      window.addEventListener('gamepadconnected', () => {
+      // Firefox on Mac reads the Nintendo Switch Pro Controller wrongly (buttons press by themselves,
+      // sticks mixed up). The game can't repair that data, so tell the player to use Chrome.
+      const isFirefox = /firefox/i.test(navigator.userAgent);
+      let firefoxWarned = false;
+      function warnFirefoxNintendo(pad) {
+        if (!isFirefox || firefoxWarned || !pad || !/057e/i.test(pad.id)) return false;
+        firefoxWarned = true;
+        const lang = typeof currentLanguage === 'string' ? currentLanguage : 'en';
+        showPadToastText((GAME_TRANSLATIONS[lang] || GAME_TRANSLATIONS.en).padFirefoxSwitch || GAME_TRANSLATIONS.en.padFirefoxSwitch);
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => (toastEl.style.opacity = '0'), 9000);
+        return true;
+      }
+      window.addEventListener('gamepadconnected', (e) => {
+        if (warnFirefoxNintendo(e.gamepad)) return;
         anyPadConnected = true;
         showPadToast('padConnected');
       });
@@ -23745,6 +24126,20 @@
         const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
         lastTime = now;
         const pads = Array.from(navigator.getGamepads ? navigator.getGamepads() : []).filter(Boolean);
+        // Ignore Nintendo pads in Firefox (their data is garbage there; see warnFirefoxNintendo)
+        for (let i = pads.length - 1; i >= 0; i--) {
+          if (isFirefox && /057e/i.test(pads[i].id)) {
+            warnFirefoxNintendo(pads[i]);
+            pads.splice(i, 1);
+          }
+        }
+        updateHomePadHelp(pads);
+        // Nintendo pads (057e): buttons are numbered by POSITION (bottom = 0, right = 1, left = 2, top = 3).
+        // Gameplay uses positions (bottom B = jump, left Y = attack, top X = chest), but the
+        // printed letters decide menus (A right = OK, B bottom = back) and A (right) pauses.
+        const nintendo = pads.some((p) => /057e/i.test(p.id));
+        const CONFIRM = nintendo ? 1 : BTN.A;
+        const BACK_BTN = nintendo ? 0 : BTN.B;
         if (pads.length) {
           anyPadConnected = true;
           refreshSetupTexts();
@@ -23793,6 +24188,16 @@
           [lx, ly] = dz(lx, ly);
           [rx, ry] = dz(rx, ry);
 
+          // Controls picture on the Home Screen: any button closes it (and does nothing else)
+          if (homePadHelpOpen) {
+            // (ignore the press that woke the controller up and opened the picture)
+            if (performance.now() - homePadHelpOpenedAt > 250 && pressed.some((v, i) => justDown(i))) closeHomePadHelp();
+            prevButtons = pressed.map((v, i) => v && !suppressedButtons[i]);
+            renderCursor();
+            requestAnimationFrame(pollGamepads);
+            return;
+          }
+
           const menu = isMenuMode();
           if (menu !== wasMenuMode) {
             // Switching between playing and a menu: let go of everything held
@@ -23809,7 +24214,7 @@
           }
 
           // Letting go of every "click" button ends a cursor click / drag (also across menu <-> game)
-          if (cursorPressed && !pressed[BTN.A] && !pressed[BTN.RT] && !pressed[BTN.X]) cursorRelease();
+          if (cursorPressed && !pressed[CONFIRM] && !pressed[BTN.LT] && !pressed[BTN.X]) cursorRelease();
 
           // Curve gives fine control near the centre of the stick
           const curve = (v) => Math.sign(v) * v * v;
@@ -23825,18 +24230,26 @@
             // Level hint monitor: A / B / Y / START close it (same as SPACE)
             if (justDown(BTN.A) || justDown(BTN.B) || justDown(BTN.Y) || justDown(BTN.START)) tapKey(' ', 'Space');
           } else if (menu) {
-            moveCursor(curve(lx) * CURSOR_SPEED * dt, curve(ly) * CURSOR_SPEED * dt);
+            // Left stick jumps between buttons (like the D-pad), holding it repeats
+            menuStickNav(lx, ly, now);
             if (justDown(BTN.UP)) snapCursorInDirection(0, -1);
             if (justDown(BTN.DOWN)) snapCursorInDirection(0, 1);
             if (justDown(BTN.LEFT)) snapCursorInDirection(-1, 0);
             if (justDown(BTN.RIGHT)) snapCursorInDirection(1, 0);
-            if (justDown(BTN.A) || justDown(BTN.RT) || justDown(BTN.X)) cursorPress();
-            if (justDown(BTN.B)) tapKey('Escape', 'Escape');
+            if (justDown(CONFIRM) || justDown(BTN.LT) || justDown(BTN.X)) cursorPress();
+            if (justDown(BTN.RT) && usbPocketOpen) {
+              usbPocketOpen = false;
+              renderInventoryUI();
+            }
+            if (justDown(BACK_BTN)) tapKey('Escape', 'Escape');
             if (justDown(BTN.LB)) nudgeSliderAtCursor(-1);
             if (justDown(BTN.RB)) nudgeSliderAtCursor(1);
             if (justDown(BTN.START)) pressStart();
           } else {
             // ----- Playing -----
+            if (typeof introCutscenePhase !== 'undefined' && introCutscenePhase !== null && pressed.some((v, i) => justDown(i))) {
+              skipIntroCutscene();
+            }
             const level12 = typeof currentLevel !== 'undefined' && currentLevel === 12;
             const left = down(BTN.LEFT) || lx < -0.01;
             const right = down(BTN.RIGHT) || lx > 0.01;
@@ -23847,22 +24260,37 @@
             // W = jump (A button); on Level 12 the stick/D-pad up also moves up
             setKey('KeyW', 'w', down(BTN.A) || (level12 && stickUp));
             setKey('KeyS', 's', stickDown);
-            setKey('ShiftLeft', 'Shift', down(BTN.LT));
-            setKey('Space', ' ', down(BTN.Y));
-            setKey('KeyF', 'f', down(BTN.B));
+            // Nintendo X (top) also rips the USB-C when you touch it (same as a click)
+            const topRips = nintendo && typeof isPlayerTouchingUnrippedUsbc === 'function' && isPlayerTouchingUnrippedUsbc();
+            if (topRips && justDown(BTN.Y)) {
+              attackPress();
+              topRipClick = true;
+            }
+            if (topRipClick && !down(BTN.Y)) {
+              topRipClick = false;
+              if (!down(BTN.X)) attackRelease();
+            }
+            setKey('Space', ' ', down(BTN.Y) && !topRipClick);
+            // Shield: B on Xbox-style pads, A (right) on Nintendo pads
+            setKey('KeyF', 'f', nintendo ? down(1) : down(BTN.B));
             setKey('KeyZ', 'z', down(BTN.R3));
 
             if (justDown(BTN.X)) attackPress();
             if (justUp(BTN.X)) attackRelease();
-            if (justDown(BTN.RT)) {
+            if (justDown(BTN.LT)) {
               if (cursorVisible) cursorPress();
               else attackPress();
             }
-            if (justUp(BTN.RT)) {
+            if (justUp(BTN.LT)) {
               cursorRelease();
               if (!down(BTN.X)) attackRelease();
             }
-            if (justDown(BTN.LB)) cycleItem(-1);
+            if (justDown(BTN.RT)) putAwayItem();
+            // Nintendo: L pauses, R switches items. Other pads: LB / RB previous / next item
+            if (justDown(BTN.LB)) {
+              if (nintendo) pressStart();
+              else cycleItem(-1);
+            }
             if (justDown(BTN.RB)) cycleItem(1);
             if (justDown(BTN.START)) pressStart();
           }
