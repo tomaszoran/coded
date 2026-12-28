@@ -1585,39 +1585,24 @@
         </g>
       </svg>
 
-      <!-- LEVEL 15: VIRUS SWARM, fought from inside the picked machine (1600 x 900 units = the whole world) -->
+      <!-- LEVEL 15: VIRUS SWARM, a moving course (1600 x 900 units = the whole world; #pcInteriorBg scrolls behind it) -->
       <svg id="swarmSvg" viewBox="0 0 1600 900" preserveAspectRatio="none" class="hidden absolute inset-0 w-full h-full pointer-events-none z-[15]" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <radialGradient id="swarmBgGrad" cx="50%" cy="50%" r="75%">
-            <stop offset="0" stop-color="#0f5a5c" /><stop offset="0.6" stop-color="#0a2f3f" /><stop offset="1" stop-color="#071421" />
-          </radialGradient>
-          <pattern id="swarmCells" width="400" height="450" patternUnits="userSpaceOnUse">
-            <g fill="#1d8a7e" fill-opacity="0.28" stroke="#37c9a8" stroke-opacity="0.35" stroke-width="5">
-              <circle cx="80" cy="90" r="44" /><circle cx="270" cy="180" r="26" /><circle cx="140" cy="310" r="32" /><circle cx="330" cy="380" r="48" />
-            </g>
-            <g fill="#8affd8" fill-opacity="0.4" font-family="monospace" font-weight="900" text-anchor="middle">
-              <text x="80" y="106" font-size="46">0</text><text x="270" y="190" font-size="28">1</text><text x="140" y="322" font-size="34">1</text><text x="330" y="397" font-size="48">0</text>
-            </g>
-          </pattern>
-          <pattern id="swarmWalls" width="800" height="900" patternUnits="userSpaceOnUse">
-            <path d="M 0 62 C 90 62 100 124 200 124 S 300 50 400 50 S 500 112 600 112 S 700 62 800 62 V 0 H 0 Z M 0 838 C 90 838 100 790 200 790 S 300 850 400 850 S 500 796 600 796 S 700 838 800 838 V 900 H 0 Z" fill="#7a2f5d" />
-            <path d="M 0 62 C 90 62 100 124 200 124 S 300 50 400 50 S 500 112 600 112 S 700 62 800 62 M 0 838 C 90 838 100 790 200 790 S 300 850 400 850 S 500 796 600 796 S 700 838 800 838" fill="none" stroke="#ff8ac2" stroke-width="8" />
-          </pattern>
+          <linearGradient id="swarmGoalGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#00ff41" stop-opacity="0" /><stop offset="0.5" stop-color="#b8ffca" stop-opacity="0.95" /><stop offset="1" stop-color="#00ff41" stop-opacity="0" />
+          </linearGradient>
         </defs>
-        <rect width="1600" height="900" fill="url(#swarmBgGrad)" />
-        <rect id="swarmFar" width="2000" height="900" fill="url(#swarmCells)" />
-        <text id="swarmCode" x="800" y="720" text-anchor="middle" font-family="monospace" font-weight="900" font-size="46" letter-spacing="14" fill="#e2e8f0" opacity="0.6"></text>
-        <rect id="swarmTunnel" width="2400" height="900" fill="url(#swarmWalls)" />
-        <g id="swarmFloor">
-          <rect y="810" width="1600" height="90" fill="#1b2a3a" />
-          <rect y="806" width="1600" height="9" fill="#00ff41" />
-          <path d="M 100 860 H 420 M 640 872 H 1010 M 1200 856 H 1500" stroke="#37506b" stroke-width="8" stroke-linecap="round" />
-        </g>
-        <text id="swarmHint" x="800" y="205" text-anchor="middle" font-family="monospace" font-weight="900" font-size="28" fill="#ffffff" stroke="#071421" stroke-width="8" paint-order="stroke"></text>
+        <rect y="810" width="1600" height="90" fill="#1b2a3a" />
+        <rect y="806" width="1600" height="9" fill="#00ff41" />
+        <path id="swarmFloorLines" d="M 100 860 H 420 M 640 872 H 1010 M 1200 856 H 1500 M 1700 860 H 2020 M 2240 872 H 2610 M 2800 856 H 3100" stroke="#37506b" stroke-width="8" stroke-linecap="round" />
+        <g id="swarmCourse"></g>
+        <text id="swarmHint" x="800" y="190" text-anchor="middle" font-family="monospace" font-weight="900" font-size="28" fill="#ffffff" stroke="#071421" stroke-width="8" paint-order="stroke"></text>
         <g id="swarmMachine"></g>
         <g id="swarmFx"></g>
       </svg>
       <div id="swarmMonsters" class="hidden absolute inset-0 z-[16] pointer-events-none"></div>
+      <!-- The red 1s and 0s on the left that swallow whoever crashed -->
+      <svg id="swarmDigits" viewBox="0 0 1600 900" preserveAspectRatio="none" class="hidden absolute inset-0 w-full h-full pointer-events-none z-[17]" xmlns="http://www.w3.org/2000/svg"></svg>
 
       <!-- LEVEL 13: VIRUS 3.0, the triangle dragon (all drawn by the dragon engine, 1600 x 900 units = the whole world) -->
       <svg id="dragonSvg" viewBox="0 0 1600 900" preserveAspectRatio="none" class="hidden absolute inset-0 w-full h-full pointer-events-none z-[16]" xmlns="http://www.w3.org/2000/svg">
@@ -3757,7 +3742,7 @@
       </div>
     </div>
 
-    <!-- Level 15 bar: hearts, name and how much of the swarm is shot down -->
+    <!-- Level 15 bar: hearts, name and how much of the way is behind you -->
     <div id="swarmBar" class="hidden absolute top-[3.6%] left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-1 pointer-events-none font-mono font-black text-[11px] text-white drop-shadow-[1px_1px_0_#000]">
       <div class="flex items-center gap-2">
         <span id="swarmHearts" class="text-[#ff4d4d] text-sm leading-none"></span>
@@ -12809,7 +12794,7 @@
       12: { code: 'EMBERS', left: 50, top: 84, rot: 0, size: 2.2, color: '#e2e8f0', op: 0.8, onFloor: true },
       13: { code: 'DRAGON', left: 50, top: 80, rot: 0, size: 2.2, color: '#e2e8f0', op: 0.8 },
       14: { code: 'HANGAR', left: 32, top: 76, rot: 0, size: 2.2, color: '#7d8da0', op: 0.8 }, // painted on the hangar wall (#hangarCode)
-      15: { code: 'ROCKET', left: 50, top: 80, rot: 0, size: 2.2, color: '#e2e8f0', op: 0.6 }, // drawn in #swarmCode
+      15: { code: 'ROCKET', left: 50, top: 80, rot: 0, size: 2.2, color: '#e2e8f0', op: 0.8 },
     };
     var levelSecretCodeEl = document.getElementById('levelSecretCode');
     const levelCodeForm = document.getElementById('levelCodeForm');
@@ -14455,7 +14440,7 @@
       }
       if (e.button !== 0) return;
       mouseLeftDown = true;
-      if (currentLevel === 15) return; // the machine's guns (Level 15), no sword or bomb
+      if (currentLevel === 15) return; // the suit's guns (Level 15), no sword or bomb
 
       if (
         isGameOver ||
@@ -17857,6 +17842,13 @@
     }
 
     function updateBgGlidingLightning(dt) {
+      if (currentLevel === 15) { // the background scrolls there, a flash would end at the picture's edge
+        if (activeBgLightning) {
+          activeBgLightning = null;
+          bgGlidingLightningGroup.innerHTML = '';
+        }
+        return;
+      }
       if (isSilvesterActive()) {
         // Silvester / New Year's Eve Mode (31.12.2026 / 31.12.2027): Remove snow & burst colorful FIREWORKS in the background!
         if (activeBgLightning) {
@@ -23668,56 +23660,58 @@
           <path d="M -82 -24 L -46 -24 L -64 46 Z M 46 -24 L 82 -24 L 64 46 Z" fill="#ff8a00"/>
           <path d="M -74 -24 L -54 -24 L -64 20 Z M 54 -24 L 74 -24 L 64 20 Z" fill="#fff3a0"/>
         </g>
-        <g stroke="#1a1f29" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
-          <path d="M -84 -20 L -76 -52 L -52 -52 L -44 -20 Z M 44 -20 L 52 -52 L 76 -52 L 84 -20 Z" fill="#5b6475"/>
+        <g stroke="#00ff41" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M -84 -20 L -76 -52 L -52 -52 L -44 -20 Z M 44 -20 L 52 -52 L 76 -52 L 84 -20 Z" fill="#0d1311"/>
           <path d="M 34 -232 L 46 -262" fill="none"/>
           <circle cx="48" cy="-268" r="9" fill="#00ff41"/>
-          <path d="M -72 -160 C -76 -262 76 -262 72 -160 Z" fill="#c9f4ff"/>
+          <path d="M -72 -160 C -76 -262 76 -262 72 -160 Z" fill="#d8ffe3"/>
         </g>
         ${HANGAR_PILOT(0, -228, 72)}
         <path d="M -52 -178 C -52 -212 -38 -226 -20 -232" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" opacity="0.9"/>
-        <g stroke="#1a1f29" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
-          <circle cx="-126" cy="-98" r="26" fill="#5b6475"/>
-          <circle cx="126" cy="-98" r="26" fill="#5b6475"/>
-          <path d="M 0 -168 C 86 -168 134 -140 134 -102 C 134 -58 82 -32 0 -32 C -82 -32 -134 -58 -134 -102 C -134 -140 -86 -168 0 -168 Z" fill="#ff7a45"/>
-          <path d="M -128 -84 C -66 -66 66 -66 128 -84 C 116 -52 70 -32 0 -32 C -70 -32 -116 -52 -128 -84 Z" fill="#fff1dc"/>
-          <rect x="-86" y="-176" width="172" height="22" rx="11" fill="#5b6475"/>
-          <circle cx="-58" cy="-116" r="21" fill="#fffbd6"/>
-          <circle cx="58" cy="-116" r="21" fill="#fffbd6"/>
-          <path d="M -20 -104 C -10 -94 10 -94 20 -104" fill="none"/>
+        <g stroke="#00ff41" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+          <circle cx="-126" cy="-98" r="26" fill="#0d1311"/>
+          <circle cx="126" cy="-98" r="26" fill="#0d1311"/>
+          <path d="M 0 -168 C 86 -168 134 -140 134 -102 C 134 -58 82 -32 0 -32 C -82 -32 -134 -58 -134 -102 C -134 -140 -86 -168 0 -168 Z" fill="#0fa33a"/>
+          <path d="M -133 -96 C -66 -74 66 -74 133 -96 C 128 -56 76 -32 0 -32 C -76 -32 -128 -56 -133 -96 Z" fill="#0d1311"/>
+          <rect x="-86" y="-176" width="172" height="22" rx="11" fill="#0d1311"/>
         </g>
-        <path d="M -112 -122 C -104 -138 -92 -146 -80 -150" fill="none" stroke="#ffd0b5" stroke-width="8" stroke-linecap="round"/>
-        <text x="0" y="-44" text-anchor="middle" font-family="monospace" font-weight="900" font-size="26" letter-spacing="8" fill="#1a1f29">0110</text>`,
+        <path d="M -112 -122 C -104 -138 -92 -146 -80 -150" fill="none" stroke="#8dffab" stroke-width="8" stroke-linecap="round"/>
+        <path d="M -50 -128 H 50 M -34 -112 H 34" stroke="#0d1311" stroke-width="7" stroke-linecap="round"/>
+        <text x="0" y="-46" text-anchor="middle" font-family="monospace" font-weight="900" font-size="26" letter-spacing="8" fill="#00ff41">0110</text>`,
       suit: `
         <g class="boost" visibility="hidden">
-          <path d="M -86 -6 L -34 -6 L -60 74 Z M 34 -6 L 86 -6 L 60 74 Z" fill="#00d5ff"/>
-          <path d="M -74 -6 L -46 -6 L -60 38 Z M 46 -6 L 74 -6 L 60 38 Z" fill="#ffffff"/>
-        </g>
-        <g stroke="#12161d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
-          <path d="M -84 -92 L -36 -92 L -32 -26 L -88 -26 Z M 36 -92 L 84 -92 L 88 -26 L 32 -26 Z" fill="#3f5878"/>
-          <path d="M -80 -70 L -40 -70 M 40 -70 L 80 -70" stroke="#ffc928"/>
-          <path d="M -102 0 L -96 -30 L -28 -30 L -20 0 Z M 20 0 L 28 -30 L 96 -30 L 102 0 Z" fill="#27364c"/>
-          <path d="M -72 -118 L 72 -118 L 58 -84 L -58 -84 Z" fill="#27364c"/>
-          <path d="M -34 -262 L -26 -292 L 26 -292 L 34 -262 Z" fill="#3f5878"/>
-          <rect x="-20" y="-283" width="40" height="11" rx="5" fill="#00ff41"/>
+          <path d="M -86 -6 L -34 -6 L -60 74 Z M 24 -6 L 76 -6 L 50 74 Z" fill="#00d5ff"/>
+          <path d="M -74 -6 L -46 -6 L -60 38 Z M 36 -6 L 64 -6 L 50 38 Z" fill="#ffffff"/>
         </g>
         <g class="muzzle" visibility="hidden">
-          <path d="M -196 -166 l -58 -26 l 24 26 l -40 6 l 40 8 l -20 26 Z M 196 -166 l 58 -26 l -24 26 l 40 6 l -40 8 l 20 26 Z" fill="#ffe14a"/>
+          <path d="M 200 -186 l 62 -28 l -26 28 l 44 6 l -44 8 l 24 28 Z M 200 -120 l 62 -28 l -26 28 l 44 6 l -44 8 l 24 28 Z" fill="#ffe14a"/>
         </g>
-        <g stroke="#12161d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
-          <path d="M -150 -178 h -46 v 14 h 46 Z M -150 -156 h -46 v 14 h 46 Z M 150 -178 h 46 v 14 h -46 Z M 150 -156 h 46 v 14 h -46 Z" fill="#8c98a9"/>
-          <path d="M -98 -190 L -152 -190 L -160 -160 L -152 -130 L -98 -130 Z M 98 -190 L 152 -190 L 160 -160 L 152 -130 L 98 -130 Z" fill="#c23b3b"/>
-          <circle cx="-114" cy="-222" r="34" fill="#4f7099"/>
-          <circle cx="114" cy="-222" r="34" fill="#4f7099"/>
-          <path d="M -92 -262 L 92 -262 L 104 -196 L 76 -112 L -76 -112 L -104 -196 Z" fill="#4f7099"/>
-          <rect x="-58" y="-246" width="116" height="86" rx="16" fill="#c9f4ff"/>
+        <g stroke="#5aa2ff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M 60 -196 H 146 V -164 H 60 Z" fill="#1546b8"/>
+          <path d="M 146 -193 H 196 V -181 H 146 Z M 146 -179 H 196 V -167 H 146 Z" fill="#0b0f16"/>
+          <g class="leg leg-b">
+            <path d="M 22 -104 L 70 -104 L 76 -26 L 24 -26 Z" fill="#0f2f7d"/>
+            <path d="M 14 0 L 18 -30 L 80 -30 L 104 0 Z" fill="#0b0f16"/>
+          </g>
+          <g class="leg leg-a">
+            <path d="M -74 -104 L -26 -104 L -20 -26 L -72 -26 Z" fill="#1f5fe0"/>
+            <path d="M -82 0 L -78 -30 L -16 -30 L 8 0 Z" fill="#0b0f16"/>
+          </g>
+          <path d="M -72 -120 L 76 -120 L 62 -84 L -58 -84 Z" fill="#0b0f16"/>
+          <path d="M -24 -262 L -16 -292 L 38 -292 L 46 -262 Z" fill="#1f5fe0"/>
+          <rect x="4" y="-283" width="40" height="11" rx="5" fill="#7fd0ff"/>
+          <path d="M -88 -262 L 88 -262 L 102 -196 L 78 -112 L -74 -112 L -102 -196 Z" fill="#1f5fe0"/>
+          <path d="M -102 -196 L -88 -262 L -56 -262 L -62 -112 L -74 -112 Z" fill="#0b0f16"/>
+          <rect x="-40" y="-248" width="116" height="84" rx="16" fill="#d6ecff"/>
         </g>
-        ${HANGAR_PILOT(0, -238, 68)}
-        <g stroke="#12161d" stroke-width="7" stroke-linejoin="round">
-          <path d="M -72 -168 L 72 -168 L 60 -124 L -60 -124 Z" fill="#ffc928"/>
+        ${HANGAR_PILOT(18, -240, 68)}
+        <path d="M -26 -208 L -26 -232 L -2 -232" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <g stroke="#5aa2ff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+          <circle cx="-62" cy="-176" r="34" fill="#1546b8"/>
+          <path d="M -62 -150 L 92 -150 L 104 -114 L 92 -86 L -50 -86 L -78 -118 Z" fill="#0b0f16"/>
+          <path d="M 100 -132 H 196 V -119 H 100 Z M 100 -115 H 196 V -102 H 100 Z" fill="#1546b8"/>
         </g>
-        <path d="M -44 -208 L -44 -230 L -20 -230" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-        <text x="0" y="-136" text-anchor="middle" font-family="monospace" font-weight="900" font-size="28" letter-spacing="8" fill="#12161d">1001</text>`,
+        <text x="14" y="-108" text-anchor="middle" font-family="monospace" font-weight="900" font-size="28" letter-spacing="7" fill="#7fd0ff">1001</text>`,
     };
 
     const hangarEl = (id) => document.getElementById(id);
@@ -23844,14 +23838,14 @@
       const st = hangarState;
       GameAudio.sfx('laserHit');
       lvl13ShakeTimer = 0.12;
-      [-1, 1].forEach((dir) => {
+      [-179, -113].forEach((gunY) => {
         const el = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
         el.setAttribute('width', '54');
         el.setAttribute('height', '10');
         el.setAttribute('rx', '5');
-        el.setAttribute('fill', '#ff9500');
+        el.setAttribute('fill', '#2f8bff');
         hangarEl('hangarShots').appendChild(el);
-        st.bullets.push({ el, dir, x: st.machineX + dir * 220 });
+        st.bullets.push({ el, x: st.machineX + 220, y: gunY * 0.92 });
       });
     }
 
@@ -23940,8 +23934,8 @@
       }
 
       (st.bullets || []).forEach((b) => {
-        b.x += b.dir * 1900 * dt;
-        b.el.setAttribute('transform', `translate(${(b.x - 27).toFixed(1)} ${(machineY - 148).toFixed(1)})`);
+        b.x += 1900 * dt;
+        b.el.setAttribute('transform', `translate(${(b.x - 27).toFixed(1)} ${(machineY + b.y - 5).toFixed(1)})`);
       });
       // Turn around the middle of the machine, not its feet
       machine.setAttribute('transform',
@@ -24078,24 +24072,136 @@
     }
 
     // =====================================================================
-    // LEVEL 15: VIRUS SWARM (v1.15). The player sits in the machine picked in Level 14 and shoots down the swarm.
-    // 'pod' flies freely and shoots to the right, 'suit' walks, jumps on jets and shoots to both sides at once.
-    // The figure stays hidden inside the machine, so lives are taken here (no walk back to the start).
-    // Units: 1600 x 900 = the whole world, y grows down. Monsters look the same as on Levels 1-12.
+    // LEVEL 15: VIRUS SWARM (v1.15). A course that keeps moving to the left, played in the machine picked in Level 14.
+    // 'pod' flies and dodges (no guns), 'suit' runs, jumps on jets and shoots to the right.
+    // Hitting a wall or a monster: the machine falls and stays there, the course moves on and the red digits on the
+    // left swallow it. That costs a life and restarts the part he crashed in.
+    // Units: 1600 x 900 = one screen, y grows down. Course things use course X, `scroll` = course X of the left edge.
     // =====================================================================
-    const SWARM_TUNING_NORMAL = { goal: 40, speed: 1, gapStart: 1.3, gapEnd: 0.7, maxAlive: 7, reload: 2.4 };
-    const SWARM_TUNING_EASY = { goal: 28, speed: 0.75, gapStart: 1.6, gapEnd: 1.1, maxAlive: 5, reload: 3.6 };
+    const SWARM_TUNING_NORMAL = { speedStart: 430, speedEnd: 540, dart: 900, easy: false };
+    const SWARM_TUNING_EASY = { speedStart: 320, speedEnd: 390, dart: 650, easy: true };
     const SWARM_MONSTERS = {
-      ball: { hp: 1, r: 50, dieSfx: 'killBall', color: '#00ff41' },
-      square: { hp: 3, r: 56, dieSfx: 'killSquare', color: '#00a2ff' },
-      triangle: { hp: 2, r: 48, dieSfx: 'killTriangle', color: '#ffe600' },
+      ball: { hp: 1, r: 44, dieSfx: 'killBall', color: '#00ff41' },
+      square: { hp: 3, r: 50, dieSfx: 'killSquare', color: '#00a2ff' },
+      triangle: { hp: 2, r: 42, dieSfx: 'killTriangle', color: '#ffe600' },
     };
+    // Machine sizes: half width, top and bottom of the solid part above the feet
+    const SWARM_BODY = {
+      pod: { w: 60, top: 116, bottom: 14, scale: 0.55 },
+      suit: { w: 44, top: 142, bottom: 0, scale: 0.52 },
+    };
+    const SWARM_STEP = 34; // an edge overlapping by less than this only pushes the machine, no crash
+    const SWARM_EAT_X = 130; // screen X where the red digits swallow
     const swarmSvg = document.getElementById('swarmSvg');
+    const swarmCourse = document.getElementById('swarmCourse');
     const swarmMachine = document.getElementById('swarmMachine');
     const swarmFx = document.getElementById('swarmFx');
     const swarmMonsters = document.getElementById('swarmMonsters');
+    const swarmDigits = document.getElementById('swarmDigits');
     const swarmBar = document.getElementById('swarmBar');
     let swarmState = null;
+    let swarmBgCopy = null; // mirrored copy of #pcInteriorBg, so the scrolling background never ends
+
+    // The whole course: walls, monsters and the points where a new try starts.
+    // Which way of a fork is the wrong one changes with every new visit of the level.
+    function buildSwarmCourse(kind, easy) {
+      const walls = [];
+      const monsters = [];
+      const starts = [];
+      let cx = 1900;
+      const part = (length, build) => {
+        starts.push(cx);
+        build(cx);
+        cx += length;
+      };
+      const wall = (wx, w, y1, y2) => walls.push({ x1: wx, x2: wx + w, y1, y2 });
+      const monster = (type, mx, my, extra) => {
+        if (easy && monsters.length % 3 === 2) monsters.push(null); // every third one stays home in Sister Mode
+        else monsters.push({ kind: type, x: mx, y: my, ...extra });
+      };
+      const pod = kind === 'pod';
+      // Gate for the ship: a gap in a wall
+      const gate = (wx, middle, gap) => {
+        wall(wx, 70, 0, middle - gap / 2);
+        wall(wx, 70, middle + gap / 2, HANGAR_FLOOR);
+      };
+      // The path splits into 2 or 3 ways, only one of them is open at the other end
+      const fork = (wx, ways, length) => {
+        const tops = pod ? (ways === 2 ? [0, 478, 810] : [0, 344, 578, 810]) : ways === 2 ? [0, 576, 810] : [0, 410, 620, 810];
+        const thick = pod ? 36 : 30;
+        const open = Math.floor(Math.random() * ways);
+        for (let i = 0; i < ways; i++) {
+          const laneBottom = i === ways - 1 ? HANGAR_FLOOR : tops[i + 1] - thick;
+          if (i < ways - 1) wall(wx, length, laneBottom, tops[i + 1]);
+          if (i !== open) wall(wx + length - 60, 60, tops[i], laneBottom + 4);
+        }
+      };
+
+      if (pod) {
+        part(2500, (s) => [300, 620, 430, 660, 280].forEach((my, i) => monster('ball', s + i * 430, my)));
+        part(2500, (s) => [320, 620, 420].forEach((m, i) => gate(s + i * 800, m, 340)));
+        part(1500, (s) => fork(s, 2, 640));
+        part(2700, (s) => {
+          [330, 600, 420, 620].forEach((my, i) => monster('square', s + i * 520, my, { sway: 130 }));
+          monster('triangle', s + 2150, 300);
+        });
+        part(1500, (s) => fork(s, 3, 560));
+        part(2900, (s) => [560, 300, 610, 360].forEach((m, i) => {
+          gate(s + i * 700, m, 310);
+          if (i < 3) monster('ball', s + 385 + i * 700, [690, 210, 700][i], { still: true });
+        }));
+        part(2500, (s) => [250, 600, 350, 640, 420].forEach((my, i) => monster(i % 2 ? 'ball' : 'triangle', s + i * 440, my)));
+        part(2700, (s) => {
+          fork(s, 3, 520);
+          fork(s + 1300, 2, 520);
+        });
+        part(2600, (s) => {
+          gate(s, 300, 320);
+          monster('square', s + 500, 460, { sway: 200 });
+          gate(s + 950, 600, 310);
+          monster('triangle', s + 1500, 400);
+          gate(s + 1900, 420, 300);
+        });
+      } else {
+        const block = (wx, w, h) => wall(wx, w, HANGAR_FLOOR - h, HANGAR_FLOOR);
+        const onFloor = HANGAR_FLOOR - 52;
+        part(2300, (s) => [0, 1, 2, 3, 4].forEach((i) => monster('ball', s + i * 400, onFloor)));
+        part(2500, (s) => [90, 120, 100].forEach((h, i) => {
+          block(s + i * 720, 90, h);
+          if (i < 2) monster('ball', s + 420 + i * 720, onFloor, { still: true });
+        }));
+        part(1600, (s) => fork(s, 2, 620));
+        part(2500, (s) => {
+          [0, 1, 2].forEach((i) => monster('square', s + i * 620, onFloor));
+          [0, 1].forEach((i) => monster('triangle', s + 500 + i * 900, 330));
+        });
+        part(2200, (s) => {
+          block(s, 100, 230);
+          block(s + 750, 90, 120);
+          block(s + 1350, 220, 250);
+        });
+        part(1700, (s) => fork(s, 3, 340));
+        part(2600, (s) => {
+          wall(s, 420, 0, 600); // run under it
+          monster('square', s + 700, onFloor);
+          block(s + 1250, 90, 130);
+          monster('triangle', s + 1500, 330);
+          wall(s + 1900, 260, 0, 610);
+        });
+        part(2700, (s) => {
+          fork(s, 2, 540);
+          fork(s + 1350, 2, 500);
+        });
+        part(2600, (s) => {
+          [0, 1, 2].forEach((i) => monster('ball', s + i * 260, onFloor));
+          monster('triangle', s + 900, 300);
+          monster('square', s + 1200, onFloor);
+          block(s + 1650, 100, 180);
+          monster('square', s + 2150, onFloor);
+        });
+      }
+      return { walls, monsters: monsters.filter(Boolean), starts, goal: cx + 500 };
+    }
 
     function spawnLevel15SwarmWorld() {
       currentLevel = 15;
@@ -24107,52 +24213,76 @@
       squareVirus.classList.add('hidden');
       pcChest.classList.add('hidden');
       floorBar.classList.add('hidden');
-      pcInteriorBg.classList.add('hidden');
-      inventoryBar.classList.add('hidden'); // the machine has its own guns
+      inventoryBar.classList.add('hidden'); // no sword or bombs inside the machine
 
       const kind = chosenMachine || 'pod'; // no pick when you came by a level code
       swarmMachine.innerHTML = MACHINE_ART[kind];
       swarmMachine.querySelector('.pilot').innerHTML = figureSvg.innerHTML;
       swarmMachine.querySelector('.boost').setAttribute('visibility', 'inherit');
-      document.getElementById('swarmTunnel').classList.toggle('hidden', kind !== 'pod');
-      document.getElementById('swarmFloor').classList.toggle('hidden', kind !== 'suit');
-      document.getElementById('swarmCode').textContent = LEVEL_SECRET_CODES[15].code;
-      swarmState = {
-        kind,
-        tune: sisterModeEnabled ? SWARM_TUNING_EASY : SWARM_TUNING_NORMAL,
-        phase: 'intro',
-        t: 0,
-        clock: 0,
-        scroll: 0,
-        x: -160, // middle of the machine's feet
-        y: kind === 'pod' ? 480 : HANGAR_FLOOR,
-        vx: 0,
-        vy: 0,
-        fuel: 1,
-        reload: 0,
-        safe: 0, // seconds without damage after a hit
-        kills: 0,
-        spawnWait: 0.6,
-        monsters: [],
-        shots: [],
-        bursts: [],
-        lastSide: 1,
-      };
+      const tune = sisterModeEnabled ? SWARM_TUNING_EASY : SWARM_TUNING_NORMAL;
+      const course = buildSwarmCourse(kind, tune.easy);
+      swarmState = { kind, tune, course, body: SWARM_BODY[kind], clock: 0, bestStart: 0, bursts: [], shots: [], monsters: [], digitCols: [] };
+
+      swarmCourse.innerHTML = course.walls
+        .map((w) => `<rect x="${w.x1}" y="${w.y1 - (w.y1 === 0 ? 20 : 0)}" width="${w.x2 - w.x1}" height="${w.y2 - w.y1 + (w.y1 === 0 ? 20 : 0)}" fill="#1b2a3a" stroke="#00ff41" stroke-width="7"/>`)
+        .join('') + `<rect x="${course.goal - 130}" y="0" width="260" height="806" fill="url(#swarmGoalGrad)"/>`;
+
+      // Seven columns of red digits; each one is two screens long and slides, so nothing is rebuilt while playing
+      swarmDigits.innerHTML = '<rect width="60" height="900" fill="#2a0000"/>';
+      for (let c = 0; c < 7; c++) {
+        const half = Array.from({ length: 18 }, () => (Math.random() < 0.5 ? '0' : '1'));
+        const col = dragonSvgElement(swarmDigits, [...half, ...half]
+          .map((d, i) => `<text x="${14 + c * 28}" y="${i * 50}" font-family="monospace" font-weight="900" font-size="${54 - c * 4}" fill="${['#ff1a1a', '#ff3b3b', '#d90000'][(i + c) % 3]}">${d}</text>`).join(''));
+        swarmState.digitCols.push(col);
+      }
+
+      swarmBgCopy = pcInteriorBg.cloneNode(true);
+      swarmBgCopy.removeAttribute('id');
+      pcInteriorBg.after(swarmBgCopy);
+      pcInteriorBg.style.willChange = swarmBgCopy.style.willChange = 'transform';
+
+      startSwarmTry(0);
       applySwarmLanguage();
-      updateSwarmBar();
-      swarmSvg.classList.remove('hidden');
-      swarmMonsters.classList.remove('hidden');
-      swarmBar.classList.remove('hidden');
+      [swarmSvg, swarmMonsters, swarmDigits, swarmBar].forEach((el) => el.classList.remove('hidden'));
     }
 
     function clearSwarmWorld() {
       if (!swarmState) return;
       swarmState = null;
-      [swarmMachine, swarmFx, swarmMonsters].forEach((el) => { el.innerHTML = ''; });
-      [swarmSvg, swarmMonsters, swarmBar].forEach((el) => el.classList.add('hidden'));
+      [swarmMachine, swarmFx, swarmMonsters, swarmCourse, swarmDigits].forEach((el) => { el.innerHTML = ''; });
+      [swarmSvg, swarmMonsters, swarmDigits, swarmBar].forEach((el) => el.classList.add('hidden'));
+      swarmBgCopy.remove();
+      swarmBgCopy = null;
+      pcInteriorBg.style.transform = '';
+      pcInteriorBg.style.willChange = '';
       floorBar.classList.remove('hidden');
-      pcInteriorBg.classList.remove('hidden');
       inventoryBar.classList.remove('hidden');
+    }
+
+    // Start (again) in front of part `index` of the course
+    function startSwarmTry(index) {
+      const st = swarmState;
+      const from = index === 0 ? 0 : st.course.starts[index];
+      st.monsters.forEach((m) => m.el && m.el.remove());
+      st.shots.forEach((s) => s.el.remove());
+      // Parts he already passed are gone, so there is always free space in front of him
+      st.walls = st.course.walls.filter((w) => w.x1 >= from);
+      [...swarmCourse.children].forEach((el) => el.setAttribute('visibility', Number(el.getAttribute('x')) + 130 >= from ? 'visible' : 'hidden'));
+      Object.assign(st, {
+        phase: 'intro',
+        t: 0,
+        scroll: index === 0 ? 0 : from - 1700,
+        x: -140, // screen X of the middle of the machine
+        y: st.kind === 'pod' ? 500 : HANGAR_FLOOR, // its feet
+        vx: 0,
+        vy: 0,
+        spin: 0,
+        fuel: 1,
+        reload: 0,
+        shots: [],
+        monsters: st.course.monsters.filter((m) => m.x >= from).map((m) => ({ ...m, y0: m.y, hp: SWARM_MONSTERS[m.kind].hp, t: 0, wait: 0, mode: 'come' })),
+      });
+      updateSwarmBar();
     }
 
     function applySwarmLanguage() {
@@ -24165,84 +24295,71 @@
       const st = swarmState;
       const lives = getMaxLives();
       const lost = Math.min(lives, hitsTaken);
+      const way = Math.max(0, Math.min(100, Math.floor(((st.scroll + 400) / st.course.goal) * 100)));
       document.getElementById('swarmHearts').textContent = '♥'.repeat(lives - lost) + '♡'.repeat(lost);
-      document.getElementById('swarmCount').textContent = `${st.kills}/${st.tune.goal}`;
-      document.getElementById('swarmFill').style.width = `${(st.kills / st.tune.goal) * 100}%`;
+      document.getElementById('swarmCount').textContent = `${way}%`;
+      document.getElementById('swarmFill').style.width = `${way}%`;
+      st.shownWay = way;
     }
 
+    // Course X, so it moves away with the course
     function swarmBurst(bx, by, color, size = 1) {
       const el = dragonSvgElement(swarmFx,
         `<circle r="34" fill="none" stroke="${color}" stroke-width="12"/><path d="M 0 -58 V -30 M 0 30 V 58 M -58 0 H -30 M 30 0 H 58 M -41 -41 L -22 -22 M 22 22 L 41 41 M -41 41 L -22 22 M 22 -22 L 41 -41" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>`);
       swarmState.bursts.push({ el, x: bx, y: by, size, t: 0 });
     }
 
-    // side: 1 = comes from the right, -1 = from the left
-    function spawnSwarmMonster(kind, side) {
-      const st = swarmState;
+    function buildSwarmMonsterEl(m) {
       const uid = ++lvl13SpawnUid;
-      const el = document.createElement('div');
-      el.className = 'absolute left-0 top-0 w-[8.4%] aspect-square pointer-events-none';
-      el.innerHTML =
-        kind === 'ball' ? buildLvl12SelfContainedBallSvg(uid)
-          : kind === 'square' ? buildLvl12SelfContainedSquareSvg(uid) : buildExactLevel3TriangleSvg(uid);
-      swarmMonsters.appendChild(el);
-      const flying = st.kind === 'pod';
-      const y0 = flying ? 200 + Math.random() * 480 : kind === 'triangle' ? 200 + Math.random() * 90 : HANGAR_FLOOR - 58;
-      st.monsters.push({
-        kind, side, el, y0,
-        x: side > 0 ? 1690 : -90,
-        y: y0,
-        vx: 0,
-        vy: 0,
-        t: Math.random() * 0.8,
-        hp: SWARM_MONSTERS[kind].hp,
-        mode: 'come',
-        wait: 0,
-        reload: 1.2 + Math.random(),
-        stopAt: 1130 + Math.random() * 330, // where a flying square stays and shoots
-        spinEl: el.querySelector(kind === 'triangle' ? '.l12-tri-flip' : '.l12-spin'),
-      });
+      m.el = document.createElement('div');
+      m.el.className = 'absolute left-0 top-0 w-[7.4%] aspect-square pointer-events-none';
+      m.el.innerHTML =
+        m.kind === 'ball' ? buildLvl12SelfContainedBallSvg(uid)
+          : m.kind === 'square' ? buildLvl12SelfContainedSquareSvg(uid) : buildExactLevel3TriangleSvg(uid);
+      m.spinEl = m.el.querySelector(m.kind === 'triangle' ? '.l12-tri-flip' : '.l12-spin');
+      swarmMonsters.appendChild(m.el);
     }
 
     function removeSwarmMonster(m) {
       m.gone = true;
-      m.el.remove();
+      if (m.el) m.el.remove();
     }
 
     function hitSwarmMonster(m, dmg) {
-      const st = swarmState;
-      const info = SWARM_MONSTERS[m.kind];
       m.hp -= dmg;
       if (m.hp > 0) {
         GameAudio.sfx('hit');
         m.flash = 0.12;
         return;
       }
-      GameAudio.sfx(info.dieSfx);
-      swarmBurst(m.x, m.y, info.color);
+      GameAudio.sfx(SWARM_MONSTERS[m.kind].dieSfx);
+      swarmBurst(m.x, m.y, SWARM_MONSTERS[m.kind].color);
       removeSwarmMonster(m);
-      if (st.phase !== 'fight') return;
-      st.kills += 1;
-      updateSwarmBar();
-      if (st.kills >= st.tune.goal) {
-        st.phase = 'win';
-        st.t = 0;
-        st.shots.forEach((s) => s.el.remove());
-        st.shots = [];
-        st.monsters.forEach((o) => { if (!o.gone) hitSwarmMonster(o, 99); });
-        awardCoins(20, Math.max(12, Math.min(88, st.x / 16)), Math.max(5, 90 - st.y / 9));
-        GameAudio.sfx('bossDie');
-      }
     }
 
-    function hurtSwarmMachine() {
+    function swarmMachineIsSafe() {
+      return shieldTimer > 0 || immortalTimer > 0 || isFlameModeActive() || hackState.permanentImmortality;
+    }
+
+    function crashSwarmMachine() {
       const st = swarmState;
-      if (st.phase !== 'fight' || st.safe > 0 || shieldTimer > 0 || immortalTimer > 0 || isFlameModeActive() ||
-        hackState.permanentImmortality || hackState.monstersCantAttack) return;
-      swarmBurst(st.x, st.y - 80, '#ff2d2d', 1.8);
+      if (st.phase !== 'fight' || swarmMachineIsSafe()) return;
+      st.phase = 'crash';
+      st.t = 0;
+      st.vy = -420;
+      swarmBurst(st.scroll + st.x + st.body.w, st.y - 70, '#ff2d2d', 1.8);
+      swarmMachine.querySelector('.boost').style.display = 'none';
       lvl13ShakeTimer = 0.35;
+      GameAudio.sfx('slam');
+    }
+
+    function swallowSwarmMachine() {
+      const st = swarmState;
+      st.phase = 'eaten';
+      st.t = 0;
+      swarmBurst(st.scroll + st.x, st.y - 60, '#ff1a1a', 2.4);
       if (hitsTaken + 1 >= getMaxLives()) {
-        // Last life: the machine breaks and the guy falls out, then the usual ending (or a placed Revive) plays
+        // Last life: the usual ending (or a placed Revive) plays
         invulnTimer = 0;
         triggerHitSequence(1);
       } else {
@@ -24250,119 +24367,117 @@
         applyGuySkinAndDigits();
         playLoseLifeSound();
       }
-      st.safe = 2;
       updateSwarmBar();
-    }
-
-    function addSwarmShot(sx, sy, vx, vy, mine) {
-      const el = dragonSvgElement(swarmFx, mine
-        ? `<rect x="-26" y="-6" width="52" height="12" rx="6" fill="${swarmState.kind === 'pod' ? '#fff3a0' : '#ff9500'}"/><rect x="-14" y="-2.5" width="34" height="5" rx="2.5" fill="#ffffff"/>`
-        : '<circle r="17" fill="#ff1a1a"/><circle r="8" fill="#ffd0d0"/>');
-      swarmState.shots.push({ el, x: sx, y: sy, vx, vy, mine });
     }
 
     function fireSwarmGuns() {
       const st = swarmState;
       GameAudio.sfx('blaster');
-      if (st.kind === 'pod') {
-        st.reload = 0.19;
-        addSwarmShot(st.x + 96, st.y - 66, 1750, 0, true);
-        return;
-      }
-      st.reload = 0.26;
-      st.muzzle = 0.07;
-      // Each gun aims a little up or down at the nearest monster on its side
-      [-1, 1].forEach((dir) => {
-        const gx = st.x + dir * 135;
-        const gy = st.y - 108;
-        const near = st.monsters
-          .filter((m) => (m.x - gx) * dir > 0 && Math.abs(m.y - gy) < Math.abs(m.x - gx) * 1.3)
-          .sort((a, b) => Math.abs(a.x - gx) - Math.abs(b.x - gx))[0];
-        const a = near ? Math.atan2(near.y - gy, Math.abs(near.x - gx)) : 0;
-        addSwarmShot(gx, gy, dir * 1650 * Math.cos(a), 1650 * Math.sin(a), true);
-      });
+      st.reload = 0.2;
+      st.muzzle = 0.06;
+      st.upperGun = !st.upperGun;
+      const gx = st.x + 110;
+      const gy = st.y - (st.upperGun ? 94 : 61);
+      // Aims a little up or down at the nearest monster in front of him
+      const near = st.monsters
+        .filter((m) => m.el && m.x - st.scroll > gx && m.x - st.scroll < 1560 && Math.abs(m.y - gy) < m.x - st.scroll - gx)
+        .sort((a, b) => a.x - b.x)[0];
+      const a = near ? Math.atan2(near.y - gy, near.x - st.scroll - gx) : 0;
+      const el = dragonSvgElement(swarmFx, '<rect x="-26" y="-6" width="52" height="12" rx="6" fill="#2f8bff"/><rect x="-14" y="-2.5" width="34" height="5" rx="2.5" fill="#ffffff"/>');
+      st.shots.push({ el, x: gx, y: gy, vx: 1700 * Math.cos(a), vy: 1700 * Math.sin(a) });
     }
 
-    function moveSwarmMachine(dt) {
+    // Falling, flying, standing on walls. Returns true when he ran into a wall.
+    function moveSwarmMachine(dt, crashed) {
       const st = swarmState;
-      const held = (...names) => names.some((n) => keys[n]);
+      const { w, top, bottom } = st.body;
+      const held = (...names) => !crashed && names.some((n) => keys[n]);
       const dirX = (held('d', 'KeyD', 'ArrowRight') ? 1 : 0) - (held('a', 'KeyA', 'ArrowLeft') ? 1 : 0);
       const up = held('w', 'KeyW', 'ArrowUp');
       const down = held('s', 'KeyS', 'ArrowDown');
-      const slide = Math.min(1, dt * 9);
-      if (st.kind === 'pod') {
-        st.vx += (dirX * 620 - st.vx) * slide;
-        st.vy += (((down ? 1 : 0) - (up ? 1 : 0)) * 560 - st.vy) * slide;
-        st.x = Math.max(110, Math.min(1260, st.x + st.vx * dt));
-        st.y = Math.max(240, Math.min(806, st.y + st.vy * dt));
-        return;
+      const slide = Math.min(1, dt * 10);
+      if (!crashed) {
+        st.vx += (dirX * 420 - st.vx) * slide;
+        st.x = Math.max(260, Math.min(1000, st.x + st.vx * dt));
       }
-      st.vx += (dirX * 520 - st.vx) * slide;
-      st.x = Math.max(130, Math.min(1470, st.x + st.vx * dt));
-      const grounded = st.y >= HANGAR_FLOOR;
-      if (grounded && up) {
-        st.vy = -820;
+      st.jets = false;
+      if (crashed) {
+        st.vy += 2300 * dt;
+      } else if (st.kind === 'pod') {
+        st.vy += (((down ? 1 : 0) - (up ? 1 : 0)) * 600 - st.vy) * slide;
+      } else if (st.grounded && up) {
+        st.vy = -900;
+        st.fuel = 1;
         GameAudio.sfx('jump');
-      }
-      if (grounded) st.fuel = 1;
-      // Holding W in the air burns the jets: he sinks only slowly while there is fuel
-      st.jets = !grounded && up && st.fuel > 0;
-      if (st.jets && st.vy > -200) {
-        st.fuel -= dt / 1.1;
-        st.vy += (-60 - st.vy) * Math.min(1, dt * 8);
+      } else if (!st.grounded && up && st.fuel > 0 && st.vy > -370) {
+        // Holding W in the air lifts him on his jets until the fuel is gone
+        st.jets = true;
+        st.fuel -= dt / 1.2;
+        st.vy += (-360 - st.vy) * Math.min(1, dt * 12);
       } else {
         st.vy += 2300 * dt;
       }
-      st.y = Math.max(300, st.y + st.vy * dt);
-      if (st.y >= HANGAR_FLOOR) {
-        st.y = HANGAR_FLOOR;
-        st.vy = 0;
+
+      const oldY = st.y;
+      st.y += st.vy * dt;
+      st.grounded = false;
+      const land = (floorY) => {
+        st.y = floorY + bottom;
+        if (st.vy > 0) st.vy = 0;
+        st.grounded = true;
+      };
+      const mx = st.scroll + st.x;
+      let blocked = false;
+      st.walls.forEach((s) => {
+        if (mx + w <= s.x1 || mx - w >= s.x2 || st.y - bottom <= s.y1 || st.y - top >= s.y2) return;
+        if (oldY - bottom <= s.y1 + SWARM_STEP) land(s.y1);
+        else if (oldY - top >= s.y2 - SWARM_STEP) {
+          st.y = s.y2 + top;
+          st.vy = Math.max(0, st.vy);
+        } else blocked = true;
+      });
+      const ceiling = 100 + top;
+      if (st.y < ceiling && !crashed) {
+        st.y = ceiling;
+        st.vy = Math.max(0, st.vy);
       }
+      if (st.y - bottom >= HANGAR_FLOOR) land(HANGAR_FLOOR);
+      return blocked;
     }
 
-    function moveSwarmMonster(m, mdt) {
+    function moveSwarmMonster(m, mdt, speed) {
       const st = swarmState;
-      const speed = st.tune.speed;
-      const flying = st.kind === 'pod';
+      const pod = st.kind === 'pod';
+      const sx = m.x - st.scroll;
       m.t += mdt;
       if (m.kind === 'ball') {
-        m.x -= m.side * 400 * speed * mdt;
-        m.y = flying ? m.y0 + Math.sin(m.t * 2.7) * 110 : HANGAR_FLOOR - 52 - Math.abs(Math.sin(m.t * 3.1)) * 190;
+        if (!m.still) m.x -= 130 * mdt;
+        m.y = pod ? m.y0 + Math.sin(m.t * 2.7) * 50 : m.y0 - (m.still ? 0 : Math.abs(Math.sin(m.t * 4)) * 70);
       } else if (m.kind === 'square') {
-        const stay = flying ? m.x <= m.stopAt : Math.abs(m.x - st.x) < 330;
-        if (!stay) m.x -= m.side * (flying ? 260 : 130) * speed * mdt;
-        if (flying) m.y = m.y0 + Math.sin(m.t * 1.3) * 90;
-        m.reload -= mdt;
-        if (m.reload <= 0 && m.x > 60 && m.x < 1540) {
-          m.reload = st.tune.reload;
-          GameAudio.sfx('esc');
-          addSwarmShot(m.x - m.side * 60, flying ? m.y : HANGAR_FLOOR - 50, -m.side * 520 * speed, 0, false);
-        }
+        m.y = m.y0 + Math.sin(m.t * 1.8) * (m.sway || 0);
       } else if (m.mode === 'come') {
-        const there = flying ? m.x <= 1420 : Math.abs(m.x - st.x) < 480 || (m.side > 0 ? m.x < 800 : m.x > 800);
-        if (there) m.mode = 'aim';
-        else m.x -= m.side * 420 * speed * mdt;
+        if (sx < 1430) m.mode = 'aim';
       } else if (m.mode === 'aim') {
-        // Shakes and looks at you, then darts
+        // Flies along, shakes and looks at you, then darts
         m.wait += mdt;
-        if (flying) m.y += (st.y - 66 - m.y) * Math.min(1, mdt * 2.2);
-        if (m.wait > 0.85 / speed) {
+        m.x += speed * mdt;
+        if (pod) m.y += (st.y - 66 - m.y) * Math.min(1, mdt * 2);
+        if (m.wait > 0.8) {
           m.mode = 'dart';
-          const a = flying ? Math.PI : Math.atan2(st.y - 70 - m.y, st.x - m.x);
-          m.vx = Math.cos(a) * 1150 * speed;
-          m.vy = Math.sin(a) * 1150 * speed;
+          const a = pod ? Math.PI : Math.atan2(st.y - 70 - m.y, st.x - sx);
+          m.vx = Math.cos(a) * st.tune.dart + speed;
+          m.vy = Math.sin(a) * st.tune.dart;
           GameAudio.sfx('whistle');
         }
       } else {
         m.x += m.vx * mdt;
         m.y += m.vy * mdt;
+        if (m.y > HANGAR_FLOOR - 20) {
+          swarmBurst(m.x, HANGAR_FLOOR - 20, SWARM_MONSTERS[m.kind].color, 0.7);
+          removeSwarmMonster(m);
+        }
       }
-      // Missed monsters are not lost, new ones come instead
-      if (m.x < -130 || m.x > 1730) removeSwarmMonster(m);
-      else if (!flying && m.y > HANGAR_FLOOR - 20) {
-        swarmBurst(m.x, HANGAR_FLOOR - 20, SWARM_MONSTERS[m.kind].color, 0.7);
-        removeSwarmMonster(m);
-      }
+      if (m.x - st.scroll < 70) removeSwarmMonster(m); // the digits eat them too
     }
 
     function updateLevel15SwarmWorld(dt, monsterDt) {
@@ -24370,92 +24485,85 @@
       if (!st || deathCutscenePhase !== null || reviveCutscenePhase !== null || isTransitioningLevel) return;
       st.t += dt;
       st.clock += dt;
-      st.safe = Math.max(0, st.safe - dt);
       st.reload -= dt;
       st.muzzle = (st.muzzle || 0) - dt;
       const pod = st.kind === 'pod';
+      const { w, top, scale } = st.body;
 
-      // 1. The machine
+      // 1. The course moves on, whatever happens
+      const way = Math.min(1, st.scroll / st.course.goal);
+      const speed = st.tune.speedStart + (st.tune.speedEnd - st.tune.speedStart) * way;
+      if (st.phase !== 'win') st.scroll += speed * dt;
+
+      // 2. The machine
       if (st.phase === 'intro') {
-        st.x = -160 + 480 * Math.min(1, st.t / 1.1);
-        if (st.t >= 1.1) {
-          st.phase = 'fight';
-          st.t = 0;
-        }
+        st.x = -140 + 560 * Math.min(1, st.t / 0.9);
+        st.grounded = !pod;
+        if (st.t >= 0.9) st.phase = 'fight';
       } else if (st.phase === 'fight') {
-        moveSwarmMachine(dt);
-        if (st.reload <= 0 && (mouseLeftDown || keys[' '] || keys.Space)) fireSwarmGuns();
+        const blocked = moveSwarmMachine(dt, false);
+        if (blocked) crashSwarmMachine();
+        if (!pod && st.phase === 'fight' && st.reload <= 0 && (mouseLeftDown || keys[' '] || keys.Space)) fireSwarmGuns();
+        if (st.scroll + st.x >= st.course.goal) {
+          st.phase = 'win';
+          st.t = 0;
+          st.monsters.forEach(removeSwarmMonster);
+          awardCoins(20, Math.max(12, Math.min(88, st.x / 16)), Math.max(5, 90 - st.y / 9));
+          GameAudio.sfx('portalOpen');
+        }
+      } else if (st.phase === 'crash') {
+        st.x -= speed * dt; // lies where he fell
+        moveSwarmMachine(dt, true);
+        st.spin = Math.min(pod ? 24 : 82, st.t * 260);
+        if (st.x <= SWARM_EAT_X) swallowSwarmMachine();
+      } else if (st.phase === 'eaten') {
+        if (st.t > 0.9 && !isGameOver) {
+          let part = 0;
+          st.course.starts.forEach((s, i) => { if (s <= st.scroll + 560) part = i; });
+          startSwarmTry(part);
+        }
       } else if (st.phase === 'win') {
-        const u = Math.max(0, st.t - 1);
-        if (pod) st.x += u * u * 2600 * dt;
-        else st.y -= u * u * 2200 * dt;
-        st.jets = u > 0;
-        if (st.t > 2.6) {
+        st.x += (300 + st.t * 1500) * dt;
+        if (!pod) st.y = Math.min(HANGAR_FLOOR, st.y + 500 * dt);
+        if (st.t > 1.3) {
           st.phase = 'done';
           triggerPortalAndNextLevel(); // the end for now: SYSTEM CLEANSED
           return;
         }
       }
 
-      // 2. New monsters: balls first, then squares and triangles join in, faster and faster
-      if (st.phase === 'fight' && !hackState.monstersFrozen) {
-        const done = st.kills / st.tune.goal;
-        st.spawnWait -= monsterDt;
-        if (st.spawnWait <= 0 && st.monsters.length < st.tune.maxAlive) {
-          st.spawnWait = st.tune.gapStart + (st.tune.gapEnd - st.tune.gapStart) * done;
-          const roll = Math.random();
-          const squares = st.monsters.filter((m) => m.kind === 'square').length;
-          const kind = st.kills >= 10 && roll < 0.3 ? 'triangle' : st.kills >= 4 && roll < 0.55 && squares < 3 ? 'square' : 'ball';
-          st.lastSide = pod ? 1 : -st.lastSide;
-          spawnSwarmMonster(kind, st.lastSide);
-        }
-      }
-
       // 3. Monsters
-      const half = pod ? { w: 74, top: 128, mid: 64 } : { w: 72, top: 184, mid: 92 };
-      const touches = (px, py, r) => Math.abs(px - st.x) < half.w + r * 0.7 && Math.abs(py - (st.y - half.mid)) < half.top / 2 + r * 0.7;
-      [...st.monsters].forEach((m) => {
+      const k = place.clientWidth / 1600; // px per unit
+      st.monsters.forEach((m) => {
+        if (m.gone || m.x - st.scroll > 1720) return;
+        if (!m.el) buildSwarmMonsterEl(m);
+        if (!hackState.monstersFrozen) moveSwarmMonster(m, monsterDt, speed);
         if (m.gone) return;
-        if (!hackState.monstersFrozen) moveSwarmMonster(m, monsterDt);
-        if (m.gone) return;
-        if (st.phase === 'fight' && touches(m.x, m.y, SWARM_MONSTERS[m.kind].r)) {
-          hurtSwarmMachine();
+        const sx = m.x - st.scroll;
+        const reach = SWARM_MONSTERS[m.kind].r * 0.75;
+        if (st.phase === 'fight' && !hackState.monstersCantAttack && Math.abs(sx - st.x) < w + reach && Math.abs(m.y - (st.y - top / 2)) < top / 2 + reach) {
+          crashSwarmMachine();
           hitSwarmMonster(m, 99);
-          if (m.gone) return;
+          return;
         }
         m.flash = Math.max(0, (m.flash || 0) - dt);
         const shake = m.mode === 'aim' ? Math.sin(st.clock * 70) * 5 : 0;
-        const k = place.clientWidth / 1600; // px per unit
-        m.el.style.transform = `translate(${((m.x + shake - 67) * k).toFixed(1)}px, ${((m.y - 67) * k).toFixed(1)}px)`;
+        m.el.style.transform = `translate(${((sx + shake - 59) * k).toFixed(1)}px, ${((m.y - 59) * k).toFixed(1)}px)`;
         m.el.style.filter = m.flash > 0 ? 'brightness(2.4)' : '';
-        if (m.spinEl) {
-          const c = m.kind === 'triangle' ? '80 85' : '80 80';
-          const spin = m.kind === 'ball' ? -m.side * m.t * 260 : m.kind === 'triangle' ? (m.mode === 'dart' ? m.t * 900 : 0) : Math.sin(m.t * 2) * 8;
-          m.spinEl.setAttribute('transform', `rotate(${spin.toFixed(1)} ${c})`);
-        }
+        const spin = m.kind === 'ball' ? -m.t * (m.still ? 60 : 260) : m.kind === 'triangle' ? (m.mode === 'dart' ? m.t * 900 : 0) : Math.sin(m.t * 2) * 8;
+        m.spinEl.setAttribute('transform', `rotate(${spin.toFixed(1)} ${m.kind === 'triangle' ? '80 85' : '80 80'})`);
       });
 
-      // 4. Shots
+      // 4. Shots (screen X)
       st.shots.forEach((s) => {
-        const sdt = s.mine ? dt : monsterDt;
-        s.x += s.vx * sdt;
-        s.y += s.vy * sdt;
-        if (s.mine) {
-          const m = st.monsters.find((o) => !o.gone && Math.abs(o.x - s.x) < SWARM_MONSTERS[o.kind].r + 24 && Math.abs(o.y - s.y) < SWARM_MONSTERS[o.kind].r + 10);
-          if (m && m.x > 20 && m.x < 1580) {
-            s.gone = true;
-            hitSwarmMonster(m, 1);
-          }
-        } else if (touches(s.x, s.y, 14)) {
-          s.gone = true;
-          hurtSwarmMachine();
-        }
-        if (s.gone || s.x < -60 || s.x > 1660 || s.y < -60 || s.y > 960) {
-          s.gone = true;
-          s.el.remove();
-        } else {
-          s.el.setAttribute('transform', `translate(${s.x.toFixed(1)} ${s.y.toFixed(1)}) rotate(${((Math.atan2(s.vy, s.vx) * 180) / Math.PI).toFixed(1)})`);
-        }
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        const cx = st.scroll + s.x;
+        const m = st.monsters.find((o) => o.el && !o.gone && Math.abs(o.x - cx) < SWARM_MONSTERS[o.kind].r + 24 && Math.abs(o.y - s.y) < SWARM_MONSTERS[o.kind].r + 10);
+        if (m) hitSwarmMonster(m, 1);
+        s.gone = Boolean(m) || s.x > 1640 || s.y < -20 || s.y > HANGAR_FLOOR || st.walls.some((o) => cx > o.x1 && cx < o.x2 && s.y > o.y1 && s.y < o.y2);
+        if (s.gone) s.el.remove();
+        else s.el.setAttribute('transform', `translate(${s.x.toFixed(1)} ${s.y.toFixed(1)}) rotate(${((Math.atan2(s.vy, s.vx) * 180) / Math.PI).toFixed(1)})`);
       });
       st.shots = st.shots.filter((s) => !s.gone);
       st.monsters = st.monsters.filter((m) => !m.gone);
@@ -24466,32 +24574,47 @@
           b.el.remove();
           return false;
         }
-        b.el.setAttribute('transform', `translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) scale(${(b.size * (0.5 + u * 1.3)).toFixed(2)})`);
+        b.el.setAttribute('transform', `translate(${(b.x - st.scroll).toFixed(1)} ${b.y.toFixed(1)}) scale(${(b.size * (0.5 + u * 1.3)).toFixed(2)})`);
         b.el.setAttribute('opacity', (1 - u).toFixed(2));
         return true;
       });
 
-      // 5. Draw the machine and the background
-      const bob = pod ? Math.sin(st.clock * 4) * 5 : -Math.abs(Math.sin(st.x * 0.028)) * (st.y >= HANGAR_FLOOR ? 9 : 0);
-      const tilt = pod ? 8 * (st.vx / 620) + 5 * (st.vy / 560) : 5 * (st.vx / 520);
-      const broken = deathCutscenePhase !== null || reviveCutscenePhase !== null;
-      swarmMachine.setAttribute('visibility', broken || (st.safe > 0 && Math.floor(st.clock * 12) % 2) ? 'hidden' : 'visible');
+      // 5. Draw the machine, the course and the background
+      const flying = st.phase === 'intro' || st.phase === 'fight' || st.phase === 'win';
+      const bob = pod && flying ? Math.sin(st.clock * 4) * 4 : 0;
+      const tilt = st.phase === 'crash' ? st.spin : pod ? 8 * (st.vx / 420) + 7 * (st.vy / 600) : 4;
+      swarmMachine.setAttribute('visibility', st.phase === 'eaten' ? 'hidden' : 'visible');
       swarmMachine.setAttribute('transform',
-        `translate(${st.x.toFixed(1)} ${(st.y + bob).toFixed(1)}) rotate(${tilt.toFixed(1)} 0 -70) scale(${pod ? 0.62 : 0.68})`);
+        `translate(${st.x.toFixed(1)} ${(st.y + bob).toFixed(1)}) rotate(${tilt.toFixed(1)} 0 ${st.phase === 'crash' ? -30 : -70}) scale(${scale})`);
+      if (flying) swarmMachine.querySelector('.boost').style.display = pod || st.jets || st.phase === 'win' ? '' : 'none';
       if (!pod) {
-        swarmMachine.querySelector('.boost').style.display = st.jets ? '' : 'none';
-        swarmMachine.querySelector('.muzzle').setAttribute('visibility', st.muzzle > 0 ? 'inherit' : 'hidden');
+        swarmMachine.querySelector('.muzzle').setAttribute('visibility', st.muzzle > 0 && flying ? 'inherit' : 'hidden');
+        const swing = !flying ? 0 : st.grounded ? Math.sin(st.clock * 13) * 30 : 14;
+        swarmMachine.querySelector('.leg-a').setAttribute('transform', `rotate(${swing.toFixed(1)} -50 -104)`);
+        swarmMachine.querySelector('.leg-b').setAttribute('transform', `rotate(${(-swing).toFixed(1)} 46 -104)`);
       }
-      if (pod) st.scroll += (st.phase === 'win' ? 700 : 330) * dt;
-      document.getElementById('swarmFar').setAttribute('transform', `translate(${(-(st.scroll * 0.4) % 400).toFixed(1)} 0)`);
-      document.getElementById('swarmTunnel').setAttribute('transform', `translate(${(-st.scroll % 800).toFixed(1)} 0)`);
-      document.getElementById('swarmHint').setAttribute('opacity', Math.max(0, Math.min(1, 7 - st.clock)).toFixed(2));
+      swarmCourse.setAttribute('transform', `translate(${(-st.scroll).toFixed(1)} 0)`);
+      document.getElementById('swarmFloorLines').setAttribute('transform', `translate(${(-(st.scroll + 1700) % 1600).toFixed(1)} 0)`);
+      const bg = (((st.scroll + 1700) * 0.4) / 16) % 200; // percent of one screen; picture, mirrored picture, picture...
+      const bgAt = (pos) => (pos <= -100 ? pos + 200 : pos).toFixed(3);
+      pcInteriorBg.style.transform = `translateX(${bgAt(-bg)}%)`;
+      swarmBgCopy.style.transform = `translateX(${bgAt(100 - bg)}%) scaleX(-1)`;
+      swarmBgCopy.style.opacity = pcInteriorBg.style.opacity;
+      swarmBgCopy.style.filter = pcInteriorBg.style.filter;
+
+      const bite = st.phase === 'eaten' ? Math.sin(Math.min(1, st.t / 0.5) * Math.PI) * 130 : st.phase === 'crash' ? 20 : 0;
+      st.digitCols.forEach((col, i) => {
+        const run = (st.clock * (90 + i * 45)) % 900;
+        col.setAttribute('transform', `translate(${(bite * (i + 1) * 0.3 + Math.sin(st.clock * 3 + i * 2) * 5).toFixed(1)} ${(i % 2 ? run - 900 : -run).toFixed(1)})`);
+      });
+      document.getElementById('swarmHint').setAttribute('opacity', Math.max(0, Math.min(1, 6 - st.clock)).toFixed(2));
+      if (Math.floor(((st.scroll + 400) / st.course.goal) * 100) !== st.shownWay && st.phase !== 'eaten') updateSwarmBar();
 
       // The hidden figure rides along (needed for the shield, toasts and the last-life scene)
       x = Math.max(1, Math.min(93, st.x / 16 - FIG_W * 0.5));
-      y = Math.max(0, Math.min(70, 90 - st.y / 9 + 3));
+      y = Math.max(0, Math.min(70, 90 - st.y / 9));
       vy = 0;
-      if (!broken) figure.classList.add('hidden');
+      if (deathCutscenePhase === null && reviveCutscenePhase === null) figure.classList.add('hidden');
     }
 
     // =========================================================================
@@ -25855,13 +25978,13 @@
         jumpIn: 'JUMP IN',
         machineTitle: 'CHOOSE YOUR MACHINE',
         swarmTitle: 'VIRUS SWARM',
-        swarmPodHint: 'W A S D = FLY · HOLD MOUSE OR SPACE = SHOOT',
-        swarmSuitHint: 'A / D = WALK · HOLD W = JETS · HOLD MOUSE OR SPACE = SHOOT',
+        swarmPodHint: 'W A S D = FLY · DODGE THE WALLS AND THE MONSTERS',
+        swarmSuitHint: 'W = JUMP, HOLD = JETS · HOLD MOUSE OR SPACE = SHOOT',
         machineHint: 'A / D = CHOOSE · SPACE = TAKE IT',
         podName: 'BUBBLE SHIP',
-        podText: 'Small, round and no wings. But it can fly!',
+        podText: 'Small, round and no wings. Fly and dodge!',
         suitName: 'ROBOT SUIT',
-        suitText: 'Big and strong, with guns on both sides.',
+        suitText: 'Strong, with two guns. Run, jump and shoot!',
         give: 'GIVE',
         take: 'TAKE',
         back: 'BACK',
@@ -25976,13 +26099,13 @@
         jumpIn: '跳进去！',
         machineTitle: '选择你的机器',
         swarmTitle: '病毒大军',
-        swarmPodHint: 'W A S D = 飞行 · 按住鼠标或空格 = 射击',
-        swarmSuitHint: 'A / D = 走路 · 按住 W = 喷气 · 按住鼠标或空格 = 射击',
+        swarmPodHint: 'W A S D = 飞行 · 躲开墙壁和怪物',
+        swarmSuitHint: 'W = 跳，按住 = 喷气 · 按住鼠标或空格 = 射击',
         machineHint: 'A / D = 选择 · 空格 = 拿走',
         podName: '泡泡飞船',
-        podText: '又小又圆，没有翅膀，但是会飞！',
+        podText: '又小又圆，没有翅膀。飞行并躲避！',
         suitName: '机器人战甲',
-        suitText: '又大又强，两边都有大炮。',
+        suitText: '很强壮，有两门大炮。奔跑、跳跃、射击！',
         give: '赠送',
         take: '接收',
         back: '返回',
@@ -26097,13 +26220,13 @@
         jumpIn: '¡SALTA DENTRO!',
         machineTitle: 'ELIGE TU MÁQUINA',
         swarmTitle: 'ENJAMBRE DE VIRUS',
-        swarmPodHint: 'W A S D = VOLAR · MANTÉN RATÓN O ESPACIO = DISPARAR',
-        swarmSuitHint: 'A / D = ANDAR · MANTÉN W = PROPULSORES · MANTÉN RATÓN O ESPACIO = DISPARAR',
+        swarmPodHint: 'W A S D = VOLAR · ESQUIVA LAS PAREDES Y LOS MONSTRUOS',
+        swarmSuitHint: 'W = SALTAR, MANTENER = PROPULSORES · MANTÉN RATÓN O ESPACIO = DISPARAR',
         machineHint: 'A / D = ELEGIR · ESPACIO = TOMAR',
         podName: 'NAVE BURBUJA',
-        podText: 'Pequeña, redonda y sin alas. ¡Pero vuela!',
+        podText: 'Pequeña, redonda y sin alas. ¡Vuela y esquiva!',
         suitName: 'TRAJE ROBOT',
-        suitText: 'Grande y fuerte, con cañones a los lados.',
+        suitText: 'Fuerte, con dos cañones. ¡Corre, salta y dispara!',
         give: 'DAR',
         take: 'RECIBIR',
         back: 'ATRÁS',
@@ -26218,13 +26341,13 @@
         jumpIn: 'SPRING REIN!',
         machineTitle: 'WÄHLE DEINE MASCHINE',
         swarmTitle: 'VIRENSCHWARM',
-        swarmPodHint: 'W A S D = FLIEGEN · MAUS ODER LEERTASTE HALTEN = SCHIESSEN',
-        swarmSuitHint: 'A / D = GEHEN · W HALTEN = DÜSEN · MAUS ODER LEERTASTE HALTEN = SCHIESSEN',
+        swarmPodHint: 'W A S D = FLIEGEN · WEICH WÄNDEN UND MONSTERN AUS',
+        swarmSuitHint: 'W = SPRINGEN, HALTEN = DÜSEN · MAUS ODER LEERTASTE HALTEN = SCHIESSEN',
         machineHint: 'A / D = WÄHLEN · LEERTASTE = NEHMEN',
         podName: 'BLASENSCHIFF',
-        podText: 'Klein, rund und ohne Flügel. Aber es fliegt!',
+        podText: 'Klein, rund und ohne Flügel. Flieg und weich aus!',
         suitName: 'ROBOTERANZUG',
-        suitText: 'Groß und stark, mit Kanonen an beiden Seiten.',
+        suitText: 'Stark, mit zwei Kanonen. Lauf, spring und schieß!',
         give: 'GEBEN',
         take: 'NEHMEN',
         back: 'ZURÜCK',
@@ -26339,13 +26462,13 @@
         jumpIn: 'SKOČ DOVNITŘ!',
         machineTitle: 'VYBER SI STROJ',
         swarmTitle: 'HEJNO VIRŮ',
-        swarmPodHint: 'W A S D = LETÍŠ · DRŽ MYŠ NEBO MEZERNÍK = STŘÍLÍŠ',
-        swarmSuitHint: 'A / D = CHŮZE · DRŽ W = TRYSKY · DRŽ MYŠ NEBO MEZERNÍK = STŘÍLÍŠ',
+        swarmPodHint: 'W A S D = LETÍŠ · VYHÝBEJ SE ZDEM A PŘÍŠERÁM',
+        swarmSuitHint: 'W = SKOK, DRŽ = TRYSKY · DRŽ MYŠ NEBO MEZERNÍK = STŘÍLÍŠ',
         machineHint: 'A / D = VÝBĚR · MEZERNÍK = BERU',
         podName: 'BUBLINOLET',
-        podText: 'Malý, kulatý a bez křídel. Ale umí létat!',
+        podText: 'Malý, kulatý a bez křídel. Leť a vyhýbej se!',
         suitName: 'ROBOTICKÝ OBLEK',
-        suitText: 'Velký a silný, se střílnami po stranách.',
+        suitText: 'Silný, se dvěma pistolemi. Běhej, skákej a střílej!',
         give: 'DÁT',
         take: 'VZÍT',
         back: 'ZPĚT',
