@@ -587,6 +587,10 @@
     .camp-flame-2 { transform-box: fill-box; transform-origin: center bottom; animation: campFlameMed 0.34s ease-in-out infinite; }
     .camp-flame-3 { transform-box: fill-box; transform-origin: center bottom; animation: campFlameSmall 0.28s ease-in-out infinite; }
 
+    /* The boss health bars move down to make room for the speedrun clock */
+    .speedrun-on #bossHealthBarContainer,
+    .speedrun-on #dragonHealthBar { top: 10%; }
+
     /* Speedrun menu: whole game / level picker */
     .speedrun-pick {
       font-family: "Courier New", Courier, monospace;
@@ -627,6 +631,30 @@
       scale: var(--pwf-fs-scale, 1);
       transform-origin: center center;
     }
+
+    /* Level 14: the two machine cards */
+    .machine-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 230px;
+      padding: 10px 12px 12px;
+      font-family: monospace;
+      background: #dfe6ee;
+      border: 4px solid #3b4656;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .machine-card.picked {
+      background: #ffffff;
+      border-color: #00ff41;
+      box-shadow: 0 0 22px rgba(0, 255, 65, 0.55);
+      transform: scale(1.05);
+    }
+    .machine-art { width: 100%; height: 145px; }
+    .machine-name { font-weight: 900; font-size: 16px; color: #12161d; }
+    .machine-text { margin-top: 3px; font-weight: 700; font-size: 10px; line-height: 1.35; text-align: center; color: #465365; }
   </style>
 </head>
 <body class="bg-transparent antialiased p-4 select-none">
@@ -1508,6 +1536,109 @@
         <!-- Level 12 Incoming Monsters Container (10 Balls, 6 Squares, 4 Triangles) -->
         <div id="lvl12MonstersContainer" class="absolute inset-0 z-[18] pointer-events-none"></div>
       </div>
+
+      <!-- LEVEL 14: THE HANGAR, clean white room with the big machine box (1600 x 900 units = the whole world) -->
+      <svg id="hangarSvg" viewBox="0 0 1600 900" preserveAspectRatio="none" class="hidden absolute inset-0 w-full h-full pointer-events-none z-[15]" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="hangarWallGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#cfd8e3" /><stop offset="0.35" stop-color="#eef2f7" /><stop offset="1" stop-color="#dfe6ee" />
+          </linearGradient>
+          <linearGradient id="hangarFloorGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#b9c4d1" /><stop offset="1" stop-color="#93a1b2" />
+          </linearGradient>
+          <linearGradient id="hangarInsideGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff6cf" /><stop offset="0.4" stop-color="#8b98a9" /><stop offset="1" stop-color="#4a5666" />
+          </linearGradient>
+          <clipPath id="hangarFrontClip"><rect x="1080" y="356" width="448" height="434" /></clipPath>
+        </defs>
+        <rect width="1600" height="812" fill="url(#hangarWallGrad)" />
+        <path d="M 0 250 H 1600 M 0 560 H 1600 M 200 0 V 810 M 520 0 V 810 M 840 0 V 810 M 1160 0 V 810 M 1480 0 V 810" stroke="#b7c3d1" stroke-width="4" fill="none" />
+        <g fill="#ffffff" stroke="#b7c3d1" stroke-width="4">
+          <rect x="250" y="26" width="220" height="24" rx="12" /><rect x="570" y="26" width="220" height="24" rx="12" /><rect x="890" y="26" width="220" height="24" rx="12" />
+        </g>
+        <rect y="744" width="1600" height="14" fill="#00c838" opacity="0.75" />
+        <text id="hangarCode" x="520" y="690" text-anchor="middle" font-family="monospace" font-weight="900" font-size="46" letter-spacing="14" fill="#7d8da0"></text>
+        <rect y="810" width="1600" height="90" fill="url(#hangarFloorGrad)" />
+        <rect y="806" width="1600" height="8" fill="#6f7f92" />
+        <path d="M 60 856 H 420 M 560 874 H 900" stroke="#d5dde6" stroke-width="6" stroke-linecap="round" opacity="0.7" />
+        <!-- The box -->
+        <ellipse cx="1304" cy="822" rx="290" ry="16" fill="#5c6a7b" opacity="0.5" />
+        <rect x="1048" y="316" width="512" height="498" rx="18" fill="#2b3442" stroke="#161b23" stroke-width="8" />
+        <path d="M 1130 312 V 286 H 1190 V 312 M 1418 312 V 286 H 1478 V 312" fill="#4a5666" stroke="#161b23" stroke-width="8" />
+        <circle cx="1304" cy="336" r="9" fill="#00ff41" />
+        <rect x="1080" y="356" width="448" height="434" fill="url(#hangarInsideGrad)" />
+        <path d="M 1080 744 L 1160 700 H 1448 L 1528 744" stroke="#2b3442" stroke-width="5" fill="none" />
+        <path d="M 1160 356 V 700 M 1448 356 V 700" stroke="#2b3442" stroke-width="5" opacity="0.5" />
+        <g id="hangarMachine"></g>
+        <g id="hangarShots"></g>
+        <!-- The screen on the front of the box; it slides up when a machine is picked -->
+        <g clip-path="url(#hangarFrontClip)">
+          <g id="hangarFront">
+            <rect x="1080" y="356" width="448" height="434" fill="#465365" />
+            <rect x="1094" y="370" width="420" height="340" rx="14" fill="#04170b" stroke="#161b23" stroke-width="8" />
+            <path d="M 1304 446 V 690" stroke="#00ff41" stroke-width="4" stroke-dasharray="10 12" opacity="0.7" />
+            <text id="hangarScreenTitle" x="1304" y="420" text-anchor="middle" font-family="monospace" font-weight="900" font-size="26" fill="#00ff41"></text>
+            <g id="hangarScreenPod"></g>
+            <g id="hangarScreenSuit"></g>
+            <path d="M 1090 790 l 40 -56 h 40 l -40 56 Z M 1170 790 l 40 -56 h 40 l -40 56 Z M 1250 790 l 40 -56 h 40 l -40 56 Z M 1330 790 l 40 -56 h 40 l -40 56 Z M 1410 790 l 40 -56 h 40 l -40 56 Z" fill="#ffc928" />
+          </g>
+        </g>
+      </svg>
+
+      <!-- LEVEL 15: VIRUS SWARM, a moving course (1600 x 900 units = the whole world; #pcInteriorBg scrolls behind it) -->
+      <svg id="swarmSvg" viewBox="0 0 1600 900" preserveAspectRatio="none" class="hidden absolute inset-0 w-full h-full pointer-events-none z-[15]" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="swarmGoalGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#00ff41" stop-opacity="0" /><stop offset="0.5" stop-color="#b8ffca" stop-opacity="0.95" /><stop offset="1" stop-color="#00ff41" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <rect y="810" width="1600" height="90" fill="#1b2a3a" />
+        <rect y="806" width="1600" height="9" fill="#00ff41" />
+        <path id="swarmFloorLines" d="M 100 860 H 420 M 640 872 H 1010 M 1200 856 H 1500 M 1700 860 H 2020 M 2240 872 H 2610 M 2800 856 H 3100" stroke="#37506b" stroke-width="8" stroke-linecap="round" />
+        <g id="swarmCourse"></g>
+        <text id="swarmHint" x="800" y="190" text-anchor="middle" font-family="monospace" font-weight="900" font-size="28" fill="#ffffff" stroke="#071421" stroke-width="8" paint-order="stroke"></text>
+        <g id="swarmMachine"></g>
+        <g id="swarmFx"></g>
+      </svg>
+      <div id="swarmMonsters" class="hidden absolute inset-0 z-[16] pointer-events-none"></div>
+      <!-- The red 1s and 0s on the left that swallow whoever crashed -->
+      <svg id="swarmDigits" viewBox="0 0 1600 900" preserveAspectRatio="none" class="hidden absolute inset-0 w-full h-full pointer-events-none z-[17]" xmlns="http://www.w3.org/2000/svg"></svg>
+
+      <!-- LEVEL 13: VIRUS 3.0, the triangle dragon (all drawn by the dragon engine, 1600 x 900 units = the whole world) -->
+      <svg id="dragonSvg" viewBox="0 0 1600 900" preserveAspectRatio="none" class="hidden absolute inset-0 w-full h-full pointer-events-none z-[16]" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="dragonGrad" x1="15%" y1="10%" x2="85%" y2="95%">
+            <stop offset="0%" stop-color="#3f3818" />
+            <stop offset="45%" stop-color="#110e06" />
+            <stop offset="100%" stop-color="#020201" />
+          </linearGradient>
+          <radialGradient id="dragonHotGrad">
+            <stop offset="0%" stop-color="#fff3b0" />
+            <stop offset="25%" stop-color="#ff9d00" stop-opacity="0.9" />
+            <stop offset="60%" stop-color="#ff3c00" stop-opacity="0.4" />
+            <stop offset="100%" stop-color="#ff3c00" stop-opacity="0" />
+          </radialGradient>
+          <radialGradient id="dragonExitGrad">
+            <stop offset="0%" stop-color="#eafff0" />
+            <stop offset="30%" stop-color="#00ff41" stop-opacity="0.75" />
+            <stop offset="100%" stop-color="#00ff41" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+        <circle id="dragonNest" cx="1013" cy="400" r="170" fill="url(#dragonHotGrad)" />
+        <g id="dragonExitGroup" class="hidden">
+          <ellipse cx="800" cy="770" rx="150" ry="120" fill="url(#dragonExitGrad)" />
+          <g class="camp-flame-1"><path d="M 742 812 C 730 740, 780 720, 792 640 C 830 700, 872 740, 858 812 Z" fill="#059669" /></g>
+          <g class="camp-flame-2"><path d="M 762 812 C 756 764, 790 744, 800 690 C 826 740, 848 768, 838 812 Z" fill="#00ff41" /></g>
+          <g class="camp-flame-3"><path d="M 780 812 C 778 782, 796 770, 802 738 C 816 770, 826 786, 820 812 Z" fill="#fef08a" /></g>
+          <rect x="705" y="566" width="190" height="46" rx="8" fill="#000000" fill-opacity="0.9" stroke="#00ff41" stroke-width="4" />
+          <text id="dragonExitLabel" x="800" y="599" text-anchor="middle" font-family="monospace" font-weight="900" font-size="30" fill="#00ff41">JUMP IN</text>
+        </g>
+        <g id="dragonWarnGroup"></g>
+        <g id="dragonSpikeGroup"></g>
+        <g id="dragonBodyGroup"></g>
+        <g id="dragonFireGroup"></g>
+        <g id="dragonShardGroup"></g>
+      </svg>
 
       <!-- LEVEL 11: HANGING HDMI CABLE (1.5x BIGGER, ALWAYS IN FRONT OF HOLES!), 4 CLEAN WALL HOLES, CEILING MONSTERS, 8 GLITCH VIRUS 1.0 SHOOTERS & THUNDER -->
       <div id="lvl13HdmiLayer" class="hidden absolute inset-0 pointer-events-none z-[18]">
@@ -3611,6 +3742,32 @@
       </div>
     </div>
 
+    <!-- Level 15 bar: hearts, name and how much of the way is behind you -->
+    <div id="swarmBar" class="hidden absolute top-[3.6%] left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-1 pointer-events-none font-mono font-black text-[11px] text-white drop-shadow-[1px_1px_0_#000]">
+      <div class="flex items-center gap-2">
+        <span id="swarmHearts" class="text-[#ff4d4d] text-sm leading-none"></span>
+        <span id="swarmTitle"></span>
+        <span id="swarmCount" class="text-[#00ff41]"></span>
+      </div>
+      <div class="w-[190px] h-[8px] border-2 border-black bg-black/60 rounded-sm"><div id="swarmFill" class="h-full bg-[#00ff41]" style="width: 0%;"></div></div>
+    </div>
+
+    <!-- Level 13 Boss Health Bar (VIRUS 3.0): one triangle for each triangle of his body -->
+    <div
+      id="dragonHealthBar"
+      class="hidden absolute top-[3.6%] left-[44%] -translate-x-1/2 z-30 flex flex-col items-center gap-0.5 pointer-events-none"
+      style="color: #ffe600;"
+    >
+      <div class="flex items-center gap-1.5">
+        <span class="font-mono font-black text-[10px] tracking-wider uppercase drop-shadow-[1px_1px_0_#000]">VIRUS 3.0</span>
+        <span id="dragonHpText" class="font-mono font-black text-[10px] text-white drop-shadow-[1px_1px_0_#000]">100%</span>
+      </div>
+      <svg viewBox="0 0 228 26" class="w-32 block" xmlns="http://www.w3.org/2000/svg">
+        <rect x="1.5" y="1.5" width="225" height="23" rx="3" fill="#090b10" stroke="currentColor" stroke-width="3" />
+        <g id="dragonHpTriangles"><polygon points="6,20 28,20 17,4" fill="currentColor"/><polygon points="33,20 55,20 44,4" fill="currentColor"/><polygon points="60,20 82,20 71,4" fill="currentColor"/><polygon points="87,20 109,20 98,4" fill="currentColor"/><polygon points="114,20 136,20 125,4" fill="currentColor"/><polygon points="141,20 163,20 152,4" fill="currentColor"/><polygon points="168,20 190,20 179,4" fill="currentColor"/><polygon points="195,20 217,20 206,4" fill="currentColor"/></g>
+      </svg>
+    </div>
+
     <!-- Computer Monitor Inventory (Outside #world so FOV changes never scale or move the inventory!) -->
     <div id="inventoryBar" class="absolute top-[3.5%] right-[2.5%] flex gap-2 z-30">
       <!-- Collected USB / POCKET Slot (Turns into a POCKET when you have both White USB and Blue USB!) -->
@@ -4591,6 +4748,31 @@
       </div>
     </div>
 
+    <!-- LEVEL 14: the box's screen up close, pick one of the two machines -->
+    <div id="machineChooser" class="hidden absolute inset-0 z-40 flex flex-col items-center justify-center gap-3 bg-[#04170b]/95">
+      <div id="machineChooserTitle" class="font-mono font-black text-lg tracking-widest text-[#00ff41]"></div>
+      <div class="flex items-stretch justify-center gap-6">
+        <button type="button" class="machine-card" data-machine="pod">
+          <svg class="machine-art" viewBox="-230 -300 460 330"></svg>
+          <span class="machine-name"></span>
+          <span class="machine-text"></span>
+        </button>
+        <button type="button" class="machine-card" data-machine="suit">
+          <svg class="machine-art" viewBox="-230 -300 460 330"></svg>
+          <span class="machine-name"></span>
+          <span class="machine-text"></span>
+        </button>
+      </div>
+      <div id="machineChooserHint" class="font-mono font-bold text-[10px] tracking-wider text-[#8affa8]"></div>
+    </div>
+
+    <!-- The flight through the dragon's fire (Level 13 -> 14) -->
+    <div id="dragonWarp" class="hidden absolute inset-0 z-50 overflow-hidden">
+      <canvas id="dragonWarpCanvas" width="1280" height="720" class="absolute inset-0 w-full h-full"></canvas>
+      <svg id="dragonWarpGuy" viewBox="0 0 140 160" class="absolute overflow-visible" style="width: 9%; aspect-ratio: 7 / 8;"></svg>
+      <div id="dragonWarpWhite" class="absolute inset-0 bg-white" style="opacity: 0;"></div>
+    </div>
+
     <!-- Turned-Off Black Screen Overlay with Frameless 8-Bit Signs (VIRUS SPRED / SYSTEM CLEANSED / TRY AGAIN) -->
     <div
       id="gameOverScreen"
@@ -4885,7 +5067,7 @@
         <div class="flex-1 min-h-0 flex gap-5">
           <div class="w-[46%] flex flex-col gap-2.5">
             <button id="speedrunFullBtn" type="button" data-board="full" class="speedrun-pick w-full py-2 text-sm">FULL GAME</button>
-            <div id="speedrunLevelGrid" class="grid grid-cols-4 gap-2"></div>
+            <div id="speedrunLevelGrid" class="grid grid-cols-5 gap-2"></div>
             <div id="speedrunRules" class="font-mono font-bold text-[10px] leading-snug text-slate-300"></div>
             <button
               id="speedrunStartBtn"
@@ -5458,6 +5640,29 @@
                 '14 14 . 14 11 . 14 . 18 - 16 . 14 - 11 -', '16 16 . 16 14 . 12 . 19 - 16 . 14 - 12 -',
                 '17 17 . 17 14 . 12 . 19 - 17 . 14 - 12 -', '20 - 17 . 15 - 17 . 20 - - - 17 - 15 -'] },
             { bars: 4, chords: [0, 0, 5, 6], kickP: 'x.x.x.x.x.x.x.xx', hat: '..x...x...x...x.', clap: '....x.......x...', stab: 'x...x...x...x...', hoover: 1, crash: 1, alarm: 1, roll: 1 },
+          ],
+        },
+        // Level 13 boss fight: VIRUS 3.0, the dragon. Hardcore in a darker scale, with a war-drum intro
+        dragon: {
+          bpm: 172, root: 50, scale: HARMONIC, kick: 'gabber', sidechain: 0.5, rms: 0.2,
+          sections: [
+            { bars: 4, chords: [0, 0, 5, 4], kickP: 'x.....x...x.....', hoover: 1, crash: 1, alarm: 1, roll: 1, pad: 0.6 },
+            { bars: 8, chords: [0, 5, 3, 4], kickP: 'x...x...x...x...', hat: '..x...x...x...x.', clap: '....x.......x...', stab: 'x..x..x...x.....', shaker: 1, crash: 1,
+              lead: 'rave', melody: [
+                '7 - - 8 7 - 6 - 7 - - - 4 - - -', '9 - - 8 7 - 5 - 7 - - - 9 - - -',
+                '10 - - 9 8 - 7 - 5 - - - 7 - - -', '11 - - 8 6 - 8 - 11 - - - 13 - - -',
+                '14 - - 13 14 - 11 - 9 - - - 11 - - -', '12 - - 11 9 - 7 - 9 - - - 12 - - -',
+                '14 - - 12 10 - 7 - 10 - - - 12 - - -', '13 - 11 - 8 - 11 - 6 - 8 - 4 - - -'] },
+            { bars: 4, chords: [5, 3, 4, 4], pad: 0.9, roll: 1, riser: 1, kickP: 'x...............',
+              lead: 'rave', melody: [
+                '12 - - - 11 - - - 9 - - - 7 - - -', '10 - - - 9 - - - 7 - - - 5 - - -',
+                '11 - - - 13 - - - 15 - - - 13 - - -', '11 - - - - - - - . . . . . . . .'] },
+            { bars: 8, chords: [0, 5, 3, 4], kickP: 'x...x...x...x.x.', hat: '..x...x...x...x.', clap: '....x.......x...', stab: 'x..x..x...x..x..', hoover: 1, shaker: 1, crash: 1,
+              lead: 'rave', melody: [
+                '14 14 . 15 14 . 13 . 14 - 11 . 9 - 7 -', '16 16 . 15 14 . 12 . 14 - 12 . 9 - 7 -',
+                '17 17 . 16 14 . 12 . 14 - 12 . 10 - 7 -', '18 18 . 15 13 . 11 . 13 - 15 . 18 - 15 -',
+                '14 14 . 15 14 . 13 . 14 - 16 . 18 - 16 -', '16 16 . 15 14 . 12 . 16 - 19 . 16 - 14 -',
+                '17 17 . 16 14 . 12 . 17 - 19 . 17 - 14 -', '18 - 15 . 13 - 15 . 11 - 13 - 15 - 18 -'] },
           ],
         },
         // Levels 10-11: phonk (cowbells + distorted 808)
@@ -6133,6 +6338,8 @@
         plug: () => { tone('square', [180, 90], 0.05, 0.15); noise('bandpass', [2400], 0.03, 0.22); notes('sine', [659, 988], 0.09, 0.2, 0.13, 0.12); },
         chestOpen: () => { noise('bandpass', [350, 1500], 0.3, 0.14, 0, 2, 0.05); notes('triangle', [392, 523, 659, 784], 0.07, 0.22, 0.11, 0.08); },
         portalOpen: () => { tone('sine', [140, 1120], 0.8, 0.13, 0, 0.1); tone('triangle', [210, 1680], 0.8, 0.06, 0.05, 0.1); noise('bandpass', [400, 5000], 0.8, 0.08, 0, 2, 0.3); },
+        blaster: () => { tone('square', [1100, 320], 0.08, 0.028); },
+        tunnel: () => { tone('sine', [70, 900], 3.6, 0.12, 0, 0.6); tone('sawtooth', [50, 420], 3.6, 0.035, 0, 1); noise('bandpass', [250, 6000], 3.8, 0.13, 0, 1.5, 1.2); notes('triangle', [523, 659, 784, 1047, 1319, 1568], 0.4, 0.5, 0.05, 1.2); },
         warp: () => { tone('sawtooth', [1500, 45], 0.6, 0.1); tone('sine', [2200, 60], 0.65, 0.12); noise('bandpass', [6000, 200], 0.5, 0.14); },
         zip: () => noise('bandpass', [900, 3600], 0.9, 0.13, 0, 5, 0.15),
         alarm: () => [0, 0.16, 0.32].forEach((t) => tone('square', [1320], 0.08, 0.055, t)),
@@ -6153,6 +6360,7 @@
           tone('sawtooth', [62, 118], 1.1, 0.26, 0, 0.12); tone('sawtooth', [66, 111], 1.1, 0.24, 0, 0.12);
           tone('square', [31, 57], 1.1, 0.2, 0, 0.12); noise('bandpass', [380, 950], 1.1, 0.42, 0, 1.2, 0.15);
         },
+        dragonFire: () => { duckMusic(0.5, 1.2); noise('lowpass', [500, 2600], 2.2, 0.42, 0, 0.8, 0.2); noise('bandpass', [1200, 500], 2.2, 0.22, 0, 0.9, 0.25); tone('sawtooth', [70, 48], 2.0, 0.09, 0, 0.2); },
         fireHurt: () => { noise('highpass', [2600, 6000], 0.5, 0.18); tone('triangle', [330, 165], 0.3, 0.12); },
         crackle: () => { for (let i = 0; i < 3; i++) noise('bandpass', [vary(2100 + i * 700)], 0.018, 0.1, Math.random() * 0.35, 3); },
         heartbeat: () => { tone('sine', [72, 44], 0.13, 0.3); tone('sine', [66, 40], 0.15, 0.22, 0.2); },
@@ -6298,6 +6506,18 @@
     const pcBgModuleGpu = document.getElementById('pcBgModule_gpu');
     const pcBgModuleRam = document.getElementById('pcBgModule_ram');
     const pcBgModulePsu = document.getElementById('pcBgModule_psu');
+    const dragonSvg = document.getElementById('dragonSvg');
+    const dragonNest = document.getElementById('dragonNest');
+    const dragonExitGroup = document.getElementById('dragonExitGroup');
+    const dragonExitLabel = document.getElementById('dragonExitLabel');
+    const dragonWarnGroup = document.getElementById('dragonWarnGroup');
+    const dragonSpikeGroup = document.getElementById('dragonSpikeGroup');
+    const dragonBodyGroup = document.getElementById('dragonBodyGroup');
+    const dragonFireGroup = document.getElementById('dragonFireGroup');
+    const dragonShardGroup = document.getElementById('dragonShardGroup');
+    const dragonHealthBar = document.getElementById('dragonHealthBar');
+    const dragonHpText = document.getElementById('dragonHpText');
+    const dragonHpTriangles = document.getElementById('dragonHpTriangles');
     const lvl12MonsterBarWrap = document.getElementById('lvl12MonsterBarWrap');
     const lvl12MonsterBarFill = document.getElementById('lvl12MonsterBarFill');
     const lvl12MonsterCountText = document.getElementById('lvl12MonsterCountText');
@@ -8405,7 +8625,8 @@
       return { x: pos.x, bottomY: pos.y + 8 };
     }
 
-    const MAX_LEVEL = 12;
+    const MAX_LEVEL = 15;
+    const SPEEDRUN_LAST_LEVEL = 13; // a run ends when the dragon is beaten
     const UNLIMITED_FPS_SENTINEL = 241;
     let eightBitModeEnabled = false;
     let sisterModeEnabled = false; // Settings: touching the USB-C / Candy Cane rips it off
@@ -9435,8 +9656,8 @@
         usbcMount.style.left = `${pos.x}%`;
         usbcMount.style.height = pos.heightCss;
         usbcMount.style.top = '0%';
-      } else if (lvl === 11 || lvl === 12) {
-        // Level 11 (HDMI Cable) & Level 12 (Campfire Defense): no hanging USB-C!
+      } else if (lvl >= 11) {
+        // Levels 11 (HDMI Cable), 12 (Campfire Defense) and 13 (Dragon): no hanging USB-C!
         usbcMount.classList.add('hidden');
       } else if (lvl === 7) {
         level7UsbcGlidedPct = 0;
@@ -11341,6 +11562,7 @@
         }
         if (!specific || low.includes('boss')) {
           if (bossActive && bossHp > 0) damageBoss(999);
+          damageDragon(999, true);
           if (typeof expBossState !== 'undefined' && expBossState && expBossState.alive) damageExpBoss(9999);
         }
         if (!specific || low.includes('crawler') || low.includes('bug') || low.includes('404')) {
@@ -12570,6 +12792,9 @@
       10: { code: 'SIGNAL', left: 50, top: 80, rot: 0, size: 2.2, color: '#e2e8f0', op: 0.8 },
       11: { code: 'CABLES', left: 50, top: 80, rot: 0, size: 2.2, color: '#e2e8f0', op: 0.8 },
       12: { code: 'EMBERS', left: 50, top: 84, rot: 0, size: 2.2, color: '#e2e8f0', op: 0.8, onFloor: true },
+      13: { code: 'DRAGON', left: 50, top: 80, rot: 0, size: 2.2, color: '#e2e8f0', op: 0.8 },
+      14: { code: 'HANGAR', left: 32, top: 76, rot: 0, size: 2.2, color: '#7d8da0', op: 0.8 }, // painted on the hangar wall (#hangarCode)
+      15: { code: 'ROCKET', left: 50, top: 80, rot: 0, size: 2.2, color: '#e2e8f0', op: 0.8 },
     };
     var levelSecretCodeEl = document.getElementById('levelSecretCode');
     const levelCodeForm = document.getElementById('levelCodeForm');
@@ -12610,6 +12835,13 @@
       levelSecretCodeEl.classList.remove('hidden');
     }
 
+    function refillLives() {
+      hitsTaken = 0;
+      oneLifeFpsReduction = 0;
+      oneLifeFpsTimer = 0;
+      applyGuySkinAndDigits();
+    }
+
     function teleportToLevelByCode(lvl) {
       clearHeldKeys();
       if (isOnHomeScreen) {
@@ -12620,6 +12852,7 @@
       pauseMenuOpen = false;
       if (pauseModal) pauseModal.classList.add('hidden');
       settingsOpenedFrom = null;
+      refillLives(); // lives lost before (even in a finished game) don't come along
       switchToLevelImmediately(lvl); // also closes Settings
       applyChristmasModeVisuals();
       place.focus();
@@ -12700,6 +12933,7 @@
       // When lowest (0%): background is just dark grey (#242830, with #pcInteriorBg opacity 0); when highest (100%): normal as now!
       pcInteriorBg.style.opacity = bRatio.toFixed(3);
       pcInteriorBg.style.filter = bRatio >= 0.99 ? 'none' : `brightness(${(0.35 + 0.65 * bRatio).toFixed(2)})`;
+      document.getElementById('hangarSvg').style.filter = pcInteriorBg.style.filter;
       if (level4CutscenePhase !== 'falling_through_void') {
         world.style.backgroundColor = '#242830';
       }
@@ -13691,7 +13925,7 @@
     }
 
     function isPlayerTouchingUnrippedUsbc() {
-      if ((currentLevel < 1 || currentLevel === 5 || currentLevel === 11 || currentLevel === 12) || level4CutscenePhase !== null) return false;
+      if ((currentLevel < 1 || currentLevel === 5 || currentLevel >= 11) || level4CutscenePhase !== null) return false;
       if (riddleFirewallActive) return false;
       if (currentLevel === 7 && level7UsbcGlidedPct < 0.85) return false;
       if (currentLevel === 9 && bossDyingPhase !== 'done') return false;
@@ -13942,6 +14176,14 @@
         if (!isTypingField && (e.key.toLowerCase() === 'g' || e.code === 'KeyG') && !e.repeat) {
           if (typeof handleGiveKeyG === 'function') handleGiveKeyG(e);
         }
+        return;
+      }
+      if (dragonWarpActive) {
+        e.preventDefault();
+        return;
+      }
+      if (machineChooserOpen) {
+        handleMachineChooserKey(e);
         return;
       }
       if (levelHintMonitorOpen) {
@@ -14198,6 +14440,7 @@
       }
       if (e.button !== 0) return;
       mouseLeftDown = true;
+      if (currentLevel === 15) return; // the suit's guns (Level 15), no sword or bomb
 
       if (
         isGameOver ||
@@ -16604,10 +16847,9 @@
       if (finishSpeedrunIfLastLevel()) return;
 
       figure.classList.add('hidden');
-      world.classList.add('tv-shutting-down');
 
-      setTimeout(() => {
-        // After the last level (Level 13), end the run with victory!
+      const goToNextLevel = () => {
+        // After the last level (Level 15), end the run with victory!
         if (currentLevel >= MAX_LEVEL) {
           world.classList.add('hidden');
           world.classList.remove('tv-shutting-down');
@@ -16617,6 +16859,7 @@
           gameOverTitle.style.textShadow = '4px 4px 0 #003b0f, -2px -2px 0 #000000';
           gameOverScreen.classList.remove('hidden');
           runWasWon = true;
+          reviveGameOverBtn.classList.add('hidden'); // nothing to revive after winning
           updateTryAgainLabel();
           tryAgainBtn.classList.remove('invisible');
           isGameOver = true;
@@ -16738,8 +16981,14 @@
           spawnLevel10World();
         } else if (currentLevel === 11) {
           spawnLevel13To30World(11);
-        } else if (currentLevel >= 12) {
+        } else if (currentLevel === 12) {
           spawnLevel12CampfireWorld();
+        } else if (currentLevel === 13) {
+          spawnLevel13DragonWorld();
+        } else if (currentLevel === 14) {
+          spawnLevel14HangarWorld();
+        } else if (currentLevel === 15) {
+          spawnLevel15SwarmWorld();
         } else {
           // Level 4 or 5
           ball.classList.add('hidden');
@@ -16759,6 +17008,8 @@
         figure.style.bottom = `${10 + y}%`;
         figure.style.opacity = '1';
         figure.classList.remove('hidden');
+
+        if (currentLevel === 14) y = 48; // thrown out of the light, he drops into the hangar
 
         // Loading the level can take a little longer so that once it loads, the game doesn't lag and everything works smoothly!
         prebuildAllLevelWireCaches();
@@ -16781,7 +17032,14 @@
             maybeShowLevelHintForCurrentLevel();
           }
         }, 720);
-      }, 1080);
+      };
+
+      if (currentLevel === 13) {
+        playDragonWarp(goToNextLevel);
+        return;
+      }
+      world.classList.add('tv-shutting-down');
+      setTimeout(goToNextLevel, 1080);
     }
 
     // Pressing P switches levels (1 -> 2 -> ... -> 9 -> 1 when on the last level)!
@@ -16946,8 +17204,14 @@
         spawnLevel10World();
       } else if (currentLevel === 11) {
         spawnLevel13To30World(11);
-      } else if (currentLevel >= 12) {
+      } else if (currentLevel === 12) {
         spawnLevel12CampfireWorld();
+      } else if (currentLevel === 13) {
+        spawnLevel13DragonWorld();
+      } else if (currentLevel === 14) {
+        spawnLevel14HangarWorld();
+      } else if (currentLevel === 15) {
+        spawnLevel15SwarmWorld();
       } else {
         // Level 4 or 5
         ball.classList.add('hidden');
@@ -17205,7 +17469,7 @@
     // Reaching Level 5 or Level 9 saves a checkpoint and refills your lives.
     // Losing all your lives (VIRUS SPRED) + TRY AGAIN sends you back to the last checkpoint
     // with the coins, revives and upgrades you had when you reached it (not back to Level 1).
-    const CHECKPOINT_LEVELS = [5, 9];
+    const CHECKPOINT_LEVELS = [5, 9, 13, 14];
     let checkpointLevel = 0;
     let checkpointSnapshot = null;
     let lastSeenLevelForCheckpoint = 1;
@@ -17578,6 +17842,13 @@
     }
 
     function updateBgGlidingLightning(dt) {
+      if (currentLevel === 15) { // the background scrolls there, a flash would end at the picture's edge
+        if (activeBgLightning) {
+          activeBgLightning = null;
+          bgGlidingLightningGroup.innerHTML = '';
+        }
+        return;
+      }
       if (isSilvesterActive()) {
         // Silvester / New Year's Eve Mode (31.12.2026 / 31.12.2027): Remove snow & burst colorful FIREWORKS in the background!
         if (activeBgLightning) {
@@ -18244,7 +18515,7 @@
     }
 
     function stepGameSimulation(dt, now) {
-      if (isOnHomeScreen || pauseMenuOpen || levelHintMonitorOpen || giveTakeModalOpen) {
+      if (isOnHomeScreen || pauseMenuOpen || levelHintMonitorOpen || giveTakeModalOpen || machineChooserOpen) {
         return;
       }
       checkForCheckpointReached();
@@ -18387,6 +18658,7 @@
         !isTransitioningLevel &&
         deathCutscenePhase === null &&
         reviveCutscenePhase === null &&
+        currentLevel !== 15 && // shooting needs a smooth picture
         hitsTaken === getMaxLives() - 1
       ) {
         oneLifeFpsTimer += dt;
@@ -19224,6 +19496,8 @@
                 hitAerialMidAir = true;
               }
             }
+
+            if (currentLevel === 13 && dragonTouchesPoint(activeBomb.currentX, activeBomb.currentY, 1, 2)) hitAerialMidAir = true;
 
             if (!activeBomb.fallingInHole && (hitMicroMidAir || hitBossPartMidAir || hitAerialMidAir || activeBomb.elapsed >= 3.0)) {
               const explodeX = activeBomb.currentX;
@@ -21843,6 +22117,11 @@
         subtitle: 'SYSTEM HINT',
         body: 'Move freely in all 8 directions (W/A/S/D or Arrows) and defend the campfire in the middle! 20 monsters approach from the sides — stop them before they burn out the fire!',
       },
+      13: {
+        title: 'LEVEL 13 — VIRUS 3.0',
+        subtitle: 'SYSTEM HINT',
+        body: 'The triangle dragon woke up in the fire! When he breathes fire, jump on a triangle that is stuck in the floor. When he flies low, jump over him. When his head gets stuck in the floor, hit him with your sword or a bomb!',
+      },
     };
 
     const shownHintLevels = new Set();
@@ -22555,9 +22834,13 @@
       lvl13ShakeTimer = 0;
       hdmiHeadInPocket = false;
       if (typeof clearLevel12CampfireWorld === 'function') clearLevel12CampfireWorld();
+      clearDragonWorld();
+      clearHangarWorld();
+      clearSwarmWorld();
     }
 
     function resetSpeedHazardsOnRespawn() {
+      if (currentLevel === 13) resetDragonOnRespawn();
       if (currentLevel === 11 && lvl13State) {
         lvl13State.pendingThunder = null;
         lvl13State.thunderCooldown = 1.0;
@@ -22571,6 +22854,10 @@
     // LEVEL 11 COMBAT HOOKS (Sword Wire Slicing + Dropped Monsters + 8 Shooters!)
     // -------------------------------------------------------------------------
     function checkSwordHitsExpansion(slashRect) {
+      if (currentLevel === 13) {
+        checkSwordHitsDragon(slashRect);
+        return;
+      }
       if (currentLevel === 12) {
         if (typeof checkSwordHitsLevel12 === 'function') checkSwordHitsLevel12(slashRect);
         return;
@@ -22652,6 +22939,10 @@
     }
 
     function checkBombHitsExpansion(bombX, blastRadius, bombY = 0) {
+      if (currentLevel === 13) {
+        checkBombHitsDragon(bombX, blastRadius, bombY);
+        return;
+      }
       if (currentLevel === 12) {
         if (typeof checkBombHitsLevel12 === 'function') checkBombHitsLevel12(bombX, blastRadius, bombY);
         return;
@@ -22692,6 +22983,18 @@
     function updateExpansionWorld(dt, monsterDt, now, effectiveFigH) {
       if (lvl13ShakeTimer > 0) {
         lvl13ShakeTimer = Math.max(0, lvl13ShakeTimer - dt);
+      }
+      if (currentLevel === 13) {
+        updateLevel13DragonWorld(dt, monsterDt, now, effectiveFigH);
+        return;
+      }
+      if (currentLevel === 14) {
+        updateLevel14HangarWorld(dt);
+        return;
+      }
+      if (currentLevel === 15) {
+        updateLevel15SwarmWorld(dt, monsterDt);
+        return;
       }
       if (currentLevel === 12) {
         if (typeof updateLevel12CampfireWorld === 'function') {
@@ -23333,6 +23636,1666 @@
           triggerPortalAndNextLevel();
         }
       }
+    }
+
+    // =====================================================================
+    // LEVEL 14: THE HANGAR (v1.15). Calm, clean room after the dragon: walk to the big box, pick one of the
+    // two machines on its screen, get in. Nothing here can hurt the player. Units: 1600 x 900 = the whole world.
+    // =====================================================================
+    const HANGAR_OPEN_X = 45.5; // the figure's X where the screen opens for the choice
+    const HANGAR_WALL_X = 65.5; // the box is solid from here
+    const HANGAR_FLOOR = 810;
+    let hangarState = null;
+    let chosenMachine = null; // 'pod' | 'suit' (stays set for whatever comes after the choice)
+    let machineChooserOpen = false;
+    let machineChoice = 'pod'; // the highlighted card
+
+    // Both machines: (0,0) = middle of the feet, drawn with flat shapes so they can be reused in any size.
+    // .pilot is filled with the player's current skin when he gets in, .boost = flames, .muzzle = shots.
+    const HANGAR_PILOT = (px, py, w) =>
+      `<svg class="pilot" x="${px - w / 2}" y="${py}" width="${w}" height="${(w * 8) / 7}" viewBox="0 0 140 160"></svg>`;
+    const MACHINE_ART = {
+      pod: `
+        <g class="boost" visibility="hidden">
+          <path d="M -82 -24 L -46 -24 L -64 46 Z M 46 -24 L 82 -24 L 64 46 Z" fill="#ff8a00"/>
+          <path d="M -74 -24 L -54 -24 L -64 20 Z M 54 -24 L 74 -24 L 64 20 Z" fill="#fff3a0"/>
+        </g>
+        <g stroke="#00ff41" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M -84 -20 L -76 -52 L -52 -52 L -44 -20 Z M 44 -20 L 52 -52 L 76 -52 L 84 -20 Z" fill="#0d1311"/>
+          <path d="M 34 -232 L 46 -262" fill="none"/>
+          <circle cx="48" cy="-268" r="9" fill="#00ff41"/>
+          <path d="M -72 -160 C -76 -262 76 -262 72 -160 Z" fill="#d8ffe3"/>
+        </g>
+        ${HANGAR_PILOT(0, -228, 72)}
+        <path d="M -52 -178 C -52 -212 -38 -226 -20 -232" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" opacity="0.9"/>
+        <g stroke="#00ff41" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+          <circle cx="-126" cy="-98" r="26" fill="#0d1311"/>
+          <circle cx="126" cy="-98" r="26" fill="#0d1311"/>
+          <path d="M 0 -168 C 86 -168 134 -140 134 -102 C 134 -58 82 -32 0 -32 C -82 -32 -134 -58 -134 -102 C -134 -140 -86 -168 0 -168 Z" fill="#0fa33a"/>
+          <path d="M -133 -96 C -66 -74 66 -74 133 -96 C 128 -56 76 -32 0 -32 C -76 -32 -128 -56 -133 -96 Z" fill="#0d1311"/>
+          <rect x="-86" y="-176" width="172" height="22" rx="11" fill="#0d1311"/>
+        </g>
+        <path d="M -112 -122 C -104 -138 -92 -146 -80 -150" fill="none" stroke="#8dffab" stroke-width="8" stroke-linecap="round"/>
+        <path d="M -50 -128 H 50 M -34 -112 H 34" stroke="#0d1311" stroke-width="7" stroke-linecap="round"/>
+        <text x="0" y="-46" text-anchor="middle" font-family="monospace" font-weight="900" font-size="26" letter-spacing="8" fill="#00ff41">0110</text>`,
+      suit: `
+        <g class="boost" visibility="hidden">
+          <path d="M -86 -6 L -34 -6 L -60 74 Z M 24 -6 L 76 -6 L 50 74 Z" fill="#00d5ff"/>
+          <path d="M -74 -6 L -46 -6 L -60 38 Z M 36 -6 L 64 -6 L 50 38 Z" fill="#ffffff"/>
+        </g>
+        <g class="muzzle" visibility="hidden">
+          <path d="M 200 -186 l 62 -28 l -26 28 l 44 6 l -44 8 l 24 28 Z M 200 -120 l 62 -28 l -26 28 l 44 6 l -44 8 l 24 28 Z" fill="#ffe14a"/>
+        </g>
+        <g stroke="#5aa2ff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M 60 -196 H 146 V -164 H 60 Z" fill="#1546b8"/>
+          <path d="M 146 -193 H 196 V -181 H 146 Z M 146 -179 H 196 V -167 H 146 Z" fill="#0b0f16"/>
+          <g class="leg leg-b">
+            <path d="M 22 -104 L 70 -104 L 76 -26 L 24 -26 Z" fill="#0f2f7d"/>
+            <path d="M 14 0 L 18 -30 L 80 -30 L 104 0 Z" fill="#0b0f16"/>
+          </g>
+          <g class="leg leg-a">
+            <path d="M -74 -104 L -26 -104 L -20 -26 L -72 -26 Z" fill="#1f5fe0"/>
+            <path d="M -82 0 L -78 -30 L -16 -30 L 8 0 Z" fill="#0b0f16"/>
+          </g>
+          <path d="M -72 -120 L 76 -120 L 62 -84 L -58 -84 Z" fill="#0b0f16"/>
+          <path d="M -24 -262 L -16 -292 L 38 -292 L 46 -262 Z" fill="#1f5fe0"/>
+          <rect x="4" y="-283" width="40" height="11" rx="5" fill="#7fd0ff"/>
+          <path d="M -88 -262 L 88 -262 L 102 -196 L 78 -112 L -74 -112 L -102 -196 Z" fill="#1f5fe0"/>
+          <path d="M -102 -196 L -88 -262 L -56 -262 L -62 -112 L -74 -112 Z" fill="#0b0f16"/>
+          <rect x="-40" y="-248" width="116" height="84" rx="16" fill="#d6ecff"/>
+        </g>
+        ${HANGAR_PILOT(18, -240, 68)}
+        <path d="M -26 -208 L -26 -232 L -2 -232" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <g stroke="#5aa2ff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+          <circle cx="-62" cy="-176" r="34" fill="#1546b8"/>
+          <path d="M -62 -150 L 92 -150 L 104 -114 L 92 -86 L -50 -86 L -78 -118 Z" fill="#0b0f16"/>
+          <path d="M 100 -132 H 196 V -119 H 100 Z M 100 -115 H 196 V -102 H 100 Z" fill="#1546b8"/>
+        </g>
+        <text x="14" y="-108" text-anchor="middle" font-family="monospace" font-weight="900" font-size="28" letter-spacing="7" fill="#7fd0ff">1001</text>`,
+    };
+
+    const hangarEl = (id) => document.getElementById(id);
+    const hangarSvg = hangarEl('hangarSvg');
+    const machineChooser = hangarEl('machineChooser');
+    const machineCards = [...document.querySelectorAll('.machine-card')];
+    hangarEl('hangarScreenPod').innerHTML = MACHINE_ART.pod;
+    hangarEl('hangarScreenSuit').innerHTML = MACHINE_ART.suit;
+    machineCards.forEach((card) => { card.querySelector('.machine-art').innerHTML = MACHINE_ART[card.dataset.machine]; });
+
+    function applyHangarLanguage() {
+      const t = GAME_TRANSLATIONS[currentLanguage] || GAME_TRANSLATIONS.en;
+      hangarEl('machineChooserTitle').textContent = t.machineTitle;
+      hangarEl('hangarScreenTitle').textContent = t.machineTitle;
+      hangarEl('machineChooserHint').textContent = t.machineHint;
+      machineCards.forEach((card) => {
+        card.querySelector('.machine-name').textContent = t[`${card.dataset.machine}Name`];
+        card.querySelector('.machine-text').textContent = t[`${card.dataset.machine}Text`];
+      });
+    }
+
+    function spawnLevel14HangarWorld() {
+      currentLevel = 14;
+      refillLives(); // a calm room: no last-life slow-down here
+      clearSpecialEntities();
+      configureUsbcForLevel(14);
+      ballAlive = false;
+      ball.classList.add('hidden');
+      squareAlive = false;
+      squareVirus.classList.add('hidden');
+      pcChest.classList.add('hidden');
+      floorBar.classList.add('hidden');
+      pcInteriorBg.classList.add('hidden');
+      chosenMachine = null;
+      hangarState = { phase: 'walk', t: 0, clock: 0, armed: true, machineX: 0, fromX: 0, fromY: 0, shots: 0 };
+      hangarEl('hangarCode').textContent = LEVEL_SECRET_CODES[14].code;
+      hangarEl('hangarFront').setAttribute('transform', 'translate(0 0)');
+      hangarEl('hangarMachine').innerHTML = '';
+      hangarEl('hangarShots').innerHTML = '';
+      applyHangarLanguage();
+      hangarSvg.classList.remove('hidden');
+    }
+
+    function clearHangarWorld() {
+      closeMachineChooser();
+      if (!hangarState) return;
+      hangarState = null;
+      hangarSvg.classList.add('hidden');
+      floorBar.classList.remove('hidden');
+      pcInteriorBg.classList.remove('hidden');
+    }
+
+    // ---- The choice ----
+    function highlightMachine(machine) {
+      if (machineChooserOpen && machine !== machineChoice) GameAudio.sfx('swap');
+      machineChoice = machine;
+      machineCards.forEach((card) => card.classList.toggle('picked', card.dataset.machine === machine));
+    }
+    function openMachineChooser() {
+      clearHeldKeys();
+      highlightMachine('pod');
+      machineChooserOpen = true;
+      machineChooser.classList.remove('hidden');
+      GameAudio.sfx('monitor');
+    }
+    function closeMachineChooser() {
+      if (!machineChooserOpen) return;
+      machineChooserOpen = false;
+      machineChooser.classList.add('hidden');
+      lastTime = performance.now();
+      lastFrameRenderTime = lastTime;
+      place.focus();
+    }
+    function confirmMachine(machine) {
+      if (!machineChooserOpen || !hangarState) return;
+      chosenMachine = machine;
+      closeMachineChooser();
+      hangarEl('hangarMachine').innerHTML = MACHINE_ART[machine];
+      setHangarPhase('open');
+    }
+    function handleMachineChooserKey(e) {
+      e.preventDefault();
+      if (e.repeat) return;
+      if (e.code === 'KeyA' || e.code === 'ArrowLeft') highlightMachine('pod');
+      else if (e.code === 'KeyD' || e.code === 'ArrowRight') highlightMachine('suit');
+      else if (e.code === 'Space' || e.code === 'Enter') confirmMachine(machineChoice);
+      else if (e.code === 'Escape') closeMachineChooser();
+    }
+    machineChooser.addEventListener('pointerdown', (e) => e.stopPropagation());
+    machineCards.forEach((card) => {
+      card.addEventListener('pointerenter', () => highlightMachine(card.dataset.machine));
+      card.addEventListener('click', (e) => {
+        e.stopPropagation();
+        confirmMachine(card.dataset.machine);
+      });
+    });
+
+    // ---- After the choice: the screen slides up, the machine comes out, the guy hops in, they leave ----
+    function setHangarPhase(phase) {
+      const st = hangarState;
+      st.phase = phase;
+      st.t = 0;
+      if (phase === 'open') GameAudio.sfx('portalOpen');
+      if (phase === 'out') GameAudio.sfx(chosenMachine === 'pod' ? 'pocketOpen' : 'rumble');
+      if (phase === 'board') {
+        st.fromX = x;
+        st.fromY = y;
+        GameAudio.sfx('jump');
+      }
+      if (phase === 'show') {
+        figure.classList.add('hidden');
+        const pilot = hangarEl('hangarMachine').querySelector('.pilot');
+        pilot.innerHTML = figureSvg.innerHTML;
+        GameAudio.sfx('plug');
+      }
+      if (phase === 'leave') {
+        hangarEl('hangarMachine').querySelector('.boost').setAttribute('visibility', 'visible');
+        GameAudio.sfx('tunnel');
+      }
+      if (phase === 'done') triggerPortalAndNextLevel(); // Level 15, in the picked machine
+    }
+
+    function fireSuitGuns() {
+      const st = hangarState;
+      GameAudio.sfx('laserHit');
+      lvl13ShakeTimer = 0.12;
+      [-179, -113].forEach((gunY) => {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        el.setAttribute('width', '54');
+        el.setAttribute('height', '10');
+        el.setAttribute('rx', '5');
+        el.setAttribute('fill', '#2f8bff');
+        hangarEl('hangarShots').appendChild(el);
+        st.bullets.push({ el, x: st.machineX + 220, y: gunY * 0.92 });
+      });
+    }
+
+    function updateLevel14HangarWorld(dt) {
+      const st = hangarState;
+      if (!st) return;
+      st.t += dt;
+      st.clock += dt;
+      x = Math.min(x, HANGAR_WALL_X - FIG_W);
+
+      // The two machines bob on the box's screen
+      const bob = Math.sin(st.clock * 3) * 7;
+      hangarEl('hangarScreenPod').setAttribute('transform', `translate(1180 ${(664 + bob).toFixed(1)}) scale(0.62)`);
+      hangarEl('hangarScreenSuit').setAttribute('transform', `translate(1416 ${(664 - Math.abs(bob) * 0.4).toFixed(1)}) scale(0.5)`);
+
+      if (st.phase === 'walk') {
+        if (x >= HANGAR_OPEN_X && st.armed && y < 1) {
+          st.armed = false;
+          st.standX = x;
+          openMachineChooser();
+        } else if (x < HANGAR_OPEN_X - 5) {
+          st.armed = true;
+        }
+        return;
+      }
+      if (st.phase === 'done') return;
+
+      // From here on it plays by itself
+      const ease = (u) => { const k = Math.max(0, Math.min(1, u)); return k * k * (3 - 2 * k); };
+      const machine = hangarEl('hangarMachine');
+      const targetX = (st.standX + FIG_W * 0.5) * 16 + 250;
+      const scale = chosenMachine === 'pod' ? 1 : 0.92;
+      const hover = chosenMachine === 'pod' ? 26 + Math.sin(st.clock * 4) * 6 : 0;
+      let machineY = HANGAR_FLOOR - hover;
+      let tilt = 0;
+      vy = 0;
+      if (st.phase !== 'board') {
+        x = st.standX;
+        y = 0;
+      }
+      facing = 1;
+
+      if (st.phase === 'open') {
+        st.machineX = 1304;
+        hangarEl('hangarFront').setAttribute('transform', `translate(0 ${(-470 * ease(st.t / 1.1)).toFixed(1)})`);
+        if (st.t >= 1.2) setHangarPhase('out');
+      } else if (st.phase === 'out') {
+        const u = ease(st.t / 1.3);
+        st.machineX = 1304 + (targetX - 1304) * u;
+        if (chosenMachine === 'suit') { // heavy steps
+          const step = st.t < 1.3 ? Math.sin(st.t * 14.5) : 0;
+          machineY -= Math.abs(step) * 12;
+          tilt = step * 2.5;
+        } else {
+          tilt = -8 * Math.sin(Math.min(1, st.t / 1.3) * Math.PI);
+        }
+        if (st.t >= 1.5) setHangarPhase('board');
+      } else if (st.phase === 'board') {
+        const u = Math.min(1, st.t / 0.6);
+        x = st.fromX + (st.machineX / 16 - FIG_W * 0.5 - st.fromX) * u;
+        y = st.fromY + 15 * u + 26 * Math.sin(u * Math.PI);
+        if (u >= 1) setHangarPhase('show');
+      } else if (st.phase === 'show') {
+        if (chosenMachine === 'suit') {
+          st.bullets = st.bullets || [];
+          if (st.shots < 4 && st.t > 0.5 + st.shots * 0.28) {
+            st.shots += 1;
+            fireSuitGuns();
+          }
+          const sinceShot = st.t - 0.5 - (st.shots - 1) * 0.28;
+          machine.querySelector('.muzzle').setAttribute('visibility', st.shots && sinceShot < 0.1 ? 'visible' : 'hidden');
+        } else {
+          const u = Math.min(1, st.t / 1.6); // one happy loop on the spot
+          tilt = 360 * ease(u);
+          machineY -= 170 * Math.sin(u * Math.PI);
+        }
+        if (st.t >= 1.9) setHangarPhase('leave');
+      } else if (st.phase === 'leave') {
+        const u = st.t / 1.5;
+        machineY += 40 * Math.sin(Math.min(1, u * 3) * Math.PI) - 1150 * Math.max(0, u - 0.2) ** 2 * 1.6;
+        if (chosenMachine === 'pod') {
+          st.machineX -= 420 * dt * u;
+          tilt = -14 * Math.min(1, u * 2);
+        }
+        if (u >= 1) setHangarPhase('done');
+      }
+
+      (st.bullets || []).forEach((b) => {
+        b.x += 1900 * dt;
+        b.el.setAttribute('transform', `translate(${(b.x - 27).toFixed(1)} ${(machineY + b.y - 5).toFixed(1)})`);
+      });
+      // Turn around the middle of the machine, not its feet
+      machine.setAttribute('transform',
+        `translate(${st.machineX.toFixed(1)} ${machineY.toFixed(1)}) rotate(${tilt.toFixed(2)} 0 -110) scale(${scale})`);
+    }
+
+    // ---- The jump into the dragon's fire: a flight through a tunnel of triangles and digits, then white light ----
+    const DRAGON_WARP_SECONDS = 4;
+    let dragonWarpActive = false;
+
+    // `onArrive` runs once the screen is fully white; the white then fades away over the new level.
+    function playDragonWarp(onArrive) {
+      const overlay = hangarEl('dragonWarp');
+      const canvas = hangarEl('dragonWarpCanvas');
+      const guy = hangarEl('dragonWarpGuy');
+      const white = hangarEl('dragonWarpWhite');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      const COLORS = ['#00ff41', '#ffe600', '#ffb000', '#00ff41', '#00d5ff'];
+      const digits = Array.from({ length: 110 }, (_, i) => ({
+        a: Math.random() * Math.PI * 2, d: Math.random(), r: 0.5 + Math.random() * 0.9, ch: i % 2 ? '1' : '0', c: COLORS[i % 5],
+      }));
+      guy.innerHTML = figureSvg.innerHTML;
+      dragonWarpActive = true;
+      white.style.opacity = '0';
+      overlay.style.opacity = '1';
+      overlay.classList.remove('hidden');
+      GameAudio.sfx('tunnel');
+
+      const start = performance.now();
+      let last = start;
+      let flight = 0;
+      let arrivedAt = 0;
+      function frame(now) {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        const t = (now - start) / 1000;
+        const u = Math.min(1, t / DRAGON_WARP_SECONDS);
+
+        if (arrivedAt) {
+          // Stay white while the level loads, then fade out
+          const fade = (now - arrivedAt) / 1000 - 0.75;
+          overlay.style.opacity = String(Math.max(0, Math.min(1, 1 - fade / 0.7)));
+          if (fade >= 0.7) {
+            overlay.classList.add('hidden');
+            guy.innerHTML = '';
+            dragonWarpActive = false;
+            return;
+          }
+          requestAnimationFrame(frame);
+          return;
+        }
+
+        flight += dt * (0.25 + u * u * 1.5);
+        // 1. The fire opens like an eye until it fills the screen
+        const eye = Math.min(1, t / 0.7);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(W / 2, H * (0.86 - 0.36 * eye), 40 + eye * eye * W * 0.75, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.fillStyle = '#02080a';
+        ctx.fillRect(0, 0, W, H);
+        const cx = W / 2 + Math.sin(t * 1.7) * 70;
+        const cy = H / 2 + Math.cos(t * 1.3) * 34;
+        ctx.translate(cx, cy);
+
+        // 2. Triangles flying towards us, far ones first
+        const N = 16;
+        const base = flight * 3;
+        const rings = [];
+        for (let i = 0; i < N; i++) {
+          const z = (i / N + base) % 1;
+          rings.push({ z, i });
+        }
+        rings.sort((a, b) => a.z - b.z);
+        ctx.lineJoin = 'round';
+        rings.forEach(({ z, i }) => {
+          const size = 16 + z ** 3 * W * 1.25;
+          const turn = t * 0.5 + z * 1.5 + (i % 2) * Math.PI;
+          ctx.globalAlpha = Math.min(1, z * 2.2);
+          ctx.strokeStyle = COLORS[i % 5];
+          ctx.lineWidth = 2 + z ** 2 * 26;
+          ctx.beginPath();
+          for (let k = 0; k < 3; k++) ctx.lineTo(Math.cos(turn + k * 2.0944) * size, Math.sin(turn + k * 2.0944) * size);
+          ctx.closePath();
+          ctx.stroke();
+        });
+
+        // 3. Digits rushing past
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        digits.forEach((p) => {
+          p.d += dt * (0.2 + u * 0.9) * p.r;
+          if (p.d > 1) p.d -= 1;
+          const dist = 24 + p.d ** 2.4 * W * 0.8;
+          const ang = p.a + t * 0.35;
+          ctx.globalAlpha = Math.min(1, p.d * 2);
+          ctx.fillStyle = p.c;
+          ctx.font = `900 ${Math.round(8 + p.d ** 2 * 62)}px monospace`;
+          ctx.fillText(p.ch, Math.cos(ang) * dist, Math.sin(ang) * dist);
+        });
+
+        // 4. The light at the end
+        const light = 26 + u ** 5 * W * 0.9;
+        const glow = ctx.createRadialGradient(0, 0, light * 0.25, 0, 0, light);
+        glow.addColorStop(0, '#ffffff');
+        glow.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = glow;
+        ctx.fillRect(-light, -light, light * 2, light * 2);
+        ctx.restore();
+
+        // 5. The guy tumbles along and flies into the light
+        const enter = Math.min(1, t / 0.7);
+        const size = enter < 1 ? 0.6 + enter * 0.9 : 1.5 * (1 - Math.max(0, (u - 0.6) / 0.4) ** 1.5);
+        const gx = 50 + Math.sin(t * 2.3) * 12 * enter * (1 - u);
+        const gy = 80 - 30 * enter + Math.cos(t * 1.9) * 9 * enter * (1 - u);
+        guy.style.left = `${gx}%`;
+        guy.style.top = `${gy}%`;
+        guy.style.transform = `translate(-50%, -50%) rotate(${(t * t * 95).toFixed(1)}deg) scale(${Math.max(0, size).toFixed(3)})`;
+        white.style.opacity = String(Math.max(0, (u - 0.86) / 0.14));
+
+        if (u >= 1) {
+          arrivedAt = now;
+          onArrive();
+          GameAudio.sfx('power');
+        }
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // =====================================================================
+    // LEVEL 15: VIRUS SWARM (v1.15). A course that keeps moving to the left, played in the machine picked in Level 14.
+    // 'pod' flies and dodges (no guns), 'suit' runs, jumps on jets and shoots to the right.
+    // Hitting a wall or a monster: the machine falls and stays there, the course moves on and the red digits on the
+    // left swallow it. That costs a life and restarts the part he crashed in.
+    // Units: 1600 x 900 = one screen, y grows down. Course things use course X, `scroll` = course X of the left edge.
+    // =====================================================================
+    const SWARM_TUNING_NORMAL = { speedStart: 430, speedEnd: 540, dart: 900, easy: false };
+    const SWARM_TUNING_EASY = { speedStart: 320, speedEnd: 390, dart: 650, easy: true };
+    const SWARM_MONSTERS = {
+      ball: { hp: 1, r: 44, dieSfx: 'killBall', color: '#00ff41' },
+      square: { hp: 3, r: 50, dieSfx: 'killSquare', color: '#00a2ff' },
+      triangle: { hp: 2, r: 42, dieSfx: 'killTriangle', color: '#ffe600' },
+    };
+    // Machine sizes: half width, top and bottom of the solid part above the feet
+    const SWARM_BODY = {
+      pod: { w: 60, top: 116, bottom: 14, scale: 0.55 },
+      suit: { w: 44, top: 142, bottom: 0, scale: 0.52 },
+    };
+    const SWARM_STEP = 34; // an edge overlapping by less than this only pushes the machine, no crash
+    const SWARM_EAT_X = 130; // screen X where the red digits swallow
+    const swarmSvg = document.getElementById('swarmSvg');
+    const swarmCourse = document.getElementById('swarmCourse');
+    const swarmMachine = document.getElementById('swarmMachine');
+    const swarmFx = document.getElementById('swarmFx');
+    const swarmMonsters = document.getElementById('swarmMonsters');
+    const swarmDigits = document.getElementById('swarmDigits');
+    const swarmBar = document.getElementById('swarmBar');
+    let swarmState = null;
+    let swarmBgCopy = null; // mirrored copy of #pcInteriorBg, so the scrolling background never ends
+
+    // The whole course: walls, monsters and the points where a new try starts.
+    // Which way of a fork is the wrong one changes with every new visit of the level.
+    function buildSwarmCourse(kind, easy) {
+      const walls = [];
+      const monsters = [];
+      const starts = [];
+      let cx = 1900;
+      const part = (length, build) => {
+        starts.push(cx);
+        build(cx);
+        cx += length;
+      };
+      const wall = (wx, w, y1, y2) => walls.push({ x1: wx, x2: wx + w, y1, y2 });
+      const monster = (type, mx, my, extra) => {
+        if (easy && monsters.length % 3 === 2) monsters.push(null); // every third one stays home in Sister Mode
+        else monsters.push({ kind: type, x: mx, y: my, ...extra });
+      };
+      const pod = kind === 'pod';
+      // Gate for the ship: a gap in a wall
+      const gate = (wx, middle, gap) => {
+        wall(wx, 70, 0, middle - gap / 2);
+        wall(wx, 70, middle + gap / 2, HANGAR_FLOOR);
+      };
+      // The path splits into 2 or 3 ways, only one of them is open at the other end
+      const fork = (wx, ways, length) => {
+        const tops = pod ? (ways === 2 ? [0, 478, 810] : [0, 344, 578, 810]) : ways === 2 ? [0, 576, 810] : [0, 410, 620, 810];
+        const thick = pod ? 36 : 30;
+        const open = Math.floor(Math.random() * ways);
+        for (let i = 0; i < ways; i++) {
+          const laneBottom = i === ways - 1 ? HANGAR_FLOOR : tops[i + 1] - thick;
+          if (i < ways - 1) wall(wx, length, laneBottom, tops[i + 1]);
+          if (i !== open) wall(wx + length - 60, 60, tops[i], laneBottom + 4);
+        }
+      };
+
+      if (pod) {
+        part(2500, (s) => [300, 620, 430, 660, 280].forEach((my, i) => monster('ball', s + i * 430, my)));
+        part(2500, (s) => [320, 620, 420].forEach((m, i) => gate(s + i * 800, m, 340)));
+        part(1500, (s) => fork(s, 2, 640));
+        part(2700, (s) => {
+          [330, 600, 420, 620].forEach((my, i) => monster('square', s + i * 520, my, { sway: 130 }));
+          monster('triangle', s + 2150, 300);
+        });
+        part(1500, (s) => fork(s, 3, 560));
+        part(2900, (s) => [560, 300, 610, 360].forEach((m, i) => {
+          gate(s + i * 700, m, 310);
+          if (i < 3) monster('ball', s + 385 + i * 700, [690, 210, 700][i], { still: true });
+        }));
+        part(2500, (s) => [250, 600, 350, 640, 420].forEach((my, i) => monster(i % 2 ? 'ball' : 'triangle', s + i * 440, my)));
+        part(2700, (s) => {
+          fork(s, 3, 520);
+          fork(s + 1300, 2, 520);
+        });
+        part(2600, (s) => {
+          gate(s, 300, 320);
+          monster('square', s + 500, 460, { sway: 200 });
+          gate(s + 950, 600, 310);
+          monster('triangle', s + 1500, 400);
+          gate(s + 1900, 420, 300);
+        });
+      } else {
+        const block = (wx, w, h) => wall(wx, w, HANGAR_FLOOR - h, HANGAR_FLOOR);
+        const onFloor = HANGAR_FLOOR - 52;
+        part(2300, (s) => [0, 1, 2, 3, 4].forEach((i) => monster('ball', s + i * 400, onFloor)));
+        part(2500, (s) => [90, 120, 100].forEach((h, i) => {
+          block(s + i * 720, 90, h);
+          if (i < 2) monster('ball', s + 420 + i * 720, onFloor, { still: true });
+        }));
+        part(1600, (s) => fork(s, 2, 620));
+        part(2500, (s) => {
+          [0, 1, 2].forEach((i) => monster('square', s + i * 620, onFloor));
+          [0, 1].forEach((i) => monster('triangle', s + 500 + i * 900, 330));
+        });
+        part(2200, (s) => {
+          block(s, 100, 230);
+          block(s + 750, 90, 120);
+          block(s + 1350, 220, 250);
+        });
+        part(1700, (s) => fork(s, 3, 340));
+        part(2600, (s) => {
+          wall(s, 420, 0, 600); // run under it
+          monster('square', s + 700, onFloor);
+          block(s + 1250, 90, 130);
+          monster('triangle', s + 1500, 330);
+          wall(s + 1900, 260, 0, 610);
+        });
+        part(2700, (s) => {
+          fork(s, 2, 540);
+          fork(s + 1350, 2, 500);
+        });
+        part(2600, (s) => {
+          [0, 1, 2].forEach((i) => monster('ball', s + i * 260, onFloor));
+          monster('triangle', s + 900, 300);
+          monster('square', s + 1200, onFloor);
+          block(s + 1650, 100, 180);
+          monster('square', s + 2150, onFloor);
+        });
+      }
+      return { walls, monsters: monsters.filter(Boolean), starts, goal: cx + 500 };
+    }
+
+    function spawnLevel15SwarmWorld() {
+      currentLevel = 15;
+      clearSpecialEntities();
+      configureUsbcForLevel(15);
+      ballAlive = false;
+      ball.classList.add('hidden');
+      squareAlive = false;
+      squareVirus.classList.add('hidden');
+      pcChest.classList.add('hidden');
+      floorBar.classList.add('hidden');
+      inventoryBar.classList.add('hidden'); // no sword or bombs inside the machine
+
+      const kind = chosenMachine || 'pod'; // no pick when you came by a level code
+      swarmMachine.innerHTML = MACHINE_ART[kind];
+      swarmMachine.querySelector('.pilot').innerHTML = figureSvg.innerHTML;
+      swarmMachine.querySelector('.boost').setAttribute('visibility', 'inherit');
+      const tune = sisterModeEnabled ? SWARM_TUNING_EASY : SWARM_TUNING_NORMAL;
+      const course = buildSwarmCourse(kind, tune.easy);
+      swarmState = { kind, tune, course, body: SWARM_BODY[kind], clock: 0, bestStart: 0, bursts: [], shots: [], monsters: [], digitCols: [] };
+
+      swarmCourse.innerHTML = course.walls
+        .map((w) => `<rect x="${w.x1}" y="${w.y1 - (w.y1 === 0 ? 20 : 0)}" width="${w.x2 - w.x1}" height="${w.y2 - w.y1 + (w.y1 === 0 ? 20 : 0)}" fill="#1b2a3a" stroke="#00ff41" stroke-width="7"/>`)
+        .join('') + `<rect x="${course.goal - 130}" y="0" width="260" height="806" fill="url(#swarmGoalGrad)"/>`;
+
+      // Seven columns of red digits; each one is two screens long and slides, so nothing is rebuilt while playing
+      swarmDigits.innerHTML = '<rect width="60" height="900" fill="#2a0000"/>';
+      for (let c = 0; c < 7; c++) {
+        const half = Array.from({ length: 18 }, () => (Math.random() < 0.5 ? '0' : '1'));
+        const col = dragonSvgElement(swarmDigits, [...half, ...half]
+          .map((d, i) => `<text x="${14 + c * 28}" y="${i * 50}" font-family="monospace" font-weight="900" font-size="${54 - c * 4}" fill="${['#ff1a1a', '#ff3b3b', '#d90000'][(i + c) % 3]}">${d}</text>`).join(''));
+        swarmState.digitCols.push(col);
+      }
+
+      swarmBgCopy = pcInteriorBg.cloneNode(true);
+      swarmBgCopy.removeAttribute('id');
+      pcInteriorBg.after(swarmBgCopy);
+      pcInteriorBg.style.willChange = swarmBgCopy.style.willChange = 'transform';
+
+      startSwarmTry(0);
+      applySwarmLanguage();
+      [swarmSvg, swarmMonsters, swarmDigits, swarmBar].forEach((el) => el.classList.remove('hidden'));
+    }
+
+    function clearSwarmWorld() {
+      if (!swarmState) return;
+      swarmState = null;
+      [swarmMachine, swarmFx, swarmMonsters, swarmCourse, swarmDigits].forEach((el) => { el.innerHTML = ''; });
+      [swarmSvg, swarmMonsters, swarmDigits, swarmBar].forEach((el) => el.classList.add('hidden'));
+      swarmBgCopy.remove();
+      swarmBgCopy = null;
+      pcInteriorBg.style.transform = '';
+      pcInteriorBg.style.willChange = '';
+      floorBar.classList.remove('hidden');
+      inventoryBar.classList.remove('hidden');
+    }
+
+    // Start (again) in front of part `index` of the course
+    function startSwarmTry(index) {
+      const st = swarmState;
+      const from = index === 0 ? 0 : st.course.starts[index];
+      st.monsters.forEach((m) => m.el && m.el.remove());
+      st.shots.forEach((s) => s.el.remove());
+      // Parts he already passed are gone, so there is always free space in front of him
+      st.walls = st.course.walls.filter((w) => w.x1 >= from);
+      [...swarmCourse.children].forEach((el) => el.setAttribute('visibility', Number(el.getAttribute('x')) + 130 >= from ? 'visible' : 'hidden'));
+      Object.assign(st, {
+        phase: 'intro',
+        t: 0,
+        scroll: index === 0 ? 0 : from - 1700,
+        x: -140, // screen X of the middle of the machine
+        y: st.kind === 'pod' ? 500 : HANGAR_FLOOR, // its feet
+        vx: 0,
+        vy: 0,
+        spin: 0,
+        fuel: 1,
+        reload: 0,
+        shots: [],
+        monsters: st.course.monsters.filter((m) => m.x >= from).map((m) => ({ ...m, y0: m.y, hp: SWARM_MONSTERS[m.kind].hp, t: 0, wait: 0, mode: 'come' })),
+      });
+      updateSwarmBar();
+    }
+
+    function applySwarmLanguage() {
+      if (!swarmState) return;
+      const t = GAME_TRANSLATIONS[currentLanguage] || GAME_TRANSLATIONS.en;
+      document.getElementById('swarmTitle').textContent = t.swarmTitle;
+      document.getElementById('swarmHint').textContent = swarmState.kind === 'pod' ? t.swarmPodHint : t.swarmSuitHint;
+    }
+    function updateSwarmBar() {
+      const st = swarmState;
+      const lives = getMaxLives();
+      const lost = Math.min(lives, hitsTaken);
+      const way = Math.max(0, Math.min(100, Math.floor(((st.scroll + 400) / st.course.goal) * 100)));
+      document.getElementById('swarmHearts').textContent = '♥'.repeat(lives - lost) + '♡'.repeat(lost);
+      document.getElementById('swarmCount').textContent = `${way}%`;
+      document.getElementById('swarmFill').style.width = `${way}%`;
+      st.shownWay = way;
+    }
+
+    // Course X, so it moves away with the course
+    function swarmBurst(bx, by, color, size = 1) {
+      const el = dragonSvgElement(swarmFx,
+        `<circle r="34" fill="none" stroke="${color}" stroke-width="12"/><path d="M 0 -58 V -30 M 0 30 V 58 M -58 0 H -30 M 30 0 H 58 M -41 -41 L -22 -22 M 22 22 L 41 41 M -41 41 L -22 22 M 22 -22 L 41 -41" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>`);
+      swarmState.bursts.push({ el, x: bx, y: by, size, t: 0 });
+    }
+
+    function buildSwarmMonsterEl(m) {
+      const uid = ++lvl13SpawnUid;
+      m.el = document.createElement('div');
+      m.el.className = 'absolute left-0 top-0 w-[7.4%] aspect-square pointer-events-none';
+      m.el.innerHTML =
+        m.kind === 'ball' ? buildLvl12SelfContainedBallSvg(uid)
+          : m.kind === 'square' ? buildLvl12SelfContainedSquareSvg(uid) : buildExactLevel3TriangleSvg(uid);
+      m.spinEl = m.el.querySelector(m.kind === 'triangle' ? '.l12-tri-flip' : '.l12-spin');
+      swarmMonsters.appendChild(m.el);
+    }
+
+    function removeSwarmMonster(m) {
+      m.gone = true;
+      if (m.el) m.el.remove();
+    }
+
+    function hitSwarmMonster(m, dmg) {
+      m.hp -= dmg;
+      if (m.hp > 0) {
+        GameAudio.sfx('hit');
+        m.flash = 0.12;
+        return;
+      }
+      GameAudio.sfx(SWARM_MONSTERS[m.kind].dieSfx);
+      swarmBurst(m.x, m.y, SWARM_MONSTERS[m.kind].color);
+      removeSwarmMonster(m);
+    }
+
+    function swarmMachineIsSafe() {
+      return shieldTimer > 0 || immortalTimer > 0 || isFlameModeActive() || hackState.permanentImmortality;
+    }
+
+    function crashSwarmMachine() {
+      const st = swarmState;
+      if (st.phase !== 'fight' || swarmMachineIsSafe()) return;
+      st.phase = 'crash';
+      st.t = 0;
+      st.vy = -420;
+      swarmBurst(st.scroll + st.x + st.body.w, st.y - 70, '#ff2d2d', 1.8);
+      swarmMachine.querySelector('.boost').style.display = 'none';
+      lvl13ShakeTimer = 0.35;
+      GameAudio.sfx('slam');
+    }
+
+    function swallowSwarmMachine() {
+      const st = swarmState;
+      st.phase = 'eaten';
+      st.t = 0;
+      swarmBurst(st.scroll + st.x, st.y - 60, '#ff1a1a', 2.4);
+      if (hitsTaken + 1 >= getMaxLives()) {
+        // Last life: the usual ending (or a placed Revive) plays
+        invulnTimer = 0;
+        triggerHitSequence(1);
+      } else {
+        hitsTaken += 1;
+        applyGuySkinAndDigits();
+        playLoseLifeSound();
+      }
+      updateSwarmBar();
+    }
+
+    function fireSwarmGuns() {
+      const st = swarmState;
+      GameAudio.sfx('blaster');
+      st.reload = 0.2;
+      st.muzzle = 0.06;
+      st.upperGun = !st.upperGun;
+      const gx = st.x + 110;
+      const gy = st.y - (st.upperGun ? 94 : 61);
+      // Aims a little up or down at the nearest monster in front of him
+      const near = st.monsters
+        .filter((m) => m.el && m.x - st.scroll > gx && m.x - st.scroll < 1560 && Math.abs(m.y - gy) < m.x - st.scroll - gx)
+        .sort((a, b) => a.x - b.x)[0];
+      const a = near ? Math.atan2(near.y - gy, near.x - st.scroll - gx) : 0;
+      const el = dragonSvgElement(swarmFx, '<rect x="-26" y="-6" width="52" height="12" rx="6" fill="#2f8bff"/><rect x="-14" y="-2.5" width="34" height="5" rx="2.5" fill="#ffffff"/>');
+      st.shots.push({ el, x: gx, y: gy, vx: 1700 * Math.cos(a), vy: 1700 * Math.sin(a) });
+    }
+
+    // Falling, flying, standing on walls. Returns true when he ran into a wall.
+    function moveSwarmMachine(dt, crashed) {
+      const st = swarmState;
+      const { w, top, bottom } = st.body;
+      const held = (...names) => !crashed && names.some((n) => keys[n]);
+      const dirX = (held('d', 'KeyD', 'ArrowRight') ? 1 : 0) - (held('a', 'KeyA', 'ArrowLeft') ? 1 : 0);
+      const up = held('w', 'KeyW', 'ArrowUp');
+      const down = held('s', 'KeyS', 'ArrowDown');
+      const slide = Math.min(1, dt * 10);
+      if (!crashed) {
+        st.vx += (dirX * 420 - st.vx) * slide;
+        st.x = Math.max(260, Math.min(1000, st.x + st.vx * dt));
+      }
+      st.jets = false;
+      if (crashed) {
+        st.vy += 2300 * dt;
+      } else if (st.kind === 'pod') {
+        st.vy += (((down ? 1 : 0) - (up ? 1 : 0)) * 600 - st.vy) * slide;
+      } else if (st.grounded && up) {
+        st.vy = -900;
+        st.fuel = 1;
+        GameAudio.sfx('jump');
+      } else if (!st.grounded && up && st.fuel > 0 && st.vy > -370) {
+        // Holding W in the air lifts him on his jets until the fuel is gone
+        st.jets = true;
+        st.fuel -= dt / 1.2;
+        st.vy += (-360 - st.vy) * Math.min(1, dt * 12);
+      } else {
+        st.vy += 2300 * dt;
+      }
+
+      const oldY = st.y;
+      st.y += st.vy * dt;
+      st.grounded = false;
+      const land = (floorY) => {
+        st.y = floorY + bottom;
+        if (st.vy > 0) st.vy = 0;
+        st.grounded = true;
+      };
+      const mx = st.scroll + st.x;
+      let blocked = false;
+      st.walls.forEach((s) => {
+        if (mx + w <= s.x1 || mx - w >= s.x2 || st.y - bottom <= s.y1 || st.y - top >= s.y2) return;
+        if (oldY - bottom <= s.y1 + SWARM_STEP) land(s.y1);
+        else if (oldY - top >= s.y2 - SWARM_STEP) {
+          st.y = s.y2 + top;
+          st.vy = Math.max(0, st.vy);
+        } else blocked = true;
+      });
+      const ceiling = 100 + top;
+      if (st.y < ceiling && !crashed) {
+        st.y = ceiling;
+        st.vy = Math.max(0, st.vy);
+      }
+      if (st.y - bottom >= HANGAR_FLOOR) land(HANGAR_FLOOR);
+      return blocked;
+    }
+
+    function moveSwarmMonster(m, mdt, speed) {
+      const st = swarmState;
+      const pod = st.kind === 'pod';
+      const sx = m.x - st.scroll;
+      m.t += mdt;
+      if (m.kind === 'ball') {
+        if (!m.still) m.x -= 130 * mdt;
+        m.y = pod ? m.y0 + Math.sin(m.t * 2.7) * 50 : m.y0 - (m.still ? 0 : Math.abs(Math.sin(m.t * 4)) * 70);
+      } else if (m.kind === 'square') {
+        m.y = m.y0 + Math.sin(m.t * 1.8) * (m.sway || 0);
+      } else if (m.mode === 'come') {
+        if (sx < 1430) m.mode = 'aim';
+      } else if (m.mode === 'aim') {
+        // Flies along, shakes and looks at you, then darts
+        m.wait += mdt;
+        m.x += speed * mdt;
+        if (pod) m.y += (st.y - 66 - m.y) * Math.min(1, mdt * 2);
+        if (m.wait > 0.8) {
+          m.mode = 'dart';
+          const a = pod ? Math.PI : Math.atan2(st.y - 70 - m.y, st.x - sx);
+          m.vx = Math.cos(a) * st.tune.dart + speed;
+          m.vy = Math.sin(a) * st.tune.dart;
+          GameAudio.sfx('whistle');
+        }
+      } else {
+        m.x += m.vx * mdt;
+        m.y += m.vy * mdt;
+        if (m.y > HANGAR_FLOOR - 20) {
+          swarmBurst(m.x, HANGAR_FLOOR - 20, SWARM_MONSTERS[m.kind].color, 0.7);
+          removeSwarmMonster(m);
+        }
+      }
+      if (m.x - st.scroll < 70) removeSwarmMonster(m); // the digits eat them too
+    }
+
+    function updateLevel15SwarmWorld(dt, monsterDt) {
+      const st = swarmState;
+      if (!st || deathCutscenePhase !== null || reviveCutscenePhase !== null || isTransitioningLevel) return;
+      st.t += dt;
+      st.clock += dt;
+      st.reload -= dt;
+      st.muzzle = (st.muzzle || 0) - dt;
+      const pod = st.kind === 'pod';
+      const { w, top, scale } = st.body;
+
+      // 1. The course moves on, whatever happens
+      const way = Math.min(1, st.scroll / st.course.goal);
+      const speed = st.tune.speedStart + (st.tune.speedEnd - st.tune.speedStart) * way;
+      if (st.phase !== 'win') st.scroll += speed * dt;
+
+      // 2. The machine
+      if (st.phase === 'intro') {
+        st.x = -140 + 560 * Math.min(1, st.t / 0.9);
+        st.grounded = !pod;
+        if (st.t >= 0.9) st.phase = 'fight';
+      } else if (st.phase === 'fight') {
+        const blocked = moveSwarmMachine(dt, false);
+        if (blocked) crashSwarmMachine();
+        if (!pod && st.phase === 'fight' && st.reload <= 0 && (mouseLeftDown || keys[' '] || keys.Space)) fireSwarmGuns();
+        if (st.scroll + st.x >= st.course.goal) {
+          st.phase = 'win';
+          st.t = 0;
+          st.monsters.forEach(removeSwarmMonster);
+          awardCoins(20, Math.max(12, Math.min(88, st.x / 16)), Math.max(5, 90 - st.y / 9));
+          GameAudio.sfx('portalOpen');
+        }
+      } else if (st.phase === 'crash') {
+        st.x -= speed * dt; // lies where he fell
+        moveSwarmMachine(dt, true);
+        st.spin = Math.min(pod ? 24 : 82, st.t * 260);
+        if (st.x <= SWARM_EAT_X) swallowSwarmMachine();
+      } else if (st.phase === 'eaten') {
+        if (st.t > 0.9 && !isGameOver) {
+          let part = 0;
+          st.course.starts.forEach((s, i) => { if (s <= st.scroll + 560) part = i; });
+          startSwarmTry(part);
+        }
+      } else if (st.phase === 'win') {
+        st.x += (300 + st.t * 1500) * dt;
+        if (!pod) st.y = Math.min(HANGAR_FLOOR, st.y + 500 * dt);
+        if (st.t > 1.3) {
+          st.phase = 'done';
+          triggerPortalAndNextLevel(); // the end for now: SYSTEM CLEANSED
+          return;
+        }
+      }
+
+      // 3. Monsters
+      const k = place.clientWidth / 1600; // px per unit
+      st.monsters.forEach((m) => {
+        if (m.gone || m.x - st.scroll > 1720) return;
+        if (!m.el) buildSwarmMonsterEl(m);
+        if (!hackState.monstersFrozen) moveSwarmMonster(m, monsterDt, speed);
+        if (m.gone) return;
+        const sx = m.x - st.scroll;
+        const reach = SWARM_MONSTERS[m.kind].r * 0.75;
+        if (st.phase === 'fight' && !hackState.monstersCantAttack && Math.abs(sx - st.x) < w + reach && Math.abs(m.y - (st.y - top / 2)) < top / 2 + reach) {
+          crashSwarmMachine();
+          hitSwarmMonster(m, 99);
+          return;
+        }
+        m.flash = Math.max(0, (m.flash || 0) - dt);
+        const shake = m.mode === 'aim' ? Math.sin(st.clock * 70) * 5 : 0;
+        m.el.style.transform = `translate(${((sx + shake - 59) * k).toFixed(1)}px, ${((m.y - 59) * k).toFixed(1)}px)`;
+        m.el.style.filter = m.flash > 0 ? 'brightness(2.4)' : '';
+        const spin = m.kind === 'ball' ? -m.t * (m.still ? 60 : 260) : m.kind === 'triangle' ? (m.mode === 'dart' ? m.t * 900 : 0) : Math.sin(m.t * 2) * 8;
+        m.spinEl.setAttribute('transform', `rotate(${spin.toFixed(1)} ${m.kind === 'triangle' ? '80 85' : '80 80'})`);
+      });
+
+      // 4. Shots (screen X)
+      st.shots.forEach((s) => {
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        const cx = st.scroll + s.x;
+        const m = st.monsters.find((o) => o.el && !o.gone && Math.abs(o.x - cx) < SWARM_MONSTERS[o.kind].r + 24 && Math.abs(o.y - s.y) < SWARM_MONSTERS[o.kind].r + 10);
+        if (m) hitSwarmMonster(m, 1);
+        s.gone = Boolean(m) || s.x > 1640 || s.y < -20 || s.y > HANGAR_FLOOR || st.walls.some((o) => cx > o.x1 && cx < o.x2 && s.y > o.y1 && s.y < o.y2);
+        if (s.gone) s.el.remove();
+        else s.el.setAttribute('transform', `translate(${s.x.toFixed(1)} ${s.y.toFixed(1)}) rotate(${((Math.atan2(s.vy, s.vx) * 180) / Math.PI).toFixed(1)})`);
+      });
+      st.shots = st.shots.filter((s) => !s.gone);
+      st.monsters = st.monsters.filter((m) => !m.gone);
+      st.bursts = st.bursts.filter((b) => {
+        b.t += dt;
+        const u = b.t / 0.35;
+        if (u >= 1) {
+          b.el.remove();
+          return false;
+        }
+        b.el.setAttribute('transform', `translate(${(b.x - st.scroll).toFixed(1)} ${b.y.toFixed(1)}) scale(${(b.size * (0.5 + u * 1.3)).toFixed(2)})`);
+        b.el.setAttribute('opacity', (1 - u).toFixed(2));
+        return true;
+      });
+
+      // 5. Draw the machine, the course and the background
+      const flying = st.phase === 'intro' || st.phase === 'fight' || st.phase === 'win';
+      const bob = pod && flying ? Math.sin(st.clock * 4) * 4 : 0;
+      const tilt = st.phase === 'crash' ? st.spin : pod ? 8 * (st.vx / 420) + 7 * (st.vy / 600) : 4;
+      swarmMachine.setAttribute('visibility', st.phase === 'eaten' ? 'hidden' : 'visible');
+      swarmMachine.setAttribute('transform',
+        `translate(${st.x.toFixed(1)} ${(st.y + bob).toFixed(1)}) rotate(${tilt.toFixed(1)} 0 ${st.phase === 'crash' ? -30 : -70}) scale(${scale})`);
+      if (flying) swarmMachine.querySelector('.boost').style.display = pod || st.jets || st.phase === 'win' ? '' : 'none';
+      if (!pod) {
+        swarmMachine.querySelector('.muzzle').setAttribute('visibility', st.muzzle > 0 && flying ? 'inherit' : 'hidden');
+        const swing = !flying ? 0 : st.grounded ? Math.sin(st.clock * 13) * 30 : 14;
+        swarmMachine.querySelector('.leg-a').setAttribute('transform', `rotate(${swing.toFixed(1)} -50 -104)`);
+        swarmMachine.querySelector('.leg-b').setAttribute('transform', `rotate(${(-swing).toFixed(1)} 46 -104)`);
+      }
+      swarmCourse.setAttribute('transform', `translate(${(-st.scroll).toFixed(1)} 0)`);
+      document.getElementById('swarmFloorLines').setAttribute('transform', `translate(${(-(st.scroll + 1700) % 1600).toFixed(1)} 0)`);
+      const bg = (((st.scroll + 1700) * 0.4) / 16) % 200; // percent of one screen; picture, mirrored picture, picture...
+      const bgAt = (pos) => (pos <= -100 ? pos + 200 : pos).toFixed(3);
+      pcInteriorBg.style.transform = `translateX(${bgAt(-bg)}%)`;
+      swarmBgCopy.style.transform = `translateX(${bgAt(100 - bg)}%) scaleX(-1)`;
+      swarmBgCopy.style.opacity = pcInteriorBg.style.opacity;
+      swarmBgCopy.style.filter = pcInteriorBg.style.filter;
+
+      const bite = st.phase === 'eaten' ? Math.sin(Math.min(1, st.t / 0.5) * Math.PI) * 130 : st.phase === 'crash' ? 20 : 0;
+      st.digitCols.forEach((col, i) => {
+        const run = (st.clock * (90 + i * 45)) % 900;
+        col.setAttribute('transform', `translate(${(bite * (i + 1) * 0.3 + Math.sin(st.clock * 3 + i * 2) * 5).toFixed(1)} ${(i % 2 ? run - 900 : -run).toFixed(1)})`);
+      });
+      document.getElementById('swarmHint').setAttribute('opacity', Math.max(0, Math.min(1, 6 - st.clock)).toFixed(2));
+      if (Math.floor(((st.scroll + 400) / st.course.goal) * 100) !== st.shownWay && st.phase !== 'eaten') updateSwarmBar();
+
+      // The hidden figure rides along (needed for the shield, toasts and the last-life scene)
+      x = Math.max(1, Math.min(93, st.x / 16 - FIG_W * 0.5));
+      y = Math.max(0, Math.min(70, 90 - st.y / 9));
+      vy = 0;
+      if (deathCutscenePhase === null && reviveCutscenePhase === null) figure.classList.add('hidden');
+    }
+
+    // =========================================================================
+    // LEVEL 13: VIRUS 3.0 — THE TRIANGLE DRAGON (last boss, wakes up in the campfire of Level 12)
+    // - Repeats: spike rain -> fire breath -> low dive -> dives into the floor and is stuck = hit him
+    // - His 8 body triangles are his health bar, the head alone needs one last hit (hp 9..1)
+    // - Drawn in #dragonSvg (1600 x 900 units = the whole world): dragonSvgX(x), dragonSvgY(y)
+    // - Persistent SVG elements, only transforms change per frame
+    // =========================================================================
+    const DRAGON_MAX_HP = 9;
+    const DRAGON_SEG_GAP = 58; // distance between two body triangles
+    const DRAGON_SPIKE_TOP = 22; // height (% above floor) of a spike you can stand on; a jump reaches about 28
+    const DRAGON_FIRE_TOP = 9; // standing lower than this in the fire hurts
+    const DRAGON_DIVE_Y = 738;
+    const DRAGON_FIRE_CELLS = 34;
+    const DRAGON_TUNING_NORMAL = { warn: 0.9, charge: 1.15, burn: 1.7, dive: 1150, stuck: 3.0, spikes: 4, bodyHurts: true };
+    const DRAGON_TUNING_RAGE = { warn: 0.75, charge: 0.95, burn: 1.7, dive: 1300, stuck: 2.6, spikes: 5, bodyHurts: true };
+    const DRAGON_TUNING_EASY = { warn: 1.25, charge: 1.6, burn: 1.4, dive: 950, stuck: 4.2, spikes: 4, bodyHurts: false };
+    var dragonState = null; // null outside Level 13
+
+    const dragonSvgX = (px) => px * 16;
+    const dragonSvgY = (py) => 810 - py * 9;
+
+    function dragonTuning() {
+      if (sisterModeEnabled) return DRAGON_TUNING_EASY;
+      return dragonState.enraged ? DRAGON_TUNING_RAGE : DRAGON_TUNING_NORMAL;
+    }
+
+    // One shaded triangle in the look of Virus 3. pts[0] is the tip; colour comes from CSS "color" of a parent.
+    function dragonTriangleMarkup(pts, strokeW, digits = 0) {
+      const [a, b, c] = pts;
+      const P = (list) => list.map((q) => `${q[0].toFixed(1)},${q[1].toFixed(1)}`).join(' ');
+      const mid = [(b[0] + c[0]) / 2, (b[1] + c[1]) / 2];
+      const spots = [[0.62, 0.19, 0.19], [0.27, 0.5, 0.23], [0.27, 0.23, 0.5], [0.12, 0.7, 0.18], [0.12, 0.18, 0.7]];
+      const size = Math.hypot(b[0] - c[0], b[1] - c[1]) * 0.2;
+      let out = `<polygon points="${P(pts)}" fill="url(#dragonGrad)"/><polygon points="${P(pts)}" fill="currentColor" fill-opacity="0.1"/>
+        <polygon points="${P([a, b, mid])}" fill="#ffffff" fill-opacity="0.12"/><polygon points="${P([a, c, mid])}" fill="#000000" fill-opacity="0.4"/>`;
+      spots.slice(0, digits).forEach((k, i) => {
+        const tx = a[0] * k[0] + b[0] * k[1] + c[0] * k[2];
+        const ty = a[1] * k[0] + b[1] * k[1] + c[1] * k[2];
+        out += `<text class="dragon-digit" transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)})" dy="${(size * 0.35).toFixed(1)}" font-size="${size.toFixed(1)}" font-family="monospace" font-weight="900" text-anchor="middle" fill="currentColor">${i % 2 ? 0 : 5}</text>`;
+      });
+      return `${out}<polygon points="${P(pts)}" fill="none" stroke="currentColor" stroke-width="${strokeW}" stroke-linejoin="round"/>`;
+    }
+
+    function dragonHeadMarkup() {
+      const teeth = (list, dir) => list.map(([tx, ty]) => `<polygon points="${tx},${ty} ${tx + 21},${ty} ${tx + 11},${ty + 21 * dir}" fill="#fff7cc"/>`).join('');
+      return `<g transform="scale(0.8)">
+        ${dragonTriangleMarkup([[-175, -120], [-70, -62], [-28, -58]], 4)}
+        ${dragonTriangleMarkup([[-190, -55], [-85, -42], [-80, 0]], 4)}
+        ${dragonTriangleMarkup([[-165, 45], [-80, 5], [-62, 45]], 4)}
+        <g class="dragon-jaw">${dragonTriangleMarkup([[96, 30], [-72, 12], [-52, 66]], 4)}${teeth([[-5, 22], [28, 25], [58, 28]], -1)}</g>
+        ${dragonTriangleMarkup([[132, 14], [-78, -72], [-92, 32]], 5, 5)}
+        ${teeth([[8, 19], [42, 17], [76, 15], [103, 13]], 1)}
+        <polygon class="dragon-eye" points="-22,-40 38,-14 -6,-8" fill="#ff1a1a" stroke="#ffffff" stroke-width="2.5"/>
+        <polygon class="dragon-eye" points="4,-28 14,-15 5,-12" fill="#ffffff"/>
+        <path class="dragon-dizzy hidden" d="M -14 -38 L 20 -8 M 20 -38 L -14 -8" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+      </g>`;
+    }
+
+    function dragonSvgElement(parent, markup) {
+      const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      g.innerHTML = markup;
+      parent.appendChild(g);
+      return g;
+    }
+
+    function spawnLevel13DragonWorld() {
+      currentLevel = 13;
+      refillLives(); // the last boss always starts with full lives, however you got here
+      clearSpecialEntities();
+      configureUsbcForLevel(13);
+      ballAlive = false;
+      ball.classList.add('hidden');
+      squareAlive = false;
+      squareVirus.classList.add('hidden');
+      pcChest.classList.add('hidden');
+
+      // Always at least a Sword, like on Level 12
+      if (inventory.sword <= 0 && inventory.bomb <= 0) {
+        inventory.sword = 1;
+        equippedItem = 'sword';
+        renderInventoryUI();
+      }
+
+      const segs = [];
+      for (let i = DRAGON_MAX_HP - 2; i >= 0; i--) { // tail first, so the front triangles are drawn on top
+        const k = 50 - i * 3.2;
+        segs[i] = dragonSvgElement(dragonBodyGroup,
+          dragonTriangleMarkup([[-k * 0.35, -k * 1.5], [-k * 0.55, -k * 0.6], [k * 0.3, -k * 0.7]], 3) +
+          dragonTriangleMarkup([[-k * 1.15, 0], [k * 0.72, -k], [k * 0.72, k]], 4, k > 36 ? 5 : 3));
+      }
+      const headEl = dragonSvgElement(dragonBodyGroup, dragonHeadMarkup());
+      const fire = [];
+      for (let i = 0; i < DRAGON_FIRE_CELLS; i++) {
+        const cell = dragonSvgElement(dragonFireGroup,
+          '<polygon points="-34,0 34,0 26,-100" fill="#ff3c00"/><polygon points="-24,0 24,0 16,-72" fill="#ff8a00"/><polygon points="-14,0 14,0 8,-42" fill="#ffe14a"/>');
+        cell.setAttribute('visibility', 'hidden');
+        fire.push(cell);
+      }
+
+      dragonState = {
+        hp: DRAGON_MAX_HP,
+        enraged: false,
+        phase: 'intro',
+        t: 0,
+        clock: 0,
+        side: 1, // the side he breathes fire and dives from: 1 = right, -1 = left
+        divesLeft: 1,
+        hitsThisStuck: 0,
+        targetX: 50,
+        path: null,
+        trail: [{ x: 1013, y: 400 }],
+        angle: 90,
+        flip: 1,
+        jaw: 6,
+        fireReach: 0, // 0..1 how far across the floor the fire is
+        spikes: [],
+        shards: [],
+        segs,
+        headEl,
+        jawEl: headEl.querySelector('.dragon-jaw'),
+        digitEls: [...segs, headEl].map((g) => [...g.querySelectorAll('.dragon-digit')]),
+        fire,
+        lastDraw: -1,
+      };
+      dragonBodyGroup.style.color = '#ffe600';
+      dragonExitGroup.classList.add('hidden');
+      dragonExitLabel.textContent = (GAME_TRANSLATIONS[currentLanguage] || GAME_TRANSLATIONS.en).jumpIn || 'JUMP IN';
+      dragonNest.setAttribute('visibility', 'visible');
+      dragonSvg.classList.remove('hidden');
+      dragonHealthBar.classList.remove('hidden');
+      updateDragonHealthBar();
+      drawDragon(0);
+    }
+
+    function clearDragonWorld() {
+      if (!dragonState) return;
+      dragonState = null;
+      [dragonWarnGroup, dragonFireGroup, dragonSpikeGroup, dragonBodyGroup, dragonShardGroup].forEach((g) => { g.innerHTML = ''; });
+      dragonSvg.classList.add('hidden');
+      dragonHealthBar.classList.add('hidden');
+    }
+
+    function updateDragonHealthBar() {
+      const st = dragonState;
+      dragonHpText.textContent = `${Math.ceil((st.hp / DRAGON_MAX_HP) * 100)}%`;
+      dragonHealthBar.style.color = st.enraged ? '#ff2d2d' : '#ffe600';
+      [...dragonHpTriangles.children].forEach((tri, i) => tri.setAttribute('opacity', i < st.hp - 1 ? '1' : '0.15'));
+    }
+
+    // ---- Moving: the head follows a smooth curve through waypoints, the body follows the head's trail ----
+    function setDragonPath(points, speed) {
+      const pts = [];
+      const lens = [0];
+      const at = (i) => points[Math.max(0, Math.min(points.length - 1, i))];
+      for (let i = 0; i < points.length - 1; i++) {
+        const [p0, p1, p2, p3] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
+        for (let s = i === 0 ? 0 : 1; s <= 14; s++) {
+          const u = s / 14;
+          const mix = (n) => 0.5 * (2 * p1[n] + (p2[n] - p0[n]) * u + (2 * p0[n] - 5 * p1[n] + 4 * p2[n] - p3[n]) * u * u + (3 * p1[n] - p0[n] - 3 * p2[n] + p3[n]) * u * u * u);
+          pts.push({ x: mix(0), y: mix(1) });
+          const n = pts.length;
+          if (n > 1) lens.push(lens[n - 2] + Math.hypot(pts[n - 1].x - pts[n - 2].x, pts[n - 1].y - pts[n - 2].y));
+        }
+      }
+      dragonState.pathTip = false;
+      dragonState.path = { pts, lens, dist: 0, idx: 0, speed };
+    }
+
+    function dragonHead() {
+      return dragonState.trail[dragonState.trail.length - 1];
+    }
+
+    // Puts the whole dragon on a straight line (only used while he is outside the screen)
+    function placeDragonOnLine(headX, headY, dirX, dirY) {
+      const len = Math.hypot(dirX, dirY);
+      const back = DRAGON_SEG_GAP * DRAGON_MAX_HP + 60;
+      dragonState.trail = [
+        { x: headX - (dirX / len) * back, y: headY - (dirY / len) * back },
+        { x: headX, y: headY },
+      ];
+      dragonState.angle = (Math.atan2(dirY, dirX) * 180) / Math.PI;
+    }
+
+    // Returns true when he reached the end of the path
+    function moveDragon(dt) {
+      const st = dragonState;
+      const path = st.path;
+      if (!path) return true;
+      const end = path.lens[path.lens.length - 1];
+      path.dist = Math.min(end, path.dist + path.speed * dt);
+      while (path.idx < path.lens.length - 2 && path.lens[path.idx + 1] < path.dist) {
+        path.idx += 1;
+        st.trail.push(path.pts[path.idx]);
+      }
+      const a = path.pts[path.idx];
+      const b = path.pts[path.idx + 1];
+      const u = (path.dist - path.lens[path.idx]) / Math.max(0.001, path.lens[path.idx + 1] - path.lens[path.idx]);
+      const pos = { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u };
+      if (st.pathTip) st.trail.pop();
+      st.trail.push(pos);
+      st.pathTip = true;
+      const want = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+      const diff = ((want - st.angle + 540) % 360) - 180;
+      st.angle += diff * Math.min(1, dt * 16);
+      if (st.trail.length > 400) st.trail.splice(0, 200);
+      if (path.dist < end) return false;
+      st.path = null;
+      st.pathTip = false;
+      return true;
+    }
+
+    // Positions of the body triangles, front to back; null = not out of the fan yet
+    function dragonBodyPoints() {
+      const { trail, segs } = dragonState;
+      const out = [];
+      let need = 66; // the first triangle sits behind the head
+      let walked = 0;
+      let i = trail.length - 1;
+      while (out.length < segs.length) {
+        if (i <= 0) {
+          out.push(null);
+          continue;
+        }
+        const a = trail[i];
+        const b = trail[i - 1];
+        const len = Math.hypot(a.x - b.x, a.y - b.y);
+        if (walked + len >= need && len > 0) {
+          const u = (need - walked) / len;
+          out.push({ x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u, angle: (Math.atan2(a.y - b.y, a.x - b.x) * 180) / Math.PI });
+          need += DRAGON_SEG_GAP;
+        } else {
+          walked += len;
+          i -= 1;
+        }
+      }
+      return out;
+    }
+
+    // ---- Attacks ----
+    function setDragonPhase(name) {
+      const st = dragonState;
+      st.phase = name;
+      st.t = 0;
+      const h = dragonHead();
+      const side = st.side;
+      const mirror = (px) => (side > 0 ? px : 1600 - px);
+      const speedUp = st.enraged ? 1.2 : 1;
+      const tune = dragonTuning();
+      const sfx = GameAudio.sfx;
+
+      if (name === 'rain') {
+        st.side = x + FIG_W * 0.5 < 50 ? 1 : -1; // fire will come from the far side
+        const loop = [[h.x, h.y]];
+        const start = Math.atan2((h.y - 235) / 110, (h.x - 800) / 480);
+        const dir = h.x > 800 ? -1 : 1;
+        for (let i = 1; i <= (st.rest ? 15 : 10); i++) {
+          const ang = start + dir * (i / 8) * Math.PI * 2;
+          loop.push([800 + Math.cos(ang) * 480, 235 + Math.sin(ang) * 110]);
+        }
+        setDragonPath(loop, 640 * speedUp);
+        dropDragonSpikes(tune, st.rest || 0);
+        st.rest = 0;
+        sfx('roar');
+      } else if (name === 'toFire') {
+        setDragonPath([[h.x, h.y], [mirror(1330), 210], [mirror(1690), 330], [mirror(1760), 620], [mirror(1640), 735], [mirror(1475), 742]], 1000 * speedUp);
+      } else if (name === 'charge') {
+        sfx('laserCharge');
+      } else if (name === 'burn') {
+        sfx('dragonFire');
+      } else if (name === 'retreat') {
+        setDragonPath([[h.x, h.y], [mirror(1330), 640], [mirror(1390), 440], [mirror(1640), 400], [mirror(1900), 560], [mirror(2500), 700]], 1250 * speedUp);
+        st.spikes.forEach((s) => { if (s.landed) s.crumble = 0.8; });
+        sfx('crack');
+        st.divesLeft = st.enraged && !sisterModeEnabled ? 2 : 1;
+      } else if (name === 'diveWarn') {
+        sfx('alarm');
+      } else if (name === 'dive') {
+        placeDragonOnLine(mirror(1760), DRAGON_DIVE_Y, -side, 0);
+        setDragonPath([[mirror(1760), DRAGON_DIVE_Y], [mirror(-760), DRAGON_DIVE_Y]], tune.dive);
+        sfx('dive');
+      } else if (name === 'slamWarn') {
+        st.targetX = Math.max(10, Math.min(90, x + FIG_W * 0.5));
+        sfx('whistle');
+      } else if (name === 'slam') {
+        const tx = dragonSvgX(st.targetX);
+        const from = [tx + (st.targetX > 50 ? -360 : 360), -260];
+        placeDragonOnLine(from[0], from[1], tx - from[0], 725 - from[1]);
+        setDragonPath([from, [tx, 725]], 1750);
+      } else if (name === 'stuck') {
+        st.hitsThisStuck = 0;
+        lvl13ShakeTimer = 0.45;
+        spawnDragonShards(h.x, 800, 8, '#ffb000');
+        sfx('slam');
+      } else if (name === 'recover') {
+        const away = h.x > 800 ? -1 : 1;
+        const top = Math.min(h.y - 60, 560);
+        setDragonPath([[h.x, h.y], [h.x + away * 70, top], [h.x + away * 260, 340], [800 + away * 240, 180]], 900 * speedUp);
+      } else if (name === 'dying') {
+        sfx('bossDie');
+        lvl13ShakeTimer = 2.2;
+      } else if (name === 'exit') {
+        dragonBodyGroup.innerHTML = '';
+        dragonHealthBar.classList.add('hidden');
+        dragonExitGroup.classList.remove('hidden');
+        awardCoins(20, 50, 24);
+        sfx('portalOpen');
+      }
+    }
+
+    function dropDragonSpikes(tune, delay) {
+      const st = dragonState;
+      const figCx = x + FIG_W * 0.5;
+      const mirror = (px) => (st.side > 0 ? px : 100 - px);
+      const slots = [12, 28, 44, 60, 74].map(mirror).sort((a, b) => Math.abs(a - figCx) - Math.abs(b - figCx));
+      slots.slice(0, tune.spikes).forEach((slot, i) => {
+        const cx = i === 0 ? Math.max(9, Math.min(91, figCx)) : slot + (Math.random() - 0.5) * 3;
+        if (st.spikes.some((s) => Math.abs(s.cx - cx) < 12)) return; // keep gaps between them
+        const el = dragonSvgElement(dragonSpikeGroup,
+          `${dragonTriangleMarkup([[0, 204], [-75, 0], [75, 0]], 4.5, 5)}<rect x="-80" y="-5" width="160" height="10" rx="3" fill="#fff7a8"/>
+           <path class="hidden" d="M -44 194 l 22 9 -8 12 M 0 200 l 6 18 -9 12 M 44 194 l -20 10 10 13" stroke="#ffb000" stroke-width="4" fill="none"/>`);
+        el.style.color = '#ffe600';
+        const warnEl = dragonSvgElement(dragonWarnGroup, '<ellipse cx="0" cy="812" rx="76" ry="11" fill="#ff1a1a"/>');
+        st.spikes.push({ cx, y: 105, vy: 0, wait: delay + 0.5 + i * 0.5 + tune.warn, warn: tune.warn, landed: false, crumble: null, platform: null, el, warnEl });
+      });
+    }
+
+    function removeDragonSpike(spike) {
+      spike.el.remove();
+      spike.warnEl.remove();
+      if (spike.platform) activePlatformsList = activePlatformsList.filter((p) => p !== spike.platform);
+      spike.gone = true;
+    }
+
+    function spawnDragonShards(sx, sy, count, color = null) {
+      const st = dragonState;
+      for (let i = 0; i < count && st.shards.length < 60; i++) {
+        const size = 8 + Math.random() * 16;
+        const el = dragonSvgElement(dragonShardGroup, `<polygon points="0,${-size} ${size * 0.8},${size * 0.7} ${-size * 0.8},${size * 0.7}" fill="#110e06" stroke="${color || (st.enraged ? '#ff2d2d' : '#ffe600')}" stroke-width="3"/>`);
+        const ang = Math.random() * Math.PI * 2;
+        const v = 180 + Math.random() * 420;
+        st.shards.push({ el, x: sx, y: sy, vx: Math.cos(ang) * v, vy: Math.sin(ang) * v - 260, rot: 0, vr: (Math.random() - 0.5) * 900, life: 0.9 });
+      }
+    }
+
+    // ---- Being hit. Only works while he is stuck in the floor. ----
+    function damageDragon(amount, force = false) {
+      const st = dragonState;
+      if (!st || st.phase === 'dying' || st.phase === 'exit') return;
+      if (st.phase !== 'stuck' && !force) {
+        GameAudio.sfx('blocked');
+        return;
+      }
+      // A strong hit can't skip the last part (only the head left)
+      const before = st.hp;
+      st.hp = force || st.hp === 1 ? Math.max(0, st.hp - amount) : Math.max(1, st.hp - amount);
+      const body = dragonBodyPoints();
+      for (let i = before - 2; i >= Math.max(0, st.hp - 1); i--) {
+        const at = body[i];
+        if (at) spawnDragonShards(at.x, at.y, 9);
+      }
+      while (st.segs.length > Math.max(0, st.hp - 1)) st.segs.pop().remove();
+      st.digitEls = [...st.segs, st.headEl].map((g) => [...g.querySelectorAll('.dragon-digit')]);
+      st.hitsThisStuck += before - st.hp;
+      st.flash = 0.18;
+      GameAudio.sfx(st.hp > 0 ? 'killTriangle' : 'killBig');
+
+      if (!st.enraged && st.hp <= 5) {
+        st.enraged = true;
+        dragonBodyGroup.style.color = '#ff2d2d';
+        GameAudio.sfx('roar');
+      }
+      updateDragonHealthBar();
+      if (st.hp <= 0) {
+        st.fireReach = 0;
+        st.spikes.forEach(removeDragonSpike);
+        st.spikes = [];
+        dragonWarnGroup.innerHTML = '';
+        setDragonPhase('dying');
+      } else if (st.phase === 'stuck' && (st.hitsThisStuck >= 4 || st.hp === 1)) {
+        setDragonPhase('recover');
+      }
+    }
+
+    // Stuck: head + the body triangles close to the floor can be hit
+    function dragonTargets() {
+      const h = dragonHead();
+      return [{ x: h.x, y: h.y, r: 72 }, ...dragonBodyPoints().filter(Boolean).slice(0, 4).map((p) => ({ x: p.x, y: p.y, r: 44 }))]
+        .map((p) => ({ x: p.x / 16, y: (810 - p.y) / 9, rx: p.r / 16, ry: p.r / 9 }));
+    }
+
+    function checkSwordHitsDragon(slashRect) {
+      const st = dragonState;
+      if (!st || st.lastSlashId === currentSlashId) return;
+      const w = world.getBoundingClientRect();
+      if (!w.width) return;
+      const hit = dragonTargets().some((p) => {
+        const cx = w.left + (p.x / 100) * w.width;
+        const cy = w.top + ((90 - p.y) / 100) * w.height;
+        const rx = (p.rx / 100) * w.width * 0.85;
+        const ry = (p.ry / 100) * w.height * 0.85;
+        return slashRect.right > cx - rx && slashRect.left < cx + rx && slashRect.bottom > cy - ry && slashRect.top < cy + ry;
+      });
+      if (!hit) return;
+      st.lastSlashId = currentSlashId;
+      damageDragon(swordDamage >= 2 ? 2 : 1);
+    }
+
+    function dragonTouchesPoint(px, py, extraX, extraY) {
+      return Boolean(dragonState) && dragonState.phase === 'stuck' &&
+        dragonTargets().some((p) => Math.abs(p.x - px) <= p.rx + extraX && Math.abs(p.y - py) <= p.ry + extraY);
+    }
+
+    function checkBombHitsDragon(bombX, blastRadius, bombY = 0) {
+      if (dragonTouchesPoint(bombX, bombY, blastRadius, blastRadius * 1.6)) damageDragon(2);
+    }
+
+    // After losing a life you go back to the start: he stops the attack, so he can't hit you there again
+    function resetDragonOnRespawn() {
+      const st = dragonState;
+      if (!st) return;
+      const lives = getMaxLives();
+      showWorldFloatingToast('♥'.repeat(Math.max(0, lives - hitsTaken)) + '♡'.repeat(Math.min(lives, hitsTaken)), '#ff2d2d', x + FIG_W * 0.5, y + FIG_H * 1.1, 1.2);
+      if (['intro', 'stuck', 'dying', 'exit'].includes(st.phase)) return;
+      st.fireReach = 0;
+      dragonWarnGroup.innerHTML = '';
+      st.spikes.filter((s) => !s.landed).forEach(removeDragonSpike);
+      st.spikes = st.spikes.filter((s) => s.landed);
+      st.spikes.forEach((s) => { if (s.crumble === null) s.crumble = 0.8; });
+      setDragonPhase('recover');
+      st.rest = 2.2; // flies around for a while before the next attack
+    }
+
+    function updateLevel13DragonWorld(dt, monsterDt, now, effectiveFigH) {
+      const st = dragonState;
+      if (!st) return;
+      const figCx = x + FIG_W * 0.5;
+      const tune = dragonTuning();
+      const mdt = monsterDt;
+      st.t += mdt;
+      st.clock += dt;
+      st.flash = Math.max(0, (st.flash || 0) - dt);
+
+      const canHurt = shieldTimer <= 0 && !isFlameModeActive();
+      const hurt = () => { if (canHurt) triggerHitSequence(1); };
+      let jawWant = 6;
+
+      // 1. Phases
+      if (st.phase === 'intro') {
+        if (st.t >= 1.2 && !st.introStarted) {
+          st.introStarted = true;
+          lvl13ShakeTimer = 1.4;
+          GameAudio.sfx('rumble');
+          setDragonPath([[1013, 400], [1060, 560], [1250, 640], [1430, 480], [1300, 260], [1000, 190], [720, 240]], 620);
+        }
+        if (st.introStarted && moveDragon(mdt)) {
+          dragonNest.setAttribute('visibility', 'hidden');
+          setDragonPhase('rain');
+        }
+      } else if (st.phase === 'rain') {
+        jawWant = 24;
+        const flying = !moveDragon(mdt);
+        if (!flying && st.spikes.every((s) => s.landed)) setDragonPhase('toFire');
+      } else if (st.phase === 'toFire') {
+        if (moveDragon(mdt)) setDragonPhase('charge');
+      } else if (st.phase === 'charge') {
+        jawWant = 30;
+        // Blinking floor = this will burn
+        if (!st.fireWarnEl || !st.fireWarnEl.isConnected) {
+          st.fireWarnEl = dragonSvgElement(dragonWarnGroup, '<rect x="0" y="796" width="1600" height="16" fill="#ff5a00"/>');
+        }
+        st.fireWarnEl.setAttribute('opacity', (0.35 + 0.35 * Math.sin(st.t * 18)).toFixed(2));
+        if (st.t >= tune.charge) {
+          st.fireWarnEl.remove();
+          setDragonPhase('burn');
+        }
+      } else if (st.phase === 'burn') {
+        jawWant = 34;
+        st.fireReach = st.t < 0.55 ? st.t / 0.55 : 1;
+        if (st.t >= 0.55 + tune.burn) {
+          st.fireReach = 0;
+          setDragonPhase('retreat');
+        } else {
+          const fromHead = st.side > 0 ? (100 - figCx) / 100 : figCx / 100;
+          if (y < DRAGON_FIRE_TOP && fromHead < st.fireReach) hurt();
+        }
+      } else if (st.phase === 'retreat') {
+        if (moveDragon(mdt)) setDragonPhase('diveWarn');
+      } else if (st.phase === 'diveWarn') {
+        if (!st.arrowEl || !st.arrowEl.isConnected) {
+          const ax = st.side > 0 ? 1560 : 40;
+          st.arrowEl = dragonSvgElement(dragonWarnGroup, [0, 62, 124].map((off) =>
+            `<polygon points="${ax - st.side * (off + 44)},${DRAGON_DIVE_Y} ${ax - st.side * off},${DRAGON_DIVE_Y - 34} ${ax - st.side * off},${DRAGON_DIVE_Y + 34}" fill="#ff1a1a" stroke="#ffffff" stroke-width="3"/>`).join(''));
+        }
+        st.arrowEl.setAttribute('opacity', Math.sin(st.t * 20) > -0.3 ? '1' : '0.15');
+        if (st.t >= tune.warn) {
+          st.arrowEl.remove();
+          setDragonPhase('dive');
+        }
+      } else if (st.phase === 'dive') {
+        jawWant = 20;
+        const done = moveDragon(mdt);
+        const parts = [dragonHead(), ...(tune.bodyHurts ? dragonBodyPoints().filter(Boolean) : [])];
+        if (y < 10.5 && parts.some((p, i) => Math.abs(p.x / 16 - figCx) < (i === 0 ? 6.5 : 3.6))) hurt();
+        if (done) {
+          st.divesLeft -= 1;
+          if (st.divesLeft > 0) {
+            st.side *= -1;
+            setDragonPhase('diveWarn');
+          } else {
+            setDragonPhase('slamWarn');
+          }
+        }
+      } else if (st.phase === 'slamWarn') {
+        if (!st.slamEl || !st.slamEl.isConnected) {
+          const sx = dragonSvgX(st.targetX);
+          st.slamEl = dragonSvgElement(dragonWarnGroup, `<ellipse cx="${sx}" cy="812" rx="120" ry="14" fill="#ff1a1a"/><path d="M ${sx - 34} 700 L ${sx} 750 L ${sx + 34} 700" fill="none" stroke="#ff1a1a" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>`);
+        }
+        st.slamEl.setAttribute('opacity', Math.sin(st.t * 20) > -0.3 ? '0.95' : '0.25');
+        if (st.t >= tune.warn) setDragonPhase('slam');
+      } else if (st.phase === 'slam') {
+        const done = moveDragon(mdt);
+        const h = dragonHead();
+        if (Math.abs(h.x / 16 - figCx) < 7 && Math.abs((810 - h.y) / 9 - (y + effectiveFigH * 0.5)) < 13) hurt();
+        if (done) {
+          if (st.slamEl) st.slamEl.remove();
+          setDragonPhase('stuck');
+        }
+      } else if (st.phase === 'stuck') {
+        // Santa skin dive and Swapp Skin stomp work here too
+        if (vy < 0 && dragonTouchesPoint(figCx, y, 1, 0)) {
+          if (kamikazeActive && isExclusiveSkinActive()) {
+            kamikazeActive = false;
+            vy = 105;
+            invulnTimer = 0.45;
+            playKamikazeImpactSound();
+            damageDragon(2);
+          } else if (isSwappSkinActive) {
+            vy = 105;
+            damageDragon(1);
+          }
+        }
+        if (st.phase === 'stuck' && st.t >= tune.stuck) setDragonPhase('recover');
+      } else if (st.phase === 'recover') {
+        if (moveDragon(mdt)) setDragonPhase('rain');
+      } else if (st.phase === 'dying') {
+        jawWant = 34;
+        const h = dragonHead();
+        if (st.t > (st.nextBoom || 0)) {
+          st.nextBoom = st.t + 0.22;
+          spawnDragonShards(h.x + (Math.random() - 0.5) * 120, h.y - Math.random() * 110, 6, Math.random() < 0.5 ? '#ff8a00' : null);
+        }
+        if (st.t >= 2.2) {
+          spawnDragonShards(h.x, h.y - 40, 26);
+          playBombExplodeSound();
+          setDragonPhase('exit');
+        }
+      } else if (st.phase === 'exit') {
+        if (Math.abs(figCx - 50) < 3.6 && y < 14) {
+          triggerPortalAndNextLevel();
+          return;
+        }
+      }
+      if (st.phase === 'charge' || st.phase === 'burn') { // look straight along the floor
+        const want = st.side > 0 ? 180 : 0;
+        st.angle += (((want - st.angle + 540) % 360) - 180) * Math.min(1, dt * 10);
+      }
+      st.jaw += (jawWant - st.jaw) * Math.min(1, dt * 12);
+
+      // 2. Spikes: red mark -> fall -> stay as a platform -> crumble before the dive
+      for (const s of st.spikes) {
+        if (s.crumble !== null) {
+          s.crumble -= mdt;
+          if (s.crumble <= 0) {
+            spawnDragonShards(dragonSvgX(s.cx), 720, 7);
+            removeDragonSpike(s);
+          }
+          continue;
+        }
+        if (s.landed) continue;
+        s.wait -= mdt;
+        if (s.wait > 0) continue;
+        s.vy += 520 * mdt;
+        s.y -= s.vy * mdt;
+        const tipY = s.y - 22.6;
+        if (Math.abs(s.cx - figCx) < 5.4 && tipY < y + effectiveFigH * 0.85 && s.y > y) hurt();
+        if (s.y <= DRAGON_SPIKE_TOP) {
+          s.y = DRAGON_SPIKE_TOP;
+          s.landed = true;
+          s.warnEl.remove();
+          s.el.lastElementChild.classList.remove('hidden');
+          s.platform = { cx: s.cx, surfaceY: DRAGON_SPIKE_TOP, minY: 0, maxY: DRAGON_SPIKE_TOP, halfW: 4.4, digit: '', shape: 'spike', indestructible: true, el: null };
+          activePlatformsList.push(s.platform);
+          GameAudio.sfx('thud');
+        }
+      }
+      st.spikes = st.spikes.filter((s) => !s.gone);
+
+      // 3. Flying triangle pieces
+      for (const p of st.shards) {
+        p.life -= dt;
+        p.vy += 1100 * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.rot += p.vr * dt;
+        if (p.life <= 0) p.el.remove();
+      }
+      st.shards = st.shards.filter((p) => p.life > 0);
+
+      if (now !== st.lastDraw) {
+        st.lastDraw = now;
+        drawDragon(st.clock);
+      }
+    }
+
+    function drawDragon(time) {
+      const st = dragonState;
+      if (st.phase !== 'exit') {
+        const wobble = st.phase === 'stuck' || st.phase === 'dying' ? Math.sin(time * 34) * 4 : 0;
+        const place = (el, digits, px, py, angle, keepFlip) => {
+          const c = Math.cos((angle * Math.PI) / 180);
+          // Turn upside down only when he clearly faces the other way (no flicker while flying straight up)
+          if (!keepFlip && Math.abs(c) > 0.15) el.dragonFlip = c < 0 ? -1 : 1;
+          const flip = el.dragonFlip || 1;
+          el.setAttribute('transform', `translate(${(px + wobble).toFixed(1)} ${py.toFixed(1)}) rotate(${angle.toFixed(1)}) scale(1 ${flip})`);
+          if (el.dragonDigitFlip !== flip) { // mirrored digits would be unreadable
+            el.dragonDigitFlip = flip;
+            digits.forEach((d) => {
+              const base = d.dragonBase || (d.dragonBase = d.getAttribute('transform'));
+              d.setAttribute('transform', `${base} scale(${flip} 1)`);
+            });
+          }
+        };
+        const h = dragonHead();
+        const body = dragonBodyPoints();
+        st.segs.forEach((el, i) => {
+          const p = body[i];
+          el.setAttribute('visibility', p ? 'visible' : 'hidden');
+          if (p) place(el, st.digitEls[i], p.x, p.y, p.angle);
+        });
+        const hover = st.phase === 'charge' || st.phase === 'burn' ? Math.sin(time * 9) * 4 : 0;
+        place(st.headEl, st.digitEls[st.segs.length], h.x, h.y + hover, st.angle);
+        st.headEl.setAttribute('visibility', st.phase === 'intro' && !st.introStarted ? 'hidden' : 'visible');
+        st.jawEl.setAttribute('transform', `rotate(${st.jaw.toFixed(1)} -60 20)`);
+        const dizzy = st.phase === 'stuck' || st.phase === 'dying';
+        if (st.dizzyShown !== dizzy) {
+          st.dizzyShown = dizzy;
+          st.headEl.querySelectorAll('.dragon-eye').forEach((e) => e.classList.toggle('hidden', dizzy));
+          st.headEl.querySelector('.dragon-dizzy').classList.toggle('hidden', !dizzy);
+        }
+        dragonBodyGroup.setAttribute('opacity', st.flash > 0 ? '0.45' : '1');
+      }
+
+      // Fire: a row of flames that grows out of his mouth
+      st.fire.forEach((cell, i) => {
+        const along = (i + 0.5) / DRAGON_FIRE_CELLS; // 0 = at the mouth
+        const on = along < st.fireReach;
+        if (cell.dragonOn !== on) {
+          cell.dragonOn = on;
+          cell.setAttribute('visibility', on ? 'visible' : 'hidden');
+        }
+        if (!on) return;
+        const px = 1420 - along * 1450;
+        const tall = (1.05 - along * 0.35) * (0.8 + 0.3 * Math.sin(time * 23 + i * 2.1) + 0.12 * Math.sin(time * 41 + i * 5.3));
+        cell.setAttribute('transform', `translate(${(st.side > 0 ? px : 1600 - px).toFixed(1)} 812) scale(${st.side > 0 ? -1.15 : 1.15} ${tall.toFixed(2)})`);
+      });
+
+      st.spikes.forEach((s) => {
+        const shake = s.crumble !== null ? Math.sin(time * 60 + s.cx) * 5 : 0;
+        s.el.setAttribute('visibility', s.landed || s.wait <= 0 ? 'visible' : 'hidden');
+        s.el.setAttribute('transform', `translate(${(dragonSvgX(s.cx) + shake).toFixed(1)} ${dragonSvgY(s.y).toFixed(1)})`);
+        if (!s.landed) {
+          s.warnEl.setAttribute('transform', `translate(${dragonSvgX(s.cx).toFixed(1)} 0)`);
+          s.warnEl.setAttribute('opacity', s.wait > s.warn ? '0' : (0.55 + 0.35 * Math.sin(time * 16)).toFixed(2));
+        }
+      });
+      st.shards.forEach((p) => {
+        p.el.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${p.rot.toFixed(0)})`);
+        p.el.setAttribute('opacity', Math.min(1, p.life * 2).toFixed(2));
+      });
     }
 
     // =========================================================================
@@ -24013,6 +25976,15 @@
         gotIt: 'GOT IT [SPACE]',
         letsPlay: "LET'S PLAY!",
         jumpIn: 'JUMP IN',
+        machineTitle: 'CHOOSE YOUR MACHINE',
+        swarmTitle: 'VIRUS SWARM',
+        swarmPodHint: 'W A S D = FLY · DODGE THE WALLS AND THE MONSTERS',
+        swarmSuitHint: 'W = JUMP, HOLD = JETS · HOLD MOUSE OR SPACE = SHOOT',
+        machineHint: 'A / D = CHOOSE · SPACE = TAKE IT',
+        podName: 'BUBBLE SHIP',
+        podText: 'Small, round and no wings. Fly and dodge!',
+        suitName: 'ROBOT SUIT',
+        suitText: 'Strong, with two guns. Run, jump and shoot!',
         give: 'GIVE',
         take: 'TAKE',
         back: 'BACK',
@@ -24024,6 +25996,9 @@
         lvl12Title: 'LEVEL 12 — THE CAMPFIRE',
         lvl12Subtitle: 'SYSTEM HINT',
         lvl12Body: 'Move freely in all 8 directions (W/A/S/D or Arrows) and defend the campfire in the middle! 20 monsters approach from the sides — stop them before they burn out the fire!',
+        lvl13Title: 'LEVEL 13 — VIRUS 3.0',
+        lvl13Subtitle: 'SYSTEM HINT',
+        lvl13Body: 'The triangle dragon woke up in the fire! When he breathes fire, jump on a triangle that is stuck in the floor. When he flies low, jump over him. When his head gets stuck in the floor, hit him with your sword or a bomb!',
         xmasTitle: '★ MERRY CHRISTMAS! ★',
         xmasSub: "CHRISTMAS MODE — WHAT'S NEW",
         ctrlHeader: 'HOW TO CONTROL',
@@ -24122,6 +26097,15 @@
         gotIt: '知道了 [SPACE]',
         letsPlay: '开始玩！',
         jumpIn: '跳进去！',
+        machineTitle: '选择你的机器',
+        swarmTitle: '病毒大军',
+        swarmPodHint: 'W A S D = 飞行 · 躲开墙壁和怪物',
+        swarmSuitHint: 'W = 跳，按住 = 喷气 · 按住鼠标或空格 = 射击',
+        machineHint: 'A / D = 选择 · 空格 = 拿走',
+        podName: '泡泡飞船',
+        podText: '又小又圆，没有翅膀。飞行并躲避！',
+        suitName: '机器人战甲',
+        suitText: '很强壮，有两门大炮。奔跑、跳跃、射击！',
         give: '赠送',
         take: '接收',
         back: '返回',
@@ -24133,6 +26117,9 @@
         lvl12Title: '第 12 关 — 篝火守卫',
         lvl12Subtitle: '系统提示',
         lvl12Body: '用 W/A/S/D 或方向键向 8 个方向自由移动，守护中央的篝火！共有 20 只怪物从四周袭来——在它们熄灭篝火之前消灭它们！',
+        lvl13Title: '第 13 关 — 病毒 3.0',
+        lvl13Subtitle: '系统提示',
+        lvl13Body: '三角龙在火焰中苏醒了！他喷火时，跳到插在地板上的三角形上面。他低空飞过来时，跳过他。他的头卡在地板里时，用剑或炸弹攻击他！',
         xmasTitle: '★ 圣诞快乐！ ★',
         xmasSub: '圣诞模式 — 更新内容',
         ctrlHeader: '操作说明',
@@ -24231,6 +26218,15 @@
         gotIt: 'ENTENDIDO [SPACE]',
         letsPlay: '¡A JUGAR!',
         jumpIn: '¡SALTA DENTRO!',
+        machineTitle: 'ELIGE TU MÁQUINA',
+        swarmTitle: 'ENJAMBRE DE VIRUS',
+        swarmPodHint: 'W A S D = VOLAR · ESQUIVA LAS PAREDES Y LOS MONSTRUOS',
+        swarmSuitHint: 'W = SALTAR, MANTENER = PROPULSORES · MANTÉN RATÓN O ESPACIO = DISPARAR',
+        machineHint: 'A / D = ELEGIR · ESPACIO = TOMAR',
+        podName: 'NAVE BURBUJA',
+        podText: 'Pequeña, redonda y sin alas. ¡Vuela y esquiva!',
+        suitName: 'TRAJE ROBOT',
+        suitText: 'Fuerte, con dos cañones. ¡Corre, salta y dispara!',
         give: 'DAR',
         take: 'RECIBIR',
         back: 'ATRÁS',
@@ -24242,6 +26238,9 @@
         lvl12Title: 'NIVEL 12 — LA FOGATA',
         lvl12Subtitle: 'PISTA DEL SISTEMA',
         lvl12Body: '¡Muévete libremente en las 8 direcciones (W/A/S/D o Flechas) y defiende la fogata del centro! 20 monstruos vienen desde los lados — ¡detenlos antes de que apaguen el fuego!',
+        lvl13Title: 'NIVEL 13 — VIRUS 3.0',
+        lvl13Subtitle: 'PISTA DEL SISTEMA',
+        lvl13Body: '¡El dragón de triángulos despertó en el fuego! Cuando escupa fuego, súbete a un triángulo clavado en el suelo. Cuando vuele bajo, salta por encima. Cuando su cabeza se atasque en el suelo, ¡golpéalo con la espada o una bomba!',
         xmasTitle: '★ ¡FELIZ NAVIDAD! ★',
         xmasSub: 'MODO NAVIDAD — NOVEDADES',
         ctrlHeader: 'CONTROLES',
@@ -24340,6 +26339,15 @@
         gotIt: 'VERSTANDEN [SPACE]',
         letsPlay: 'LOS GEHT’S!',
         jumpIn: 'SPRING REIN!',
+        machineTitle: 'WÄHLE DEINE MASCHINE',
+        swarmTitle: 'VIRENSCHWARM',
+        swarmPodHint: 'W A S D = FLIEGEN · WEICH WÄNDEN UND MONSTERN AUS',
+        swarmSuitHint: 'W = SPRINGEN, HALTEN = DÜSEN · MAUS ODER LEERTASTE HALTEN = SCHIESSEN',
+        machineHint: 'A / D = WÄHLEN · LEERTASTE = NEHMEN',
+        podName: 'BLASENSCHIFF',
+        podText: 'Klein, rund und ohne Flügel. Flieg und weich aus!',
+        suitName: 'ROBOTERANZUG',
+        suitText: 'Stark, mit zwei Kanonen. Lauf, spring und schieß!',
         give: 'GEBEN',
         take: 'NEHMEN',
         back: 'ZURÜCK',
@@ -24351,6 +26359,9 @@
         lvl12Title: 'LEVEL 12 — DAS LAGERFEUER',
         lvl12Subtitle: 'SYSTEM-HINWEIS',
         lvl12Body: 'Bewege dich frei in alle 8 Richtungen (W/A/S/D oder Pfeile) und verteidige das Lagerfeuer in der Mitte! 20 Monster kommen von den Seiten — halte sie auf!',
+        lvl13Title: 'LEVEL 13 — VIRUS 3.0',
+        lvl13Subtitle: 'SYSTEM-HINWEIS',
+        lvl13Body: 'Der Dreiecks-Drache ist im Feuer erwacht! Wenn er Feuer speit, spring auf ein Dreieck, das im Boden steckt. Wenn er tief fliegt, spring über ihn. Wenn sein Kopf im Boden feststeckt, triff ihn mit Schwert oder Bombe!',
         xmasTitle: '★ FROHE WEIHNACHTEN! ★',
         xmasSub: 'WEIHNACHTSMODUS — NEUHEITEN',
         ctrlHeader: 'STEUERUNG',
@@ -24449,6 +26460,15 @@
         gotIt: 'ROZUMÍM [SPACE]',
         letsPlay: 'JDE SE HRÁT!',
         jumpIn: 'SKOČ DOVNITŘ!',
+        machineTitle: 'VYBER SI STROJ',
+        swarmTitle: 'HEJNO VIRŮ',
+        swarmPodHint: 'W A S D = LETÍŠ · VYHÝBEJ SE ZDEM A PŘÍŠERÁM',
+        swarmSuitHint: 'W = SKOK, DRŽ = TRYSKY · DRŽ MYŠ NEBO MEZERNÍK = STŘÍLÍŠ',
+        machineHint: 'A / D = VÝBĚR · MEZERNÍK = BERU',
+        podName: 'BUBLINOLET',
+        podText: 'Malý, kulatý a bez křídel. Leť a vyhýbej se!',
+        suitName: 'ROBOTICKÝ OBLEK',
+        suitText: 'Silný, se dvěma pistolemi. Běhej, skákej a střílej!',
         give: 'DÁT',
         take: 'VZÍT',
         back: 'ZPĚT',
@@ -24460,6 +26480,9 @@
         lvl12Title: 'LEVEL 12 — TÁBORÁK',
         lvl12Subtitle: 'SYSTÉMOVÁ NÁPOVĚDA',
         lvl12Body: 'Pohybuj se volně do všech 8 směrů (W/A/S/D nebo šipky) a braň táborák uprostřed! Ze stran přichází 20 monster — zastav je dřív, než uhasí oheň!',
+        lvl13Title: 'LEVEL 13 — VIRUS 3.0',
+        lvl13Subtitle: 'SYSTÉMOVÁ NÁPOVĚDA',
+        lvl13Body: 'Drak z trojúhelníků se probudil v ohni! Když chrlí oheň, vyskoč na trojúhelník zapíchnutý v podlaze. Když letí nízko, přeskoč ho. Když se zasekne hlavou v podlaze, sekni ho mečem nebo na něj hoď bombu!',
         xmasTitle: '★ VESELÉ VÁNOCE! ★',
         xmasSub: 'VÁNOČNÍ MÓD — CO JE NOVÉHO',
         ctrlHeader: 'OVLÁDÁNÍ',
@@ -24591,6 +26614,13 @@
         LEVEL_HINTS[12].subtitle = t.lvl12Subtitle;
         LEVEL_HINTS[12].body = t.lvl12Body;
       }
+      if (LEVEL_HINTS && LEVEL_HINTS[13]) {
+        LEVEL_HINTS[13].title = t.lvl13Title;
+        LEVEL_HINTS[13].subtitle = t.lvl13Subtitle;
+        LEVEL_HINTS[13].body = t.lvl13Body;
+      }
+      applyHangarLanguage();
+      applySwarmLanguage();
 
       applyEightBitMode();
       applySisterMode();
@@ -24685,7 +26715,10 @@
       const saved = JSON.parse(localStorage.getItem(SPEEDRUN_SCORES_KEY));
       if (saved && typeof saved === 'object') {
         Object.keys(saved).forEach((b) => {
-          if (Array.isArray(saved[b])) speedrunScores[b] = saved[b].filter((s) => s && Number.isFinite(s.ms));
+          if (Array.isArray(saved[b])) {
+            // Full-game times from before Level 13 existed (no `levels`) can't be compared with the longer game
+            speedrunScores[b] = saved[b].filter((s) => s && Number.isFinite(s.ms) && (b !== 'full' || s.levels === SPEEDRUN_LAST_LEVEL));
+          }
         });
       }
     } catch (_) {}
@@ -24704,6 +26737,7 @@
       const entry = {
         name: savedSpeedrunName() || 'PLAYER',
         ms: Math.round(ms),
+        levels: SPEEDRUN_LAST_LEVEL,
         date: new Date().toISOString().slice(0, 10),
         version: typeof GAME_VERSION === 'string' ? GAME_VERSION.split(' ')[0] : '',
       };
@@ -24721,7 +26755,7 @@
     }
 
     // ---- Menu (on the Home Screen) ----
-    for (let lvl = 1; lvl <= MAX_LEVEL; lvl++) {
+    for (let lvl = 1; lvl <= SPEEDRUN_LAST_LEVEL; lvl++) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'speedrun-pick py-1.5 text-sm';
@@ -24825,6 +26859,7 @@
       speedrunEl('speedrunHudTime').textContent = formatSpeedrunTime(0, 1);
       speedrunEl('speedrunHudBest').textContent = best ? `${speedrunText().best} ${formatSpeedrunTime(best.ms)}` : '';
       speedrunEl('speedrunHud').classList.remove('hidden');
+      place.classList.add('speedrun-on');
       place.focus();
     }
 
@@ -24848,6 +26883,7 @@
     function endSpeedrun() {
       speedrunActive = false;
       speedrunEl('speedrunHud').classList.add('hidden');
+      place.classList.remove('speedrun-on');
       if (speedrunSisterBefore !== null) sisterModeEnabled = speedrunSisterBefore;
       speedrunSisterBefore = null;
       if (settingsSisterBtn) {
@@ -24859,7 +26895,7 @@
 
     // Called when a level is beaten. True = that was the finish line, so don't load the next level.
     function finishSpeedrunIfLastLevel() {
-      if (!speedrunActive || (speedrunBoard === 'full' && currentLevel < MAX_LEVEL)) return false;
+      if (!speedrunActive || (speedrunBoard === 'full' && currentLevel < SPEEDRUN_LAST_LEVEL)) return false;
       tickSpeedrunClock(performance.now());
       speedrunLastOutcome = { won: true, level: currentLevel, ...addSpeedrunScore(speedrunBoard, speedrunMs) };
       endSpeedrun();
@@ -24998,7 +27034,7 @@
     // version the browser is showing (helps rule out an old cached copy).
     // Update GAME_VERSION with every release / test build.
     // =====================================================================
-    const GAME_VERSION = 'v1.14 · build 2026-12-28';
+    const GAME_VERSION = 'v1.15 · build 2026-12-28';
     (() => {
       const host = document.getElementById('place') || document.body;
       const el = document.createElement('div');
@@ -25033,6 +27069,8 @@
           giveTakeModalOpen ||
           christmasMonitorOpen ||
           levelHintMonitorOpen ||
+          machineChooserOpen ||
+          dragonWarpActive ||
           (usbPocketOpen && !isDraggingWhiteUsb);
         const v = menuOpen ? 'hidden' : '';
         if (hud.style.visibility !== v) hud.style.visibility = v;
@@ -25051,7 +27089,7 @@
       const TRACK_FOR_LEVEL = {
         1: 'circuit', 2: 'circuit', 3: 'circuit', 4: 'circuit',
         5: 'overclock', 6: 'overclock', 7: 'overclock', 8: 'overclock', 9: 'overclock',
-        10: 'signal', 11: 'signal', 12: 'embers',
+        10: 'signal', 11: 'signal', 12: 'embers', 13: 'dragon', 14: 'home', 15: 'overclock',
       };
       const trackForLevel = (lvl) => TRACK_FOR_LEVEL[lvl] || 'circuit';
 
@@ -25064,6 +27102,7 @@
           if (bossCutscenePhase === 'ground_shake_walk_to_x10') return null; // silence before the storm
           if (bossCutscenePhase !== null || bossActive || (bossDyingPhase !== null && bossDyingPhase !== 'done')) return 'boss';
         }
+        if (dragonState && dragonState.phase === 'exit') return 'embers';
         return trackForLevel(currentLevel);
       }
 
@@ -25786,6 +27825,7 @@
             hackingBoardOpen ||
             giveTakeModalOpen ||
             christmasMonitorOpen ||
+            machineChooserOpen ||
             isGameOver ||
             usbPocketOpen ||
             hudMode
@@ -25803,7 +27843,7 @@
       function hudRealMenuOpen() {
         return Boolean(
           isOnHomeScreen || pauseMenuOpen || guideModalOpen || questShopModalOpen || chestModalOpen ||
-            hackingBoardOpen || giveTakeModalOpen || christmasMonitorOpen || isGameOver
+            hackingBoardOpen || giveTakeModalOpen || christmasMonitorOpen || machineChooserOpen || isGameOver
         );
       }
       function cursorToElement(el) {
@@ -26516,7 +28556,7 @@
             setKey('KeyA', 'a', left && !right);
             setKey('KeyD', 'd', right && !left);
             // W = jump (A button); on Level 12 the stick/D-pad up also moves up
-            setKey('KeyW', 'w', down(BTN.A) || (level12 && stickUp));
+            setKey('KeyW', 'w', down(BTN.A) || ((level12 || currentLevel === 15) && stickUp));
             setKey('KeyS', 's', stickDown);
             // Nintendo X (top) also rips the USB-C when you touch it (same as a click)
             const topRips = nintendo && typeof isPlayerTouchingUnrippedUsbc === 'function' && isPlayerTouchingUnrippedUsbc();
