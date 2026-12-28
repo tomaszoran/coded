@@ -1,6 +1,6 @@
 # Place With Floor (PC Interior Platformer)
 
-2D hra odehrávající se uvnitř počítače (**12 levelů**, boss fighty, Level 11 s HDMI kabelem, Level 12 top-down 8-směrná obrana táboráku, Vánoční & Silvestrovský mód, Santa Special Skin se saněmi, 5 jazyků, 8-Bit mód, neomezené MAX FPS, obchod, questy, Give/Take a Hacking Board). Celá hra je samostatná HTML/CSS/SVG/JS aplikace bez nutnosti build kroku.
+2D hra odehrávající se uvnitř počítače (**13 levelů**, boss fighty, Level 11 s HDMI kabelem, Level 12 top-down 8-směrná obrana táboráku, Vánoční & Silvestrovský mód, Santa Special Skin se saněmi, 5 jazyků, 8-Bit mód, neomezené MAX FPS, obchod, questy, Give/Take a Hacking Board). Celá hra je samostatná HTML/CSS/SVG/JS aplikace bez nutnosti build kroku.
 
 ## Jak hru spustit
 
@@ -43,7 +43,7 @@ git push -u origin main
 
 ```text
 .
-├── index.html                                 # Kompletní aktuální hra (12 levelů, ~22.8k řádků)
+├── index.html                                 # Kompletní aktuální hra (13 levelů, ~22.8k řádků)
 ├── README.md                                  # Tento přehled
 ├── AGENTS.md                                  # Hlavní pravidla a invarianty pro AI agenty
 ├── GEMINI.md                                  # Odkaz na AGENTS.md pro Gemini / Antigravity
@@ -53,7 +53,7 @@ git push -u origin main
 │       ├── game-dev-workflow/SKILL.md         # Workflow pro přidávání levelů, monster, překladů a funkcí
 │       └── refactor-to-modules/SKILL.md       # Bezpečný plán rozdělení index.html do modulů
 ├── docs/
-│   ├── GAME_DESIGN.md                         # Úplná specifikace všech 12 levelů, skinů, módů a mechanik
+│   ├── GAME_DESIGN.md                         # Úplná specifikace všech 13 levelů, skinů, módů a mechanik
 │   └── ARCHITECTURE.md                        # Přesná mapa řádků kódu, souřadnic a pravidel výkonu
 └── scripts/
     ├── verify.sh                              # Automatická kontrola JS syntaxe a DOM ID referencí
