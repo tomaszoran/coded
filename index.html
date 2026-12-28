@@ -1527,6 +1527,15 @@
             <stop offset="60%" stop-color="#ff3c00" stop-opacity="0.4" />
             <stop offset="100%" stop-color="#ff3c00" stop-opacity="0" />
           </radialGradient>
+          <radialGradient id="dragonEyeGrad">
+            <stop offset="0%" stop-color="#ff5a1f" stop-opacity="0.85" />
+            <stop offset="100%" stop-color="#ff1a00" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="dragonWingGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="-215" y2="-150">
+            <stop offset="0%" stop-color="#ff2a00" />
+            <stop offset="55%" stop-color="#ff8a00" />
+            <stop offset="100%" stop-color="#ffd24a" />
+          </linearGradient>
           <radialGradient id="dragonExitGrad">
             <stop offset="0%" stop-color="#eafff0" />
             <stop offset="30%" stop-color="#00ff41" stop-opacity="0.75" />
@@ -12704,6 +12713,13 @@
       levelSecretCodeEl.classList.remove('hidden');
     }
 
+    function refillLives() {
+      hitsTaken = 0;
+      oneLifeFpsReduction = 0;
+      oneLifeFpsTimer = 0;
+      applyGuySkinAndDigits();
+    }
+
     function teleportToLevelByCode(lvl) {
       clearHeldKeys();
       if (isOnHomeScreen) {
@@ -12714,6 +12730,7 @@
       pauseMenuOpen = false;
       if (pauseModal) pauseModal.classList.add('hidden');
       settingsOpenedFrom = null;
+      refillLives(); // lives lost before (even in a finished game) don't come along
       switchToLevelImmediately(lvl); // also closes Settings
       applyChristmasModeVisuals();
       place.focus();
@@ -23463,7 +23480,7 @@
     // - Persistent SVG elements, only transforms change per frame
     // =========================================================================
     const DRAGON_MAX_HP = 9;
-    const DRAGON_SEG_GAP = 58; // distance between two body triangles
+    const DRAGON_SEG_GAP = 62; // distance between two body triangles
     const DRAGON_SPIKE_TOP = 22; // height (% above floor) of a spike you can stand on; a jump reaches about 28
     const DRAGON_FIRE_TOP = 9; // standing lower than this in the fire hurts
     const DRAGON_DIVE_Y = 738;
@@ -23498,19 +23515,61 @@
       return `${out}<polygon points="${P(pts)}" fill="none" stroke="currentColor" stroke-width="${strokeW}" stroke-linejoin="round"/>`;
     }
 
+    // A flat piece of armour: CSS "color" (gold, red when angry) darkened by `shade` 0..1
+    function dragonFacet(points, shade) {
+      return `<polygon points="${points}" fill="currentColor"/><polygon points="${points}" fill="#0b0503" fill-opacity="${shade}" stroke="#0b0503" stroke-width="2" stroke-linejoin="round"/>`;
+    }
+
+    // One of the 8 body plates: lit upper half, dark lower half with digits like Virus 3, and a back spike
+    function dragonPlateMarkup(k, digits) {
+      const q = (...list) => list.map(([a, b]) => `${(a * k).toFixed(1)},${(b * k).toFixed(1)}`).join(' ');
+      const digit = (n, a, b, size) => `<text class="dragon-digit" transform="translate(${(a * k).toFixed(1)} ${(b * k).toFixed(1)})" dy="${(size * k * 0.35).toFixed(1)}" font-size="${(size * k).toFixed(1)}" font-family="monospace" font-weight="900" text-anchor="middle" fill="currentColor">${n}</text>`;
+      return `${dragonFacet(q([-0.95, -1.35], [-0.2, -0.75], [0.45, -0.8]), 0.5)}${dragonFacet(q([-0.95, -1.35], [-0.55, -0.6], [-0.2, -0.75]), 0.75)}
+        ${dragonFacet(q([-1.2, 0], [0.62, -1], [0.62, 0]), 0.16)}
+        ${dragonFacet(q([-1.2, 0], [0.62, 0], [0.62, 1]), 0.86)}
+        ${dragonFacet(q([0.62, -1], [0.82, 0], [0.62, 0]), 0)}${dragonFacet(q([0.62, 1], [0.82, 0], [0.62, 0]), 0.45)}
+        <polygon points="${q([-1.2, 0], [0.62, -1], [0.82, 0], [0.62, 1])}" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+        ${digit(5, 0.36, 0.42, 0.5)}${digits > 1 ? digit(0, -0.12, 0.24, 0.42) : ''}`;
+    }
+
+    function dragonWingMarkup(far) {
+      const skin = far ? 0.72 : 0.42;
+      const membrane = (pts) => `<polygon points="${pts}" fill="url(#dragonWingGrad)"/><polygon points="${pts}" fill="#120302" fill-opacity="${skin}"/>`;
+      const bone = (pts, w) => `<polyline points="${pts}" fill="none" stroke="#0b0503" stroke-width="${w + 5}" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${far ? 'stroke-opacity="0.55"' : ''}/>`;
+      return `${membrane('0,0 -28,-128 -205,-205 -150,-112')}${membrane('0,0 -28,-128 -150,-112 -238,-92 -140,-42')}${membrane('0,0 -28,-128 -140,-42 -190,2 -70,8')}
+        ${bone('-28,-128 -205,-205', 4)}${bone('-28,-128 -238,-92', 4)}${bone('-28,-128 -190,2', 4)}${bone('8,6 -28,-128', 9)}
+        ${dragonFacet('-28,-128 -8,-172 -44,-138', far ? 0.6 : 0.1)}`;
+    }
+
     function dragonHeadMarkup() {
-      const teeth = (list, dir) => list.map(([tx, ty]) => `<polygon points="${tx},${ty} ${tx + 21},${ty} ${tx + 11},${ty + 21 * dir}" fill="#fff7cc"/>`).join('');
-      return `<g transform="scale(0.8)">
-        ${dragonTriangleMarkup([[-175, -120], [-70, -62], [-28, -58]], 4)}
-        ${dragonTriangleMarkup([[-190, -55], [-85, -42], [-80, 0]], 4)}
-        ${dragonTriangleMarkup([[-165, 45], [-80, 5], [-62, 45]], 4)}
-        <g class="dragon-jaw">${dragonTriangleMarkup([[96, 30], [-72, 12], [-52, 66]], 4)}${teeth([[-5, 22], [28, 25], [58, 28]], -1)}</g>
-        ${dragonTriangleMarkup([[132, 14], [-78, -72], [-92, 32]], 5, 5)}
-        ${teeth([[8, 19], [42, 17], [76, 15], [103, 13]], 1)}
-        <polygon class="dragon-eye" points="-22,-40 38,-14 -6,-8" fill="#ff1a1a" stroke="#ffffff" stroke-width="2.5"/>
-        <polygon class="dragon-eye" points="4,-28 14,-15 5,-12" fill="#ffffff"/>
-        <path class="dragon-dizzy hidden" d="M -14 -38 L 20 -8 M 20 -38 L -14 -8" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
-      </g>`;
+      const teeth = (list, dir) => list.map(([tx, ty, size]) => `<polygon points="${tx},${ty} ${tx + size * 0.8},${ty} ${tx + size * 0.55},${ty + size * dir}" fill="#fff7dc" stroke="#3b1a05" stroke-width="1.5"/>`).join('');
+      return `
+        <g class="dragon-far-horn">${dragonFacet('-34,-60 -8,-66 -62,-112', 0.72)}${dragonFacet('-34,-60 -62,-112 -142,-138', 0.8)}</g>
+        ${dragonFacet('-84,-22 -78,6 -168,-52', 0.35)}${dragonFacet('-86,2 -72,28 -160,14', 0.55)}${dragonFacet('-78,24 -50,40 -128,74', 0.7)}
+        <polygon points="-50,14 122,16 104,44 -44,46" fill="#3a0503"/>
+        <ellipse class="dragon-throat" cx="0" cy="26" rx="62" ry="24" fill="url(#dragonHotGrad)" opacity="0"/>
+        <g class="dragon-jaw">
+          ${teeth([[10, 28, 17], [38, 30, 15], [64, 32, 15], [88, 33, 19]], -1)}
+          ${dragonFacet('-66,22 16,26 -8,58 -44,50', 0.62)}${dragonFacet('16,26 116,32 104,46 40,56 -8,58', 0.78)}${dragonFacet('-8,58 40,56 -14,88', 0.5)}
+          <polyline points="-66,22 16,26 116,32 104,46 40,56 -8,58 -44,50 -66,22" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+        </g>
+        ${teeth([[34, 12, 18], [60, 14, 15], [84, 16, 15], [108, 16, 23]], 1)}
+        ${dragonFacet('-92,-26 -40,-66 -18,-22 -30,34 -84,30', 0.6)}
+        ${dragonFacet('-40,-66 12,-58 20,-24 -18,-22', 0.12)}
+        ${dragonFacet('12,-58 66,-30 60,-12 20,-24', 0)}
+        ${dragonFacet('66,-30 128,-14 142,4 60,-12', 0.2)}
+        ${dragonFacet('-18,-22 20,-24 60,-12 142,4 138,18 34,16 -30,34', 0.74)}
+        ${dragonFacet('6,-60 74,-30 24,-34', 0.35)}
+        ${dragonFacet('66,-32 92,-46 88,-24', 0.1)}
+        <polygon points="116,-6 130,-2 120,4" fill="#0b0503"/>
+        <polyline points="-92,-26 -40,-66 12,-58 66,-30 128,-14 142,4 138,18 34,16 -30,34 -84,30 -92,-26" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
+        ${dragonFacet('-62,-50 -26,-66 -92,-112', 0.05)}${dragonFacet('-62,-50 -92,-112 -196,-126', 0.4)}
+        <text class="dragon-digit" transform="translate(-58 0)" dy="9" font-size="27" font-family="monospace" font-weight="900" text-anchor="middle" fill="currentColor">5</text>
+        <text class="dragon-digit" transform="translate(-28 12)" dy="7" font-size="20" font-family="monospace" font-weight="900" text-anchor="middle" fill="currentColor">0</text>
+        <polygon points="-8,-30 52,-16 14,-2" fill="#0b0503"/>
+        <ellipse class="dragon-eye" cx="22" cy="-15" rx="40" ry="24" fill="url(#dragonEyeGrad)"/>
+        <polygon class="dragon-eye" points="-2,-26 44,-15 14,-6" fill="#ff2a12"/><polygon class="dragon-eye" points="16,-21 24,-15 17,-9" fill="#fff6c8"/>
+        <path class="dragon-dizzy hidden" d="M 4 -28 L 32 -4 M 32 -28 L 4 -4" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>`;
     }
 
     function dragonSvgElement(parent, markup) {
@@ -23522,6 +23581,7 @@
 
     function spawnLevel13DragonWorld() {
       currentLevel = 13;
+      refillLives(); // the last boss always starts with full lives, however you got here
       clearSpecialEntities();
       configureUsbcForLevel(13);
       ballAlive = false;
@@ -23537,13 +23597,15 @@
         renderInventoryUI();
       }
 
+      // Back to front: far wing, glowing body, tail blade, 8 plates (tail first), near wing, head
+      const farWing = dragonSvgElement(dragonBodyGroup, dragonWingMarkup(true));
+      const skin = dragonSvgElement(dragonBodyGroup,
+        '<polygon class="dragon-skin" fill="#2a0a04" stroke="#070302" stroke-width="7" stroke-linejoin="round"/><polyline class="dragon-core" fill="none" stroke="#ff6a00" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>');
+      const tail = dragonSvgElement(dragonBodyGroup,
+        `${dragonFacet('26,0 -14,-30 -92,0', 0.1)}${dragonFacet('26,0 -14,30 -92,0', 0.6)}<polygon points="26,0 -14,-30 -92,0 -14,30" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>`);
       const segs = [];
-      for (let i = DRAGON_MAX_HP - 2; i >= 0; i--) { // tail first, so the front triangles are drawn on top
-        const k = 50 - i * 3.2;
-        segs[i] = dragonSvgElement(dragonBodyGroup,
-          dragonTriangleMarkup([[-k * 0.35, -k * 1.5], [-k * 0.55, -k * 0.6], [k * 0.3, -k * 0.7]], 3) +
-          dragonTriangleMarkup([[-k * 1.15, 0], [k * 0.72, -k], [k * 0.72, k]], 4, k > 36 ? 5 : 3));
-      }
+      for (let i = DRAGON_MAX_HP - 2; i >= 0; i--) segs[i] = dragonSvgElement(dragonBodyGroup, dragonPlateMarkup(54 - i * 3.4, i < 6 ? 2 : 1));
+      const nearWing = dragonSvgElement(dragonBodyGroup, dragonWingMarkup(false));
       const headEl = dragonSvgElement(dragonBodyGroup, dragonHeadMarkup());
       const fire = [];
       for (let i = 0; i < DRAGON_FIRE_CELLS; i++) {
@@ -23574,6 +23636,13 @@
         segs,
         headEl,
         jawEl: headEl.querySelector('.dragon-jaw'),
+        throatEl: headEl.querySelector('.dragon-throat'),
+        farWing,
+        nearWing,
+        tail,
+        skinEl: skin.querySelector('.dragon-skin'),
+        coreEl: skin.querySelector('.dragon-core'),
+        wingOpen: 1, // 1 = spread, 0 = folded
         digitEls: [...segs, headEl].map((g) => [...g.querySelectorAll('.dragon-digit')]),
         fire,
         lastDraw: -1,
@@ -23629,7 +23698,7 @@
     // Puts the whole dragon on a straight line (only used while he is outside the screen)
     function placeDragonOnLine(headX, headY, dirX, dirY) {
       const len = Math.hypot(dirX, dirY);
-      const back = DRAGON_SEG_GAP * DRAGON_MAX_HP + 60;
+      const back = DRAGON_SEG_GAP * DRAGON_MAX_HP + 220;
       dragonState.trail = [
         { x: headX - (dirX / len) * back, y: headY - (dirY / len) * back },
         { x: headX, y: headY },
@@ -23665,31 +23734,32 @@
       return true;
     }
 
-    // Positions of the body triangles, front to back; null = not out of the fan yet
-    function dragonBodyPoints() {
-      const { trail, segs } = dragonState;
-      const out = [];
-      let need = 66; // the first triangle sits behind the head
+    // Points on the body at the given distances behind the head (ascending); null = not out of the fan yet
+    function dragonPointsAt(distances) {
+      const { trail } = dragonState;
       let walked = 0;
       let i = trail.length - 1;
-      while (out.length < segs.length) {
-        if (i <= 0) {
-          out.push(null);
-          continue;
-        }
-        const a = trail[i];
-        const b = trail[i - 1];
-        const len = Math.hypot(a.x - b.x, a.y - b.y);
-        if (walked + len >= need && len > 0) {
-          const u = (need - walked) / len;
-          out.push({ x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u, angle: (Math.atan2(a.y - b.y, a.x - b.x) * 180) / Math.PI });
-          need += DRAGON_SEG_GAP;
-        } else {
+      return distances.map((need) => {
+        while (i > 0) {
+          const a = trail[i];
+          const b = trail[i - 1];
+          const len = Math.hypot(a.x - b.x, a.y - b.y);
+          if (len > 0 && walked + len >= need) {
+            const u = (need - walked) / len;
+            return { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u, angle: (Math.atan2(a.y - b.y, a.x - b.x) * 180) / Math.PI };
+          }
           walked += len;
           i -= 1;
         }
-      }
-      return out;
+        return null;
+      });
+    }
+
+    const dragonSegDistance = (i) => 104 + i * DRAGON_SEG_GAP; // the first triangle sits behind the head
+
+    // Positions of the body triangles, front to back
+    function dragonBodyPoints() {
+      return dragonPointsAt(dragonState.segs.map((_, i) => dragonSegDistance(i)));
     }
 
     // ---- Attacks ----
@@ -23707,17 +23777,18 @@
       if (name === 'rain') {
         st.side = x + FIG_W * 0.5 < 50 ? 1 : -1; // fire will come from the far side
         const loop = [[h.x, h.y]];
-        const start = Math.atan2((h.y - 235) / 110, (h.x - 800) / 480);
+        const start = Math.atan2((h.y - 265) / 100, (h.x - 800) / 480);
         const dir = h.x > 800 ? -1 : 1;
-        for (let i = 1; i <= 10; i++) {
+        for (let i = 1; i <= (st.rest ? 15 : 10); i++) {
           const ang = start + dir * (i / 8) * Math.PI * 2;
-          loop.push([800 + Math.cos(ang) * 480, 235 + Math.sin(ang) * 110]);
+          loop.push([800 + Math.cos(ang) * 480, 265 + Math.sin(ang) * 100]);
         }
         setDragonPath(loop, 640 * speedUp);
-        dropDragonSpikes(tune);
+        dropDragonSpikes(tune, st.rest || 0);
+        st.rest = 0;
         sfx('roar');
       } else if (name === 'toFire') {
-        setDragonPath([[h.x, h.y], [mirror(1330), 210], [mirror(1690), 330], [mirror(1760), 620], [mirror(1640), 735], [mirror(1475), 742]], 1000 * speedUp);
+        setDragonPath([[h.x, h.y], [mirror(1330), 210], [mirror(1690), 330], [mirror(1760), 620], [mirror(1640), 712], [mirror(1475), 722]], 1000 * speedUp);
       } else if (name === 'charge') {
         sfx('laserCharge');
       } else if (name === 'burn') {
@@ -23739,8 +23810,8 @@
       } else if (name === 'slam') {
         const tx = dragonSvgX(st.targetX);
         const from = [tx + (st.targetX > 50 ? -360 : 360), -260];
-        placeDragonOnLine(from[0], from[1], tx - from[0], 725 - from[1]);
-        setDragonPath([from, [tx, 725]], 1750);
+        placeDragonOnLine(from[0], from[1], tx - from[0], 712 - from[1]);
+        setDragonPath([from, [tx, 712]], 1750);
       } else if (name === 'stuck') {
         st.hitsThisStuck = 0;
         lvl13ShakeTimer = 0.45;
@@ -23762,7 +23833,7 @@
       }
     }
 
-    function dropDragonSpikes(tune) {
+    function dropDragonSpikes(tune, delay) {
       const st = dragonState;
       const figCx = x + FIG_W * 0.5;
       const mirror = (px) => (st.side > 0 ? px : 100 - px);
@@ -23775,7 +23846,7 @@
            <path class="hidden" d="M -44 194 l 22 9 -8 12 M 0 200 l 6 18 -9 12 M 44 194 l -20 10 10 13" stroke="#ffb000" stroke-width="4" fill="none"/>`);
         el.style.color = '#ffe600';
         const warnEl = dragonSvgElement(dragonWarnGroup, '<ellipse cx="0" cy="812" rx="76" ry="11" fill="#ff1a1a"/>');
-        st.spikes.push({ cx, y: 105, vy: 0, wait: 0.5 + i * 0.5 + tune.warn, warn: tune.warn, landed: false, crumble: null, platform: null, el, warnEl });
+        st.spikes.push({ cx, y: 105, vy: 0, wait: delay + 0.5 + i * 0.5 + tune.warn, warn: tune.warn, landed: false, crumble: null, platform: null, el, warnEl });
       });
     }
 
@@ -23839,7 +23910,7 @@
     // Stuck: head + the body triangles close to the floor can be hit
     function dragonTargets() {
       const h = dragonHead();
-      return [{ x: h.x, y: h.y, r: 72 }, ...dragonBodyPoints().filter(Boolean).slice(0, 4).map((p) => ({ x: p.x, y: p.y, r: 44 }))]
+      return [{ x: h.x, y: h.y, r: 84 }, ...dragonBodyPoints().filter(Boolean).slice(0, 4).map((p) => ({ x: p.x, y: p.y, r: 44 }))]
         .map((p) => ({ x: p.x / 16, y: (810 - p.y) / 9, rx: p.r / 16, ry: p.r / 9 }));
     }
 
@@ -23872,13 +23943,17 @@
     // After losing a life you go back to the start: he stops the attack, so he can't hit you there again
     function resetDragonOnRespawn() {
       const st = dragonState;
-      if (!st || ['intro', 'stuck', 'dying', 'exit'].includes(st.phase)) return;
+      if (!st) return;
+      const lives = getMaxLives();
+      showWorldFloatingToast('♥'.repeat(Math.max(0, lives - hitsTaken)) + '♡'.repeat(Math.min(lives, hitsTaken)), '#ff2d2d', x + FIG_W * 0.5, y + FIG_H * 1.1, 1.2);
+      if (['intro', 'stuck', 'dying', 'exit'].includes(st.phase)) return;
       st.fireReach = 0;
       dragonWarnGroup.innerHTML = '';
       st.spikes.filter((s) => !s.landed).forEach(removeDragonSpike);
       st.spikes = st.spikes.filter((s) => s.landed);
       st.spikes.forEach((s) => { if (s.crumble === null) s.crumble = 0.8; });
       setDragonPhase('recover');
+      st.rest = 2.2; // flies around for a while before the next attack
     }
 
     function updateLevel13DragonWorld(dt, monsterDt, now, effectiveFigH) {
@@ -23914,7 +23989,7 @@
       } else if (st.phase === 'toFire') {
         if (moveDragon(mdt)) setDragonPhase('charge');
       } else if (st.phase === 'charge') {
-        jawWant = 30;
+        jawWant = 16;
         // Blinking floor = this will burn
         if (!st.fireWarnEl || !st.fireWarnEl.isConnected) {
           st.fireWarnEl = dragonSvgElement(dragonWarnGroup, '<rect x="0" y="796" width="1600" height="16" fill="#ff5a00"/>');
@@ -23925,7 +24000,7 @@
           setDragonPhase('burn');
         }
       } else if (st.phase === 'burn') {
-        jawWant = 34;
+        jawWant = 19;
         st.fireReach = st.t < 0.55 ? st.t / 0.55 : 1;
         if (st.t >= 0.55 + tune.burn) {
           st.fireReach = 0;
@@ -24016,6 +24091,8 @@
         st.angle += (((want - st.angle + 540) % 360) - 180) * Math.min(1, dt * 10);
       }
       st.jaw += (jawWant - st.jaw) * Math.min(1, dt * 12);
+      const wingWant = ['dive', 'slam', 'stuck', 'dying'].includes(st.phase) ? 0 : st.phase === 'charge' || st.phase === 'burn' ? 0.6 : 1;
+      st.wingOpen += (wingWant - st.wingOpen) * Math.min(1, dt * 8);
 
       // 2. Spikes: red mark -> fall -> stay as a platform -> crumble before the dive
       for (const s of st.spikes) {
@@ -24067,10 +24144,10 @@
       const st = dragonState;
       if (st.phase !== 'exit') {
         const wobble = st.phase === 'stuck' || st.phase === 'dying' ? Math.sin(time * 34) * 4 : 0;
-        const place = (el, digits, px, py, angle, keepFlip) => {
+        const place = (el, digits, px, py, angle) => {
           const c = Math.cos((angle * Math.PI) / 180);
           // Turn upside down only when he clearly faces the other way (no flicker while flying straight up)
-          if (!keepFlip && Math.abs(c) > 0.15) el.dragonFlip = c < 0 ? -1 : 1;
+          if (Math.abs(c) > 0.15) el.dragonFlip = c < 0 ? -1 : 1;
           const flip = el.dragonFlip || 1;
           el.setAttribute('transform', `translate(${(px + wobble).toFixed(1)} ${py.toFixed(1)}) rotate(${angle.toFixed(1)}) scale(1 ${flip})`);
           if (el.dragonDigitFlip !== flip) { // mirrored digits would be unreadable
@@ -24088,10 +24165,43 @@
           el.setAttribute('visibility', p ? 'visible' : 'hidden');
           if (p) place(el, st.digitEls[i], p.x, p.y, p.angle);
         });
+        // Skin and glowing core between the plates
+        const tailAt = st.segs.length ? dragonSegDistance(st.segs.length - 1) + 40 : 0;
+        const steps = [];
+        for (let d = 20; d <= tailAt; d += 22) steps.push(d);
+        const line = dragonPointsAt(steps).filter(Boolean);
+        const upper = [];
+        const lower = [];
+        line.forEach((p, i) => {
+          const w = 34 - 24 * ((i * 22) / 560);
+          const nx = -Math.sin((p.angle * Math.PI) / 180) * w;
+          const ny = Math.cos((p.angle * Math.PI) / 180) * w;
+          upper.push(`${(p.x + wobble + nx).toFixed(1)},${(p.y + ny).toFixed(1)}`);
+          lower.push(`${(p.x + wobble - nx).toFixed(1)},${(p.y - ny).toFixed(1)}`);
+        });
+        st.skinEl.setAttribute('points', upper.concat(lower.reverse()).join(' '));
+        st.coreEl.setAttribute('points', line.map((p) => `${(p.x + wobble).toFixed(1)},${p.y.toFixed(1)}`).join(' '));
+        st.coreEl.setAttribute('opacity', (0.65 + 0.3 * Math.sin(time * 7)).toFixed(2));
+
+        const [tailPoint, wingPoint] = [st.segs.length ? dragonPointsAt([tailAt + 16])[0] : null, st.segs.length > 1 ? dragonPointsAt([dragonSegDistance(0) + 34])[0] : null];
+        st.tail.setAttribute('visibility', tailPoint ? 'visible' : 'hidden');
+        if (tailPoint) place(st.tail, [], tailPoint.x, tailPoint.y, tailPoint.angle + Math.sin(time * 5) * 10);
+        // Wings flap while he flies, fold back in a dive, hang down when he is stuck
+        const flap = Math.sin(time * 8.5);
+        [st.farWing, st.nearWing].forEach((wing, i) => {
+          wing.setAttribute('visibility', wingPoint ? 'visible' : 'hidden');
+          if (!wingPoint) return;
+          place(wing, [], wingPoint.x + (i ? 0 : 16), wingPoint.y, wingPoint.angle);
+          const beat = 0.62 + 0.38 * (i ? flap : Math.sin(time * 8.5 - 0.5));
+          const tall = (0.16 + (beat - 0.16) * st.wingOpen) * (i ? 1 : 0.92);
+          wing.setAttribute('transform', `${wing.getAttribute('transform')} rotate(${((1 - st.wingOpen) * -8).toFixed(1)}) scale(1 ${tall.toFixed(3)})`);
+        });
+
         const hover = st.phase === 'charge' || st.phase === 'burn' ? Math.sin(time * 9) * 4 : 0;
         place(st.headEl, st.digitEls[st.segs.length], h.x, h.y + hover, st.angle);
         st.headEl.setAttribute('visibility', st.phase === 'intro' && !st.introStarted ? 'hidden' : 'visible');
-        st.jawEl.setAttribute('transform', `rotate(${st.jaw.toFixed(1)} -60 20)`);
+        st.jawEl.setAttribute('transform', `rotate(${st.jaw.toFixed(1)} -58 24)`);
+        st.throatEl.setAttribute('opacity', st.phase === 'charge' ? Math.min(1, st.t).toFixed(2) : st.phase === 'burn' ? '1' : '0');
         const dizzy = st.phase === 'stuck' || st.phase === 'dying';
         if (st.dizzyShown !== dizzy) {
           st.dizzyShown = dizzy;
