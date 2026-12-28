@@ -631,6 +631,30 @@
       scale: var(--pwf-fs-scale, 1);
       transform-origin: center center;
     }
+
+    /* Level 14: the two machine cards */
+    .machine-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 230px;
+      padding: 10px 12px 12px;
+      font-family: monospace;
+      background: #dfe6ee;
+      border: 4px solid #3b4656;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .machine-card.picked {
+      background: #ffffff;
+      border-color: #00ff41;
+      box-shadow: 0 0 22px rgba(0, 255, 65, 0.55);
+      transform: scale(1.05);
+    }
+    .machine-art { width: 100%; height: 145px; }
+    .machine-name { font-weight: 900; font-size: 16px; color: #12161d; }
+    .machine-text { margin-top: 3px; font-weight: 700; font-size: 10px; line-height: 1.35; text-align: center; color: #465365; }
   </style>
 </head>
 <body class="bg-transparent antialiased p-4 select-none">
@@ -1513,6 +1537,88 @@
         <div id="lvl12MonstersContainer" class="absolute inset-0 z-[18] pointer-events-none"></div>
       </div>
 
+      <!-- LEVEL 14: THE HANGAR, clean white room with the big machine box (1600 x 900 units = the whole world) -->
+      <svg id="hangarSvg" viewBox="0 0 1600 900" preserveAspectRatio="none" class="hidden absolute inset-0 w-full h-full pointer-events-none z-[15]" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="hangarWallGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#cfd8e3" /><stop offset="0.35" stop-color="#eef2f7" /><stop offset="1" stop-color="#dfe6ee" />
+          </linearGradient>
+          <linearGradient id="hangarFloorGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#b9c4d1" /><stop offset="1" stop-color="#93a1b2" />
+          </linearGradient>
+          <linearGradient id="hangarInsideGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff6cf" /><stop offset="0.4" stop-color="#8b98a9" /><stop offset="1" stop-color="#4a5666" />
+          </linearGradient>
+          <clipPath id="hangarFrontClip"><rect x="1080" y="356" width="448" height="434" /></clipPath>
+        </defs>
+        <rect width="1600" height="812" fill="url(#hangarWallGrad)" />
+        <path d="M 0 250 H 1600 M 0 560 H 1600 M 200 0 V 810 M 520 0 V 810 M 840 0 V 810 M 1160 0 V 810 M 1480 0 V 810" stroke="#b7c3d1" stroke-width="4" fill="none" />
+        <g fill="#ffffff" stroke="#b7c3d1" stroke-width="4">
+          <rect x="250" y="26" width="220" height="24" rx="12" /><rect x="570" y="26" width="220" height="24" rx="12" /><rect x="890" y="26" width="220" height="24" rx="12" />
+        </g>
+        <rect y="744" width="1600" height="14" fill="#00c838" opacity="0.75" />
+        <text id="hangarCode" x="520" y="690" text-anchor="middle" font-family="monospace" font-weight="900" font-size="46" letter-spacing="14" fill="#7d8da0"></text>
+        <rect y="810" width="1600" height="90" fill="url(#hangarFloorGrad)" />
+        <rect y="806" width="1600" height="8" fill="#6f7f92" />
+        <path d="M 60 856 H 420 M 560 874 H 900" stroke="#d5dde6" stroke-width="6" stroke-linecap="round" opacity="0.7" />
+        <!-- The box -->
+        <ellipse cx="1304" cy="822" rx="290" ry="16" fill="#5c6a7b" opacity="0.5" />
+        <rect x="1048" y="316" width="512" height="498" rx="18" fill="#2b3442" stroke="#161b23" stroke-width="8" />
+        <path d="M 1130 312 V 286 H 1190 V 312 M 1418 312 V 286 H 1478 V 312" fill="#4a5666" stroke="#161b23" stroke-width="8" />
+        <circle cx="1304" cy="336" r="9" fill="#00ff41" />
+        <rect x="1080" y="356" width="448" height="434" fill="url(#hangarInsideGrad)" />
+        <path d="M 1080 744 L 1160 700 H 1448 L 1528 744" stroke="#2b3442" stroke-width="5" fill="none" />
+        <path d="M 1160 356 V 700 M 1448 356 V 700" stroke="#2b3442" stroke-width="5" opacity="0.5" />
+        <g id="hangarMachine"></g>
+        <g id="hangarShots"></g>
+        <!-- The screen on the front of the box; it slides up when a machine is picked -->
+        <g clip-path="url(#hangarFrontClip)">
+          <g id="hangarFront">
+            <rect x="1080" y="356" width="448" height="434" fill="#465365" />
+            <rect x="1094" y="370" width="420" height="340" rx="14" fill="#04170b" stroke="#161b23" stroke-width="8" />
+            <path d="M 1304 446 V 690" stroke="#00ff41" stroke-width="4" stroke-dasharray="10 12" opacity="0.7" />
+            <text id="hangarScreenTitle" x="1304" y="420" text-anchor="middle" font-family="monospace" font-weight="900" font-size="26" fill="#00ff41"></text>
+            <g id="hangarScreenPod"></g>
+            <g id="hangarScreenSuit"></g>
+            <path d="M 1090 790 l 40 -56 h 40 l -40 56 Z M 1170 790 l 40 -56 h 40 l -40 56 Z M 1250 790 l 40 -56 h 40 l -40 56 Z M 1330 790 l 40 -56 h 40 l -40 56 Z M 1410 790 l 40 -56 h 40 l -40 56 Z" fill="#ffc928" />
+          </g>
+        </g>
+      </svg>
+
+      <!-- LEVEL 15: VIRUS SWARM, fought from inside the picked machine (1600 x 900 units = the whole world) -->
+      <svg id="swarmSvg" viewBox="0 0 1600 900" preserveAspectRatio="none" class="hidden absolute inset-0 w-full h-full pointer-events-none z-[15]" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="swarmBgGrad" cx="50%" cy="50%" r="75%">
+            <stop offset="0" stop-color="#0f5a5c" /><stop offset="0.6" stop-color="#0a2f3f" /><stop offset="1" stop-color="#071421" />
+          </radialGradient>
+          <pattern id="swarmCells" width="400" height="450" patternUnits="userSpaceOnUse">
+            <g fill="#1d8a7e" fill-opacity="0.28" stroke="#37c9a8" stroke-opacity="0.35" stroke-width="5">
+              <circle cx="80" cy="90" r="44" /><circle cx="270" cy="180" r="26" /><circle cx="140" cy="310" r="32" /><circle cx="330" cy="380" r="48" />
+            </g>
+            <g fill="#8affd8" fill-opacity="0.4" font-family="monospace" font-weight="900" text-anchor="middle">
+              <text x="80" y="106" font-size="46">0</text><text x="270" y="190" font-size="28">1</text><text x="140" y="322" font-size="34">1</text><text x="330" y="397" font-size="48">0</text>
+            </g>
+          </pattern>
+          <pattern id="swarmWalls" width="800" height="900" patternUnits="userSpaceOnUse">
+            <path d="M 0 62 C 90 62 100 124 200 124 S 300 50 400 50 S 500 112 600 112 S 700 62 800 62 V 0 H 0 Z M 0 838 C 90 838 100 790 200 790 S 300 850 400 850 S 500 796 600 796 S 700 838 800 838 V 900 H 0 Z" fill="#7a2f5d" />
+            <path d="M 0 62 C 90 62 100 124 200 124 S 300 50 400 50 S 500 112 600 112 S 700 62 800 62 M 0 838 C 90 838 100 790 200 790 S 300 850 400 850 S 500 796 600 796 S 700 838 800 838" fill="none" stroke="#ff8ac2" stroke-width="8" />
+          </pattern>
+        </defs>
+        <rect width="1600" height="900" fill="url(#swarmBgGrad)" />
+        <rect id="swarmFar" width="2000" height="900" fill="url(#swarmCells)" />
+        <text id="swarmCode" x="800" y="720" text-anchor="middle" font-family="monospace" font-weight="900" font-size="46" letter-spacing="14" fill="#e2e8f0" opacity="0.6"></text>
+        <rect id="swarmTunnel" width="2400" height="900" fill="url(#swarmWalls)" />
+        <g id="swarmFloor">
+          <rect y="810" width="1600" height="90" fill="#1b2a3a" />
+          <rect y="806" width="1600" height="9" fill="#00ff41" />
+          <path d="M 100 860 H 420 M 640 872 H 1010 M 1200 856 H 1500" stroke="#37506b" stroke-width="8" stroke-linecap="round" />
+        </g>
+        <text id="swarmHint" x="800" y="205" text-anchor="middle" font-family="monospace" font-weight="900" font-size="28" fill="#ffffff" stroke="#071421" stroke-width="8" paint-order="stroke"></text>
+        <g id="swarmMachine"></g>
+        <g id="swarmFx"></g>
+      </svg>
+      <div id="swarmMonsters" class="hidden absolute inset-0 z-[16] pointer-events-none"></div>
+
       <!-- LEVEL 13: VIRUS 3.0, the triangle dragon (all drawn by the dragon engine, 1600 x 900 units = the whole world) -->
       <svg id="dragonSvg" viewBox="0 0 1600 900" preserveAspectRatio="none" class="hidden absolute inset-0 w-full h-full pointer-events-none z-[16]" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -1527,15 +1633,6 @@
             <stop offset="60%" stop-color="#ff3c00" stop-opacity="0.4" />
             <stop offset="100%" stop-color="#ff3c00" stop-opacity="0" />
           </radialGradient>
-          <radialGradient id="dragonEyeGrad">
-            <stop offset="0%" stop-color="#ff5a1f" stop-opacity="0.85" />
-            <stop offset="100%" stop-color="#ff1a00" stop-opacity="0" />
-          </radialGradient>
-          <linearGradient id="dragonWingGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="-215" y2="-150">
-            <stop offset="0%" stop-color="#ff2a00" />
-            <stop offset="55%" stop-color="#ff8a00" />
-            <stop offset="100%" stop-color="#ffd24a" />
-          </linearGradient>
           <radialGradient id="dragonExitGrad">
             <stop offset="0%" stop-color="#eafff0" />
             <stop offset="30%" stop-color="#00ff41" stop-opacity="0.75" />
@@ -3660,6 +3757,16 @@
       </div>
     </div>
 
+    <!-- Level 15 bar: hearts, name and how much of the swarm is shot down -->
+    <div id="swarmBar" class="hidden absolute top-[3.6%] left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-1 pointer-events-none font-mono font-black text-[11px] text-white drop-shadow-[1px_1px_0_#000]">
+      <div class="flex items-center gap-2">
+        <span id="swarmHearts" class="text-[#ff4d4d] text-sm leading-none"></span>
+        <span id="swarmTitle"></span>
+        <span id="swarmCount" class="text-[#00ff41]"></span>
+      </div>
+      <div class="w-[190px] h-[8px] border-2 border-black bg-black/60 rounded-sm"><div id="swarmFill" class="h-full bg-[#00ff41]" style="width: 0%;"></div></div>
+    </div>
+
     <!-- Level 13 Boss Health Bar (VIRUS 3.0): one triangle for each triangle of his body -->
     <div
       id="dragonHealthBar"
@@ -4654,6 +4761,31 @@
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- LEVEL 14: the box's screen up close, pick one of the two machines -->
+    <div id="machineChooser" class="hidden absolute inset-0 z-40 flex flex-col items-center justify-center gap-3 bg-[#04170b]/95">
+      <div id="machineChooserTitle" class="font-mono font-black text-lg tracking-widest text-[#00ff41]"></div>
+      <div class="flex items-stretch justify-center gap-6">
+        <button type="button" class="machine-card" data-machine="pod">
+          <svg class="machine-art" viewBox="-230 -300 460 330"></svg>
+          <span class="machine-name"></span>
+          <span class="machine-text"></span>
+        </button>
+        <button type="button" class="machine-card" data-machine="suit">
+          <svg class="machine-art" viewBox="-230 -300 460 330"></svg>
+          <span class="machine-name"></span>
+          <span class="machine-text"></span>
+        </button>
+      </div>
+      <div id="machineChooserHint" class="font-mono font-bold text-[10px] tracking-wider text-[#8affa8]"></div>
+    </div>
+
+    <!-- The flight through the dragon's fire (Level 13 -> 14) -->
+    <div id="dragonWarp" class="hidden absolute inset-0 z-50 overflow-hidden">
+      <canvas id="dragonWarpCanvas" width="1280" height="720" class="absolute inset-0 w-full h-full"></canvas>
+      <svg id="dragonWarpGuy" viewBox="0 0 140 160" class="absolute overflow-visible" style="width: 9%; aspect-ratio: 7 / 8;"></svg>
+      <div id="dragonWarpWhite" class="absolute inset-0 bg-white" style="opacity: 0;"></div>
     </div>
 
     <!-- Turned-Off Black Screen Overlay with Frameless 8-Bit Signs (VIRUS SPRED / SYSTEM CLEANSED / TRY AGAIN) -->
@@ -6221,6 +6353,8 @@
         plug: () => { tone('square', [180, 90], 0.05, 0.15); noise('bandpass', [2400], 0.03, 0.22); notes('sine', [659, 988], 0.09, 0.2, 0.13, 0.12); },
         chestOpen: () => { noise('bandpass', [350, 1500], 0.3, 0.14, 0, 2, 0.05); notes('triangle', [392, 523, 659, 784], 0.07, 0.22, 0.11, 0.08); },
         portalOpen: () => { tone('sine', [140, 1120], 0.8, 0.13, 0, 0.1); tone('triangle', [210, 1680], 0.8, 0.06, 0.05, 0.1); noise('bandpass', [400, 5000], 0.8, 0.08, 0, 2, 0.3); },
+        blaster: () => { tone('square', [1100, 320], 0.08, 0.028); },
+        tunnel: () => { tone('sine', [70, 900], 3.6, 0.12, 0, 0.6); tone('sawtooth', [50, 420], 3.6, 0.035, 0, 1); noise('bandpass', [250, 6000], 3.8, 0.13, 0, 1.5, 1.2); notes('triangle', [523, 659, 784, 1047, 1319, 1568], 0.4, 0.5, 0.05, 1.2); },
         warp: () => { tone('sawtooth', [1500, 45], 0.6, 0.1); tone('sine', [2200, 60], 0.65, 0.12); noise('bandpass', [6000, 200], 0.5, 0.14); },
         zip: () => noise('bandpass', [900, 3600], 0.9, 0.13, 0, 5, 0.15),
         alarm: () => [0, 0.16, 0.32].forEach((t) => tone('square', [1320], 0.08, 0.055, t)),
@@ -8506,7 +8640,8 @@
       return { x: pos.x, bottomY: pos.y + 8 };
     }
 
-    const MAX_LEVEL = 13;
+    const MAX_LEVEL = 15;
+    const SPEEDRUN_LAST_LEVEL = 13; // a run ends when the dragon is beaten
     const UNLIMITED_FPS_SENTINEL = 241;
     let eightBitModeEnabled = false;
     let sisterModeEnabled = false; // Settings: touching the USB-C / Candy Cane rips it off
@@ -12673,6 +12808,8 @@
       11: { code: 'CABLES', left: 50, top: 80, rot: 0, size: 2.2, color: '#e2e8f0', op: 0.8 },
       12: { code: 'EMBERS', left: 50, top: 84, rot: 0, size: 2.2, color: '#e2e8f0', op: 0.8, onFloor: true },
       13: { code: 'DRAGON', left: 50, top: 80, rot: 0, size: 2.2, color: '#e2e8f0', op: 0.8 },
+      14: { code: 'HANGAR', left: 32, top: 76, rot: 0, size: 2.2, color: '#7d8da0', op: 0.8 }, // painted on the hangar wall (#hangarCode)
+      15: { code: 'ROCKET', left: 50, top: 80, rot: 0, size: 2.2, color: '#e2e8f0', op: 0.6 }, // drawn in #swarmCode
     };
     var levelSecretCodeEl = document.getElementById('levelSecretCode');
     const levelCodeForm = document.getElementById('levelCodeForm');
@@ -12811,6 +12948,7 @@
       // When lowest (0%): background is just dark grey (#242830, with #pcInteriorBg opacity 0); when highest (100%): normal as now!
       pcInteriorBg.style.opacity = bRatio.toFixed(3);
       pcInteriorBg.style.filter = bRatio >= 0.99 ? 'none' : `brightness(${(0.35 + 0.65 * bRatio).toFixed(2)})`;
+      document.getElementById('hangarSvg').style.filter = pcInteriorBg.style.filter;
       if (level4CutscenePhase !== 'falling_through_void') {
         world.style.backgroundColor = '#242830';
       }
@@ -14055,6 +14193,14 @@
         }
         return;
       }
+      if (dragonWarpActive) {
+        e.preventDefault();
+        return;
+      }
+      if (machineChooserOpen) {
+        handleMachineChooserKey(e);
+        return;
+      }
       if (levelHintMonitorOpen) {
         if (e.code === 'Escape' || e.code === 'Space' || e.code === 'Enter') {
           e.preventDefault();
@@ -14309,6 +14455,7 @@
       }
       if (e.button !== 0) return;
       mouseLeftDown = true;
+      if (currentLevel === 15) return; // the machine's guns (Level 15), no sword or bomb
 
       if (
         isGameOver ||
@@ -16715,10 +16862,9 @@
       if (finishSpeedrunIfLastLevel()) return;
 
       figure.classList.add('hidden');
-      world.classList.add('tv-shutting-down');
 
-      setTimeout(() => {
-        // After the last level (Level 13), end the run with victory!
+      const goToNextLevel = () => {
+        // After the last level (Level 15), end the run with victory!
         if (currentLevel >= MAX_LEVEL) {
           world.classList.add('hidden');
           world.classList.remove('tv-shutting-down');
@@ -16854,6 +17000,10 @@
           spawnLevel12CampfireWorld();
         } else if (currentLevel === 13) {
           spawnLevel13DragonWorld();
+        } else if (currentLevel === 14) {
+          spawnLevel14HangarWorld();
+        } else if (currentLevel === 15) {
+          spawnLevel15SwarmWorld();
         } else {
           // Level 4 or 5
           ball.classList.add('hidden');
@@ -16873,6 +17023,8 @@
         figure.style.bottom = `${10 + y}%`;
         figure.style.opacity = '1';
         figure.classList.remove('hidden');
+
+        if (currentLevel === 14) y = 48; // thrown out of the light, he drops into the hangar
 
         // Loading the level can take a little longer so that once it loads, the game doesn't lag and everything works smoothly!
         prebuildAllLevelWireCaches();
@@ -16895,7 +17047,14 @@
             maybeShowLevelHintForCurrentLevel();
           }
         }, 720);
-      }, 1080);
+      };
+
+      if (currentLevel === 13) {
+        playDragonWarp(goToNextLevel);
+        return;
+      }
+      world.classList.add('tv-shutting-down');
+      setTimeout(goToNextLevel, 1080);
     }
 
     // Pressing P switches levels (1 -> 2 -> ... -> 9 -> 1 when on the last level)!
@@ -17064,6 +17223,10 @@
         spawnLevel12CampfireWorld();
       } else if (currentLevel === 13) {
         spawnLevel13DragonWorld();
+      } else if (currentLevel === 14) {
+        spawnLevel14HangarWorld();
+      } else if (currentLevel === 15) {
+        spawnLevel15SwarmWorld();
       } else {
         // Level 4 or 5
         ball.classList.add('hidden');
@@ -17321,7 +17484,7 @@
     // Reaching Level 5 or Level 9 saves a checkpoint and refills your lives.
     // Losing all your lives (VIRUS SPRED) + TRY AGAIN sends you back to the last checkpoint
     // with the coins, revives and upgrades you had when you reached it (not back to Level 1).
-    const CHECKPOINT_LEVELS = [5, 9, 13];
+    const CHECKPOINT_LEVELS = [5, 9, 13, 14];
     let checkpointLevel = 0;
     let checkpointSnapshot = null;
     let lastSeenLevelForCheckpoint = 1;
@@ -18360,7 +18523,7 @@
     }
 
     function stepGameSimulation(dt, now) {
-      if (isOnHomeScreen || pauseMenuOpen || levelHintMonitorOpen || giveTakeModalOpen) {
+      if (isOnHomeScreen || pauseMenuOpen || levelHintMonitorOpen || giveTakeModalOpen || machineChooserOpen) {
         return;
       }
       checkForCheckpointReached();
@@ -18503,6 +18666,7 @@
         !isTransitioningLevel &&
         deathCutscenePhase === null &&
         reviveCutscenePhase === null &&
+        currentLevel !== 15 && // shooting needs a smooth picture
         hitsTaken === getMaxLives() - 1
       ) {
         oneLifeFpsTimer += dt;
@@ -22679,6 +22843,8 @@
       hdmiHeadInPocket = false;
       if (typeof clearLevel12CampfireWorld === 'function') clearLevel12CampfireWorld();
       clearDragonWorld();
+      clearHangarWorld();
+      clearSwarmWorld();
     }
 
     function resetSpeedHazardsOnRespawn() {
@@ -22828,6 +22994,14 @@
       }
       if (currentLevel === 13) {
         updateLevel13DragonWorld(dt, monsterDt, now, effectiveFigH);
+        return;
+      }
+      if (currentLevel === 14) {
+        updateLevel14HangarWorld(dt);
+        return;
+      }
+      if (currentLevel === 15) {
+        updateLevel15SwarmWorld(dt, monsterDt);
         return;
       }
       if (currentLevel === 12) {
@@ -23472,6 +23646,854 @@
       }
     }
 
+    // =====================================================================
+    // LEVEL 14: THE HANGAR (v1.15). Calm, clean room after the dragon: walk to the big box, pick one of the
+    // two machines on its screen, get in. Nothing here can hurt the player. Units: 1600 x 900 = the whole world.
+    // =====================================================================
+    const HANGAR_OPEN_X = 45.5; // the figure's X where the screen opens for the choice
+    const HANGAR_WALL_X = 65.5; // the box is solid from here
+    const HANGAR_FLOOR = 810;
+    let hangarState = null;
+    let chosenMachine = null; // 'pod' | 'suit' (stays set for whatever comes after the choice)
+    let machineChooserOpen = false;
+    let machineChoice = 'pod'; // the highlighted card
+
+    // Both machines: (0,0) = middle of the feet, drawn with flat shapes so they can be reused in any size.
+    // .pilot is filled with the player's current skin when he gets in, .boost = flames, .muzzle = shots.
+    const HANGAR_PILOT = (px, py, w) =>
+      `<svg class="pilot" x="${px - w / 2}" y="${py}" width="${w}" height="${(w * 8) / 7}" viewBox="0 0 140 160"></svg>`;
+    const MACHINE_ART = {
+      pod: `
+        <g class="boost" visibility="hidden">
+          <path d="M -82 -24 L -46 -24 L -64 46 Z M 46 -24 L 82 -24 L 64 46 Z" fill="#ff8a00"/>
+          <path d="M -74 -24 L -54 -24 L -64 20 Z M 54 -24 L 74 -24 L 64 20 Z" fill="#fff3a0"/>
+        </g>
+        <g stroke="#1a1f29" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M -84 -20 L -76 -52 L -52 -52 L -44 -20 Z M 44 -20 L 52 -52 L 76 -52 L 84 -20 Z" fill="#5b6475"/>
+          <path d="M 34 -232 L 46 -262" fill="none"/>
+          <circle cx="48" cy="-268" r="9" fill="#00ff41"/>
+          <path d="M -72 -160 C -76 -262 76 -262 72 -160 Z" fill="#c9f4ff"/>
+        </g>
+        ${HANGAR_PILOT(0, -228, 72)}
+        <path d="M -52 -178 C -52 -212 -38 -226 -20 -232" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" opacity="0.9"/>
+        <g stroke="#1a1f29" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+          <circle cx="-126" cy="-98" r="26" fill="#5b6475"/>
+          <circle cx="126" cy="-98" r="26" fill="#5b6475"/>
+          <path d="M 0 -168 C 86 -168 134 -140 134 -102 C 134 -58 82 -32 0 -32 C -82 -32 -134 -58 -134 -102 C -134 -140 -86 -168 0 -168 Z" fill="#ff7a45"/>
+          <path d="M -128 -84 C -66 -66 66 -66 128 -84 C 116 -52 70 -32 0 -32 C -70 -32 -116 -52 -128 -84 Z" fill="#fff1dc"/>
+          <rect x="-86" y="-176" width="172" height="22" rx="11" fill="#5b6475"/>
+          <circle cx="-58" cy="-116" r="21" fill="#fffbd6"/>
+          <circle cx="58" cy="-116" r="21" fill="#fffbd6"/>
+          <path d="M -20 -104 C -10 -94 10 -94 20 -104" fill="none"/>
+        </g>
+        <path d="M -112 -122 C -104 -138 -92 -146 -80 -150" fill="none" stroke="#ffd0b5" stroke-width="8" stroke-linecap="round"/>
+        <text x="0" y="-44" text-anchor="middle" font-family="monospace" font-weight="900" font-size="26" letter-spacing="8" fill="#1a1f29">0110</text>`,
+      suit: `
+        <g class="boost" visibility="hidden">
+          <path d="M -86 -6 L -34 -6 L -60 74 Z M 34 -6 L 86 -6 L 60 74 Z" fill="#00d5ff"/>
+          <path d="M -74 -6 L -46 -6 L -60 38 Z M 46 -6 L 74 -6 L 60 38 Z" fill="#ffffff"/>
+        </g>
+        <g stroke="#12161d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M -84 -92 L -36 -92 L -32 -26 L -88 -26 Z M 36 -92 L 84 -92 L 88 -26 L 32 -26 Z" fill="#3f5878"/>
+          <path d="M -80 -70 L -40 -70 M 40 -70 L 80 -70" stroke="#ffc928"/>
+          <path d="M -102 0 L -96 -30 L -28 -30 L -20 0 Z M 20 0 L 28 -30 L 96 -30 L 102 0 Z" fill="#27364c"/>
+          <path d="M -72 -118 L 72 -118 L 58 -84 L -58 -84 Z" fill="#27364c"/>
+          <path d="M -34 -262 L -26 -292 L 26 -292 L 34 -262 Z" fill="#3f5878"/>
+          <rect x="-20" y="-283" width="40" height="11" rx="5" fill="#00ff41"/>
+        </g>
+        <g class="muzzle" visibility="hidden">
+          <path d="M -196 -166 l -58 -26 l 24 26 l -40 6 l 40 8 l -20 26 Z M 196 -166 l 58 -26 l -24 26 l 40 6 l -40 8 l 20 26 Z" fill="#ffe14a"/>
+        </g>
+        <g stroke="#12161d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M -150 -178 h -46 v 14 h 46 Z M -150 -156 h -46 v 14 h 46 Z M 150 -178 h 46 v 14 h -46 Z M 150 -156 h 46 v 14 h -46 Z" fill="#8c98a9"/>
+          <path d="M -98 -190 L -152 -190 L -160 -160 L -152 -130 L -98 -130 Z M 98 -190 L 152 -190 L 160 -160 L 152 -130 L 98 -130 Z" fill="#c23b3b"/>
+          <circle cx="-114" cy="-222" r="34" fill="#4f7099"/>
+          <circle cx="114" cy="-222" r="34" fill="#4f7099"/>
+          <path d="M -92 -262 L 92 -262 L 104 -196 L 76 -112 L -76 -112 L -104 -196 Z" fill="#4f7099"/>
+          <rect x="-58" y="-246" width="116" height="86" rx="16" fill="#c9f4ff"/>
+        </g>
+        ${HANGAR_PILOT(0, -238, 68)}
+        <g stroke="#12161d" stroke-width="7" stroke-linejoin="round">
+          <path d="M -72 -168 L 72 -168 L 60 -124 L -60 -124 Z" fill="#ffc928"/>
+        </g>
+        <path d="M -44 -208 L -44 -230 L -20 -230" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="0" y="-136" text-anchor="middle" font-family="monospace" font-weight="900" font-size="28" letter-spacing="8" fill="#12161d">1001</text>`,
+    };
+
+    const hangarEl = (id) => document.getElementById(id);
+    const hangarSvg = hangarEl('hangarSvg');
+    const machineChooser = hangarEl('machineChooser');
+    const machineCards = [...document.querySelectorAll('.machine-card')];
+    hangarEl('hangarScreenPod').innerHTML = MACHINE_ART.pod;
+    hangarEl('hangarScreenSuit').innerHTML = MACHINE_ART.suit;
+    machineCards.forEach((card) => { card.querySelector('.machine-art').innerHTML = MACHINE_ART[card.dataset.machine]; });
+
+    function applyHangarLanguage() {
+      const t = GAME_TRANSLATIONS[currentLanguage] || GAME_TRANSLATIONS.en;
+      hangarEl('machineChooserTitle').textContent = t.machineTitle;
+      hangarEl('hangarScreenTitle').textContent = t.machineTitle;
+      hangarEl('machineChooserHint').textContent = t.machineHint;
+      machineCards.forEach((card) => {
+        card.querySelector('.machine-name').textContent = t[`${card.dataset.machine}Name`];
+        card.querySelector('.machine-text').textContent = t[`${card.dataset.machine}Text`];
+      });
+    }
+
+    function spawnLevel14HangarWorld() {
+      currentLevel = 14;
+      refillLives(); // a calm room: no last-life slow-down here
+      clearSpecialEntities();
+      configureUsbcForLevel(14);
+      ballAlive = false;
+      ball.classList.add('hidden');
+      squareAlive = false;
+      squareVirus.classList.add('hidden');
+      pcChest.classList.add('hidden');
+      floorBar.classList.add('hidden');
+      pcInteriorBg.classList.add('hidden');
+      chosenMachine = null;
+      hangarState = { phase: 'walk', t: 0, clock: 0, armed: true, machineX: 0, fromX: 0, fromY: 0, shots: 0 };
+      hangarEl('hangarCode').textContent = LEVEL_SECRET_CODES[14].code;
+      hangarEl('hangarFront').setAttribute('transform', 'translate(0 0)');
+      hangarEl('hangarMachine').innerHTML = '';
+      hangarEl('hangarShots').innerHTML = '';
+      applyHangarLanguage();
+      hangarSvg.classList.remove('hidden');
+    }
+
+    function clearHangarWorld() {
+      closeMachineChooser();
+      if (!hangarState) return;
+      hangarState = null;
+      hangarSvg.classList.add('hidden');
+      floorBar.classList.remove('hidden');
+      pcInteriorBg.classList.remove('hidden');
+    }
+
+    // ---- The choice ----
+    function highlightMachine(machine) {
+      if (machineChooserOpen && machine !== machineChoice) GameAudio.sfx('swap');
+      machineChoice = machine;
+      machineCards.forEach((card) => card.classList.toggle('picked', card.dataset.machine === machine));
+    }
+    function openMachineChooser() {
+      clearHeldKeys();
+      highlightMachine('pod');
+      machineChooserOpen = true;
+      machineChooser.classList.remove('hidden');
+      GameAudio.sfx('monitor');
+    }
+    function closeMachineChooser() {
+      if (!machineChooserOpen) return;
+      machineChooserOpen = false;
+      machineChooser.classList.add('hidden');
+      lastTime = performance.now();
+      lastFrameRenderTime = lastTime;
+      place.focus();
+    }
+    function confirmMachine(machine) {
+      if (!machineChooserOpen || !hangarState) return;
+      chosenMachine = machine;
+      closeMachineChooser();
+      hangarEl('hangarMachine').innerHTML = MACHINE_ART[machine];
+      setHangarPhase('open');
+    }
+    function handleMachineChooserKey(e) {
+      e.preventDefault();
+      if (e.repeat) return;
+      if (e.code === 'KeyA' || e.code === 'ArrowLeft') highlightMachine('pod');
+      else if (e.code === 'KeyD' || e.code === 'ArrowRight') highlightMachine('suit');
+      else if (e.code === 'Space' || e.code === 'Enter') confirmMachine(machineChoice);
+      else if (e.code === 'Escape') closeMachineChooser();
+    }
+    machineChooser.addEventListener('pointerdown', (e) => e.stopPropagation());
+    machineCards.forEach((card) => {
+      card.addEventListener('pointerenter', () => highlightMachine(card.dataset.machine));
+      card.addEventListener('click', (e) => {
+        e.stopPropagation();
+        confirmMachine(card.dataset.machine);
+      });
+    });
+
+    // ---- After the choice: the screen slides up, the machine comes out, the guy hops in, they leave ----
+    function setHangarPhase(phase) {
+      const st = hangarState;
+      st.phase = phase;
+      st.t = 0;
+      if (phase === 'open') GameAudio.sfx('portalOpen');
+      if (phase === 'out') GameAudio.sfx(chosenMachine === 'pod' ? 'pocketOpen' : 'rumble');
+      if (phase === 'board') {
+        st.fromX = x;
+        st.fromY = y;
+        GameAudio.sfx('jump');
+      }
+      if (phase === 'show') {
+        figure.classList.add('hidden');
+        const pilot = hangarEl('hangarMachine').querySelector('.pilot');
+        pilot.innerHTML = figureSvg.innerHTML;
+        GameAudio.sfx('plug');
+      }
+      if (phase === 'leave') {
+        hangarEl('hangarMachine').querySelector('.boost').setAttribute('visibility', 'visible');
+        GameAudio.sfx('tunnel');
+      }
+      if (phase === 'done') triggerPortalAndNextLevel(); // Level 15, in the picked machine
+    }
+
+    function fireSuitGuns() {
+      const st = hangarState;
+      GameAudio.sfx('laserHit');
+      lvl13ShakeTimer = 0.12;
+      [-1, 1].forEach((dir) => {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        el.setAttribute('width', '54');
+        el.setAttribute('height', '10');
+        el.setAttribute('rx', '5');
+        el.setAttribute('fill', '#ff9500');
+        hangarEl('hangarShots').appendChild(el);
+        st.bullets.push({ el, dir, x: st.machineX + dir * 220 });
+      });
+    }
+
+    function updateLevel14HangarWorld(dt) {
+      const st = hangarState;
+      if (!st) return;
+      st.t += dt;
+      st.clock += dt;
+      x = Math.min(x, HANGAR_WALL_X - FIG_W);
+
+      // The two machines bob on the box's screen
+      const bob = Math.sin(st.clock * 3) * 7;
+      hangarEl('hangarScreenPod').setAttribute('transform', `translate(1180 ${(664 + bob).toFixed(1)}) scale(0.62)`);
+      hangarEl('hangarScreenSuit').setAttribute('transform', `translate(1416 ${(664 - Math.abs(bob) * 0.4).toFixed(1)}) scale(0.5)`);
+
+      if (st.phase === 'walk') {
+        if (x >= HANGAR_OPEN_X && st.armed && y < 1) {
+          st.armed = false;
+          st.standX = x;
+          openMachineChooser();
+        } else if (x < HANGAR_OPEN_X - 5) {
+          st.armed = true;
+        }
+        return;
+      }
+      if (st.phase === 'done') return;
+
+      // From here on it plays by itself
+      const ease = (u) => { const k = Math.max(0, Math.min(1, u)); return k * k * (3 - 2 * k); };
+      const machine = hangarEl('hangarMachine');
+      const targetX = (st.standX + FIG_W * 0.5) * 16 + 250;
+      const scale = chosenMachine === 'pod' ? 1 : 0.92;
+      const hover = chosenMachine === 'pod' ? 26 + Math.sin(st.clock * 4) * 6 : 0;
+      let machineY = HANGAR_FLOOR - hover;
+      let tilt = 0;
+      vy = 0;
+      if (st.phase !== 'board') {
+        x = st.standX;
+        y = 0;
+      }
+      facing = 1;
+
+      if (st.phase === 'open') {
+        st.machineX = 1304;
+        hangarEl('hangarFront').setAttribute('transform', `translate(0 ${(-470 * ease(st.t / 1.1)).toFixed(1)})`);
+        if (st.t >= 1.2) setHangarPhase('out');
+      } else if (st.phase === 'out') {
+        const u = ease(st.t / 1.3);
+        st.machineX = 1304 + (targetX - 1304) * u;
+        if (chosenMachine === 'suit') { // heavy steps
+          const step = st.t < 1.3 ? Math.sin(st.t * 14.5) : 0;
+          machineY -= Math.abs(step) * 12;
+          tilt = step * 2.5;
+        } else {
+          tilt = -8 * Math.sin(Math.min(1, st.t / 1.3) * Math.PI);
+        }
+        if (st.t >= 1.5) setHangarPhase('board');
+      } else if (st.phase === 'board') {
+        const u = Math.min(1, st.t / 0.6);
+        x = st.fromX + (st.machineX / 16 - FIG_W * 0.5 - st.fromX) * u;
+        y = st.fromY + 15 * u + 26 * Math.sin(u * Math.PI);
+        if (u >= 1) setHangarPhase('show');
+      } else if (st.phase === 'show') {
+        if (chosenMachine === 'suit') {
+          st.bullets = st.bullets || [];
+          if (st.shots < 4 && st.t > 0.5 + st.shots * 0.28) {
+            st.shots += 1;
+            fireSuitGuns();
+          }
+          const sinceShot = st.t - 0.5 - (st.shots - 1) * 0.28;
+          machine.querySelector('.muzzle').setAttribute('visibility', st.shots && sinceShot < 0.1 ? 'visible' : 'hidden');
+        } else {
+          const u = Math.min(1, st.t / 1.6); // one happy loop on the spot
+          tilt = 360 * ease(u);
+          machineY -= 170 * Math.sin(u * Math.PI);
+        }
+        if (st.t >= 1.9) setHangarPhase('leave');
+      } else if (st.phase === 'leave') {
+        const u = st.t / 1.5;
+        machineY += 40 * Math.sin(Math.min(1, u * 3) * Math.PI) - 1150 * Math.max(0, u - 0.2) ** 2 * 1.6;
+        if (chosenMachine === 'pod') {
+          st.machineX -= 420 * dt * u;
+          tilt = -14 * Math.min(1, u * 2);
+        }
+        if (u >= 1) setHangarPhase('done');
+      }
+
+      (st.bullets || []).forEach((b) => {
+        b.x += b.dir * 1900 * dt;
+        b.el.setAttribute('transform', `translate(${(b.x - 27).toFixed(1)} ${(machineY - 148).toFixed(1)})`);
+      });
+      // Turn around the middle of the machine, not its feet
+      machine.setAttribute('transform',
+        `translate(${st.machineX.toFixed(1)} ${machineY.toFixed(1)}) rotate(${tilt.toFixed(2)} 0 -110) scale(${scale})`);
+    }
+
+    // ---- The jump into the dragon's fire: a flight through a tunnel of triangles and digits, then white light ----
+    const DRAGON_WARP_SECONDS = 4;
+    let dragonWarpActive = false;
+
+    // `onArrive` runs once the screen is fully white; the white then fades away over the new level.
+    function playDragonWarp(onArrive) {
+      const overlay = hangarEl('dragonWarp');
+      const canvas = hangarEl('dragonWarpCanvas');
+      const guy = hangarEl('dragonWarpGuy');
+      const white = hangarEl('dragonWarpWhite');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+      const COLORS = ['#00ff41', '#ffe600', '#ffb000', '#00ff41', '#00d5ff'];
+      const digits = Array.from({ length: 110 }, (_, i) => ({
+        a: Math.random() * Math.PI * 2, d: Math.random(), r: 0.5 + Math.random() * 0.9, ch: i % 2 ? '1' : '0', c: COLORS[i % 5],
+      }));
+      guy.innerHTML = figureSvg.innerHTML;
+      dragonWarpActive = true;
+      white.style.opacity = '0';
+      overlay.style.opacity = '1';
+      overlay.classList.remove('hidden');
+      GameAudio.sfx('tunnel');
+
+      const start = performance.now();
+      let last = start;
+      let flight = 0;
+      let arrivedAt = 0;
+      function frame(now) {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        const t = (now - start) / 1000;
+        const u = Math.min(1, t / DRAGON_WARP_SECONDS);
+
+        if (arrivedAt) {
+          // Stay white while the level loads, then fade out
+          const fade = (now - arrivedAt) / 1000 - 0.75;
+          overlay.style.opacity = String(Math.max(0, Math.min(1, 1 - fade / 0.7)));
+          if (fade >= 0.7) {
+            overlay.classList.add('hidden');
+            guy.innerHTML = '';
+            dragonWarpActive = false;
+            return;
+          }
+          requestAnimationFrame(frame);
+          return;
+        }
+
+        flight += dt * (0.25 + u * u * 1.5);
+        // 1. The fire opens like an eye until it fills the screen
+        const eye = Math.min(1, t / 0.7);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(W / 2, H * (0.86 - 0.36 * eye), 40 + eye * eye * W * 0.75, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.fillStyle = '#02080a';
+        ctx.fillRect(0, 0, W, H);
+        const cx = W / 2 + Math.sin(t * 1.7) * 70;
+        const cy = H / 2 + Math.cos(t * 1.3) * 34;
+        ctx.translate(cx, cy);
+
+        // 2. Triangles flying towards us, far ones first
+        const N = 16;
+        const base = flight * 3;
+        const rings = [];
+        for (let i = 0; i < N; i++) {
+          const z = (i / N + base) % 1;
+          rings.push({ z, i });
+        }
+        rings.sort((a, b) => a.z - b.z);
+        ctx.lineJoin = 'round';
+        rings.forEach(({ z, i }) => {
+          const size = 16 + z ** 3 * W * 1.25;
+          const turn = t * 0.5 + z * 1.5 + (i % 2) * Math.PI;
+          ctx.globalAlpha = Math.min(1, z * 2.2);
+          ctx.strokeStyle = COLORS[i % 5];
+          ctx.lineWidth = 2 + z ** 2 * 26;
+          ctx.beginPath();
+          for (let k = 0; k < 3; k++) ctx.lineTo(Math.cos(turn + k * 2.0944) * size, Math.sin(turn + k * 2.0944) * size);
+          ctx.closePath();
+          ctx.stroke();
+        });
+
+        // 3. Digits rushing past
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        digits.forEach((p) => {
+          p.d += dt * (0.2 + u * 0.9) * p.r;
+          if (p.d > 1) p.d -= 1;
+          const dist = 24 + p.d ** 2.4 * W * 0.8;
+          const ang = p.a + t * 0.35;
+          ctx.globalAlpha = Math.min(1, p.d * 2);
+          ctx.fillStyle = p.c;
+          ctx.font = `900 ${Math.round(8 + p.d ** 2 * 62)}px monospace`;
+          ctx.fillText(p.ch, Math.cos(ang) * dist, Math.sin(ang) * dist);
+        });
+
+        // 4. The light at the end
+        const light = 26 + u ** 5 * W * 0.9;
+        const glow = ctx.createRadialGradient(0, 0, light * 0.25, 0, 0, light);
+        glow.addColorStop(0, '#ffffff');
+        glow.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = glow;
+        ctx.fillRect(-light, -light, light * 2, light * 2);
+        ctx.restore();
+
+        // 5. The guy tumbles along and flies into the light
+        const enter = Math.min(1, t / 0.7);
+        const size = enter < 1 ? 0.6 + enter * 0.9 : 1.5 * (1 - Math.max(0, (u - 0.6) / 0.4) ** 1.5);
+        const gx = 50 + Math.sin(t * 2.3) * 12 * enter * (1 - u);
+        const gy = 80 - 30 * enter + Math.cos(t * 1.9) * 9 * enter * (1 - u);
+        guy.style.left = `${gx}%`;
+        guy.style.top = `${gy}%`;
+        guy.style.transform = `translate(-50%, -50%) rotate(${(t * t * 95).toFixed(1)}deg) scale(${Math.max(0, size).toFixed(3)})`;
+        white.style.opacity = String(Math.max(0, (u - 0.86) / 0.14));
+
+        if (u >= 1) {
+          arrivedAt = now;
+          onArrive();
+          GameAudio.sfx('power');
+        }
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // =====================================================================
+    // LEVEL 15: VIRUS SWARM (v1.15). The player sits in the machine picked in Level 14 and shoots down the swarm.
+    // 'pod' flies freely and shoots to the right, 'suit' walks, jumps on jets and shoots to both sides at once.
+    // The figure stays hidden inside the machine, so lives are taken here (no walk back to the start).
+    // Units: 1600 x 900 = the whole world, y grows down. Monsters look the same as on Levels 1-12.
+    // =====================================================================
+    const SWARM_TUNING_NORMAL = { goal: 40, speed: 1, gapStart: 1.3, gapEnd: 0.7, maxAlive: 7, reload: 2.4 };
+    const SWARM_TUNING_EASY = { goal: 28, speed: 0.75, gapStart: 1.6, gapEnd: 1.1, maxAlive: 5, reload: 3.6 };
+    const SWARM_MONSTERS = {
+      ball: { hp: 1, r: 50, dieSfx: 'killBall', color: '#00ff41' },
+      square: { hp: 3, r: 56, dieSfx: 'killSquare', color: '#00a2ff' },
+      triangle: { hp: 2, r: 48, dieSfx: 'killTriangle', color: '#ffe600' },
+    };
+    const swarmSvg = document.getElementById('swarmSvg');
+    const swarmMachine = document.getElementById('swarmMachine');
+    const swarmFx = document.getElementById('swarmFx');
+    const swarmMonsters = document.getElementById('swarmMonsters');
+    const swarmBar = document.getElementById('swarmBar');
+    let swarmState = null;
+
+    function spawnLevel15SwarmWorld() {
+      currentLevel = 15;
+      clearSpecialEntities();
+      configureUsbcForLevel(15);
+      ballAlive = false;
+      ball.classList.add('hidden');
+      squareAlive = false;
+      squareVirus.classList.add('hidden');
+      pcChest.classList.add('hidden');
+      floorBar.classList.add('hidden');
+      pcInteriorBg.classList.add('hidden');
+      inventoryBar.classList.add('hidden'); // the machine has its own guns
+
+      const kind = chosenMachine || 'pod'; // no pick when you came by a level code
+      swarmMachine.innerHTML = MACHINE_ART[kind];
+      swarmMachine.querySelector('.pilot').innerHTML = figureSvg.innerHTML;
+      swarmMachine.querySelector('.boost').setAttribute('visibility', 'inherit');
+      document.getElementById('swarmTunnel').classList.toggle('hidden', kind !== 'pod');
+      document.getElementById('swarmFloor').classList.toggle('hidden', kind !== 'suit');
+      document.getElementById('swarmCode').textContent = LEVEL_SECRET_CODES[15].code;
+      swarmState = {
+        kind,
+        tune: sisterModeEnabled ? SWARM_TUNING_EASY : SWARM_TUNING_NORMAL,
+        phase: 'intro',
+        t: 0,
+        clock: 0,
+        scroll: 0,
+        x: -160, // middle of the machine's feet
+        y: kind === 'pod' ? 480 : HANGAR_FLOOR,
+        vx: 0,
+        vy: 0,
+        fuel: 1,
+        reload: 0,
+        safe: 0, // seconds without damage after a hit
+        kills: 0,
+        spawnWait: 0.6,
+        monsters: [],
+        shots: [],
+        bursts: [],
+        lastSide: 1,
+      };
+      applySwarmLanguage();
+      updateSwarmBar();
+      swarmSvg.classList.remove('hidden');
+      swarmMonsters.classList.remove('hidden');
+      swarmBar.classList.remove('hidden');
+    }
+
+    function clearSwarmWorld() {
+      if (!swarmState) return;
+      swarmState = null;
+      [swarmMachine, swarmFx, swarmMonsters].forEach((el) => { el.innerHTML = ''; });
+      [swarmSvg, swarmMonsters, swarmBar].forEach((el) => el.classList.add('hidden'));
+      floorBar.classList.remove('hidden');
+      pcInteriorBg.classList.remove('hidden');
+      inventoryBar.classList.remove('hidden');
+    }
+
+    function applySwarmLanguage() {
+      if (!swarmState) return;
+      const t = GAME_TRANSLATIONS[currentLanguage] || GAME_TRANSLATIONS.en;
+      document.getElementById('swarmTitle').textContent = t.swarmTitle;
+      document.getElementById('swarmHint').textContent = swarmState.kind === 'pod' ? t.swarmPodHint : t.swarmSuitHint;
+    }
+    function updateSwarmBar() {
+      const st = swarmState;
+      const lives = getMaxLives();
+      const lost = Math.min(lives, hitsTaken);
+      document.getElementById('swarmHearts').textContent = '♥'.repeat(lives - lost) + '♡'.repeat(lost);
+      document.getElementById('swarmCount').textContent = `${st.kills}/${st.tune.goal}`;
+      document.getElementById('swarmFill').style.width = `${(st.kills / st.tune.goal) * 100}%`;
+    }
+
+    function swarmBurst(bx, by, color, size = 1) {
+      const el = dragonSvgElement(swarmFx,
+        `<circle r="34" fill="none" stroke="${color}" stroke-width="12"/><path d="M 0 -58 V -30 M 0 30 V 58 M -58 0 H -30 M 30 0 H 58 M -41 -41 L -22 -22 M 22 22 L 41 41 M -41 41 L -22 22 M 22 -22 L 41 -41" stroke="#ffffff" stroke-width="9" stroke-linecap="round"/>`);
+      swarmState.bursts.push({ el, x: bx, y: by, size, t: 0 });
+    }
+
+    // side: 1 = comes from the right, -1 = from the left
+    function spawnSwarmMonster(kind, side) {
+      const st = swarmState;
+      const uid = ++lvl13SpawnUid;
+      const el = document.createElement('div');
+      el.className = 'absolute left-0 top-0 w-[8.4%] aspect-square pointer-events-none';
+      el.innerHTML =
+        kind === 'ball' ? buildLvl12SelfContainedBallSvg(uid)
+          : kind === 'square' ? buildLvl12SelfContainedSquareSvg(uid) : buildExactLevel3TriangleSvg(uid);
+      swarmMonsters.appendChild(el);
+      const flying = st.kind === 'pod';
+      const y0 = flying ? 200 + Math.random() * 480 : kind === 'triangle' ? 200 + Math.random() * 90 : HANGAR_FLOOR - 58;
+      st.monsters.push({
+        kind, side, el, y0,
+        x: side > 0 ? 1690 : -90,
+        y: y0,
+        vx: 0,
+        vy: 0,
+        t: Math.random() * 0.8,
+        hp: SWARM_MONSTERS[kind].hp,
+        mode: 'come',
+        wait: 0,
+        reload: 1.2 + Math.random(),
+        stopAt: 1130 + Math.random() * 330, // where a flying square stays and shoots
+        spinEl: el.querySelector(kind === 'triangle' ? '.l12-tri-flip' : '.l12-spin'),
+      });
+    }
+
+    function removeSwarmMonster(m) {
+      m.gone = true;
+      m.el.remove();
+    }
+
+    function hitSwarmMonster(m, dmg) {
+      const st = swarmState;
+      const info = SWARM_MONSTERS[m.kind];
+      m.hp -= dmg;
+      if (m.hp > 0) {
+        GameAudio.sfx('hit');
+        m.flash = 0.12;
+        return;
+      }
+      GameAudio.sfx(info.dieSfx);
+      swarmBurst(m.x, m.y, info.color);
+      removeSwarmMonster(m);
+      if (st.phase !== 'fight') return;
+      st.kills += 1;
+      updateSwarmBar();
+      if (st.kills >= st.tune.goal) {
+        st.phase = 'win';
+        st.t = 0;
+        st.shots.forEach((s) => s.el.remove());
+        st.shots = [];
+        st.monsters.forEach((o) => { if (!o.gone) hitSwarmMonster(o, 99); });
+        awardCoins(20, Math.max(12, Math.min(88, st.x / 16)), Math.max(5, 90 - st.y / 9));
+        GameAudio.sfx('bossDie');
+      }
+    }
+
+    function hurtSwarmMachine() {
+      const st = swarmState;
+      if (st.phase !== 'fight' || st.safe > 0 || shieldTimer > 0 || immortalTimer > 0 || isFlameModeActive() ||
+        hackState.permanentImmortality || hackState.monstersCantAttack) return;
+      swarmBurst(st.x, st.y - 80, '#ff2d2d', 1.8);
+      lvl13ShakeTimer = 0.35;
+      if (hitsTaken + 1 >= getMaxLives()) {
+        // Last life: the machine breaks and the guy falls out, then the usual ending (or a placed Revive) plays
+        invulnTimer = 0;
+        triggerHitSequence(1);
+      } else {
+        hitsTaken += 1;
+        applyGuySkinAndDigits();
+        playLoseLifeSound();
+      }
+      st.safe = 2;
+      updateSwarmBar();
+    }
+
+    function addSwarmShot(sx, sy, vx, vy, mine) {
+      const el = dragonSvgElement(swarmFx, mine
+        ? `<rect x="-26" y="-6" width="52" height="12" rx="6" fill="${swarmState.kind === 'pod' ? '#fff3a0' : '#ff9500'}"/><rect x="-14" y="-2.5" width="34" height="5" rx="2.5" fill="#ffffff"/>`
+        : '<circle r="17" fill="#ff1a1a"/><circle r="8" fill="#ffd0d0"/>');
+      swarmState.shots.push({ el, x: sx, y: sy, vx, vy, mine });
+    }
+
+    function fireSwarmGuns() {
+      const st = swarmState;
+      GameAudio.sfx('blaster');
+      if (st.kind === 'pod') {
+        st.reload = 0.19;
+        addSwarmShot(st.x + 96, st.y - 66, 1750, 0, true);
+        return;
+      }
+      st.reload = 0.26;
+      st.muzzle = 0.07;
+      // Each gun aims a little up or down at the nearest monster on its side
+      [-1, 1].forEach((dir) => {
+        const gx = st.x + dir * 135;
+        const gy = st.y - 108;
+        const near = st.monsters
+          .filter((m) => (m.x - gx) * dir > 0 && Math.abs(m.y - gy) < Math.abs(m.x - gx) * 1.3)
+          .sort((a, b) => Math.abs(a.x - gx) - Math.abs(b.x - gx))[0];
+        const a = near ? Math.atan2(near.y - gy, Math.abs(near.x - gx)) : 0;
+        addSwarmShot(gx, gy, dir * 1650 * Math.cos(a), 1650 * Math.sin(a), true);
+      });
+    }
+
+    function moveSwarmMachine(dt) {
+      const st = swarmState;
+      const held = (...names) => names.some((n) => keys[n]);
+      const dirX = (held('d', 'KeyD', 'ArrowRight') ? 1 : 0) - (held('a', 'KeyA', 'ArrowLeft') ? 1 : 0);
+      const up = held('w', 'KeyW', 'ArrowUp');
+      const down = held('s', 'KeyS', 'ArrowDown');
+      const slide = Math.min(1, dt * 9);
+      if (st.kind === 'pod') {
+        st.vx += (dirX * 620 - st.vx) * slide;
+        st.vy += (((down ? 1 : 0) - (up ? 1 : 0)) * 560 - st.vy) * slide;
+        st.x = Math.max(110, Math.min(1260, st.x + st.vx * dt));
+        st.y = Math.max(240, Math.min(806, st.y + st.vy * dt));
+        return;
+      }
+      st.vx += (dirX * 520 - st.vx) * slide;
+      st.x = Math.max(130, Math.min(1470, st.x + st.vx * dt));
+      const grounded = st.y >= HANGAR_FLOOR;
+      if (grounded && up) {
+        st.vy = -820;
+        GameAudio.sfx('jump');
+      }
+      if (grounded) st.fuel = 1;
+      // Holding W in the air burns the jets: he sinks only slowly while there is fuel
+      st.jets = !grounded && up && st.fuel > 0;
+      if (st.jets && st.vy > -200) {
+        st.fuel -= dt / 1.1;
+        st.vy += (-60 - st.vy) * Math.min(1, dt * 8);
+      } else {
+        st.vy += 2300 * dt;
+      }
+      st.y = Math.max(300, st.y + st.vy * dt);
+      if (st.y >= HANGAR_FLOOR) {
+        st.y = HANGAR_FLOOR;
+        st.vy = 0;
+      }
+    }
+
+    function moveSwarmMonster(m, mdt) {
+      const st = swarmState;
+      const speed = st.tune.speed;
+      const flying = st.kind === 'pod';
+      m.t += mdt;
+      if (m.kind === 'ball') {
+        m.x -= m.side * 400 * speed * mdt;
+        m.y = flying ? m.y0 + Math.sin(m.t * 2.7) * 110 : HANGAR_FLOOR - 52 - Math.abs(Math.sin(m.t * 3.1)) * 190;
+      } else if (m.kind === 'square') {
+        const stay = flying ? m.x <= m.stopAt : Math.abs(m.x - st.x) < 330;
+        if (!stay) m.x -= m.side * (flying ? 260 : 130) * speed * mdt;
+        if (flying) m.y = m.y0 + Math.sin(m.t * 1.3) * 90;
+        m.reload -= mdt;
+        if (m.reload <= 0 && m.x > 60 && m.x < 1540) {
+          m.reload = st.tune.reload;
+          GameAudio.sfx('esc');
+          addSwarmShot(m.x - m.side * 60, flying ? m.y : HANGAR_FLOOR - 50, -m.side * 520 * speed, 0, false);
+        }
+      } else if (m.mode === 'come') {
+        const there = flying ? m.x <= 1420 : Math.abs(m.x - st.x) < 480 || (m.side > 0 ? m.x < 800 : m.x > 800);
+        if (there) m.mode = 'aim';
+        else m.x -= m.side * 420 * speed * mdt;
+      } else if (m.mode === 'aim') {
+        // Shakes and looks at you, then darts
+        m.wait += mdt;
+        if (flying) m.y += (st.y - 66 - m.y) * Math.min(1, mdt * 2.2);
+        if (m.wait > 0.85 / speed) {
+          m.mode = 'dart';
+          const a = flying ? Math.PI : Math.atan2(st.y - 70 - m.y, st.x - m.x);
+          m.vx = Math.cos(a) * 1150 * speed;
+          m.vy = Math.sin(a) * 1150 * speed;
+          GameAudio.sfx('whistle');
+        }
+      } else {
+        m.x += m.vx * mdt;
+        m.y += m.vy * mdt;
+      }
+      // Missed monsters are not lost, new ones come instead
+      if (m.x < -130 || m.x > 1730) removeSwarmMonster(m);
+      else if (!flying && m.y > HANGAR_FLOOR - 20) {
+        swarmBurst(m.x, HANGAR_FLOOR - 20, SWARM_MONSTERS[m.kind].color, 0.7);
+        removeSwarmMonster(m);
+      }
+    }
+
+    function updateLevel15SwarmWorld(dt, monsterDt) {
+      const st = swarmState;
+      if (!st || deathCutscenePhase !== null || reviveCutscenePhase !== null || isTransitioningLevel) return;
+      st.t += dt;
+      st.clock += dt;
+      st.safe = Math.max(0, st.safe - dt);
+      st.reload -= dt;
+      st.muzzle = (st.muzzle || 0) - dt;
+      const pod = st.kind === 'pod';
+
+      // 1. The machine
+      if (st.phase === 'intro') {
+        st.x = -160 + 480 * Math.min(1, st.t / 1.1);
+        if (st.t >= 1.1) {
+          st.phase = 'fight';
+          st.t = 0;
+        }
+      } else if (st.phase === 'fight') {
+        moveSwarmMachine(dt);
+        if (st.reload <= 0 && (mouseLeftDown || keys[' '] || keys.Space)) fireSwarmGuns();
+      } else if (st.phase === 'win') {
+        const u = Math.max(0, st.t - 1);
+        if (pod) st.x += u * u * 2600 * dt;
+        else st.y -= u * u * 2200 * dt;
+        st.jets = u > 0;
+        if (st.t > 2.6) {
+          st.phase = 'done';
+          triggerPortalAndNextLevel(); // the end for now: SYSTEM CLEANSED
+          return;
+        }
+      }
+
+      // 2. New monsters: balls first, then squares and triangles join in, faster and faster
+      if (st.phase === 'fight' && !hackState.monstersFrozen) {
+        const done = st.kills / st.tune.goal;
+        st.spawnWait -= monsterDt;
+        if (st.spawnWait <= 0 && st.monsters.length < st.tune.maxAlive) {
+          st.spawnWait = st.tune.gapStart + (st.tune.gapEnd - st.tune.gapStart) * done;
+          const roll = Math.random();
+          const squares = st.monsters.filter((m) => m.kind === 'square').length;
+          const kind = st.kills >= 10 && roll < 0.3 ? 'triangle' : st.kills >= 4 && roll < 0.55 && squares < 3 ? 'square' : 'ball';
+          st.lastSide = pod ? 1 : -st.lastSide;
+          spawnSwarmMonster(kind, st.lastSide);
+        }
+      }
+
+      // 3. Monsters
+      const half = pod ? { w: 74, top: 128, mid: 64 } : { w: 72, top: 184, mid: 92 };
+      const touches = (px, py, r) => Math.abs(px - st.x) < half.w + r * 0.7 && Math.abs(py - (st.y - half.mid)) < half.top / 2 + r * 0.7;
+      [...st.monsters].forEach((m) => {
+        if (m.gone) return;
+        if (!hackState.monstersFrozen) moveSwarmMonster(m, monsterDt);
+        if (m.gone) return;
+        if (st.phase === 'fight' && touches(m.x, m.y, SWARM_MONSTERS[m.kind].r)) {
+          hurtSwarmMachine();
+          hitSwarmMonster(m, 99);
+          if (m.gone) return;
+        }
+        m.flash = Math.max(0, (m.flash || 0) - dt);
+        const shake = m.mode === 'aim' ? Math.sin(st.clock * 70) * 5 : 0;
+        const k = place.clientWidth / 1600; // px per unit
+        m.el.style.transform = `translate(${((m.x + shake - 67) * k).toFixed(1)}px, ${((m.y - 67) * k).toFixed(1)}px)`;
+        m.el.style.filter = m.flash > 0 ? 'brightness(2.4)' : '';
+        if (m.spinEl) {
+          const c = m.kind === 'triangle' ? '80 85' : '80 80';
+          const spin = m.kind === 'ball' ? -m.side * m.t * 260 : m.kind === 'triangle' ? (m.mode === 'dart' ? m.t * 900 : 0) : Math.sin(m.t * 2) * 8;
+          m.spinEl.setAttribute('transform', `rotate(${spin.toFixed(1)} ${c})`);
+        }
+      });
+
+      // 4. Shots
+      st.shots.forEach((s) => {
+        const sdt = s.mine ? dt : monsterDt;
+        s.x += s.vx * sdt;
+        s.y += s.vy * sdt;
+        if (s.mine) {
+          const m = st.monsters.find((o) => !o.gone && Math.abs(o.x - s.x) < SWARM_MONSTERS[o.kind].r + 24 && Math.abs(o.y - s.y) < SWARM_MONSTERS[o.kind].r + 10);
+          if (m && m.x > 20 && m.x < 1580) {
+            s.gone = true;
+            hitSwarmMonster(m, 1);
+          }
+        } else if (touches(s.x, s.y, 14)) {
+          s.gone = true;
+          hurtSwarmMachine();
+        }
+        if (s.gone || s.x < -60 || s.x > 1660 || s.y < -60 || s.y > 960) {
+          s.gone = true;
+          s.el.remove();
+        } else {
+          s.el.setAttribute('transform', `translate(${s.x.toFixed(1)} ${s.y.toFixed(1)}) rotate(${((Math.atan2(s.vy, s.vx) * 180) / Math.PI).toFixed(1)})`);
+        }
+      });
+      st.shots = st.shots.filter((s) => !s.gone);
+      st.monsters = st.monsters.filter((m) => !m.gone);
+      st.bursts = st.bursts.filter((b) => {
+        b.t += dt;
+        const u = b.t / 0.35;
+        if (u >= 1) {
+          b.el.remove();
+          return false;
+        }
+        b.el.setAttribute('transform', `translate(${b.x.toFixed(1)} ${b.y.toFixed(1)}) scale(${(b.size * (0.5 + u * 1.3)).toFixed(2)})`);
+        b.el.setAttribute('opacity', (1 - u).toFixed(2));
+        return true;
+      });
+
+      // 5. Draw the machine and the background
+      const bob = pod ? Math.sin(st.clock * 4) * 5 : -Math.abs(Math.sin(st.x * 0.028)) * (st.y >= HANGAR_FLOOR ? 9 : 0);
+      const tilt = pod ? 8 * (st.vx / 620) + 5 * (st.vy / 560) : 5 * (st.vx / 520);
+      const broken = deathCutscenePhase !== null || reviveCutscenePhase !== null;
+      swarmMachine.setAttribute('visibility', broken || (st.safe > 0 && Math.floor(st.clock * 12) % 2) ? 'hidden' : 'visible');
+      swarmMachine.setAttribute('transform',
+        `translate(${st.x.toFixed(1)} ${(st.y + bob).toFixed(1)}) rotate(${tilt.toFixed(1)} 0 -70) scale(${pod ? 0.62 : 0.68})`);
+      if (!pod) {
+        swarmMachine.querySelector('.boost').style.display = st.jets ? '' : 'none';
+        swarmMachine.querySelector('.muzzle').setAttribute('visibility', st.muzzle > 0 ? 'inherit' : 'hidden');
+      }
+      if (pod) st.scroll += (st.phase === 'win' ? 700 : 330) * dt;
+      document.getElementById('swarmFar').setAttribute('transform', `translate(${(-(st.scroll * 0.4) % 400).toFixed(1)} 0)`);
+      document.getElementById('swarmTunnel').setAttribute('transform', `translate(${(-st.scroll % 800).toFixed(1)} 0)`);
+      document.getElementById('swarmHint').setAttribute('opacity', Math.max(0, Math.min(1, 7 - st.clock)).toFixed(2));
+
+      // The hidden figure rides along (needed for the shield, toasts and the last-life scene)
+      x = Math.max(1, Math.min(93, st.x / 16 - FIG_W * 0.5));
+      y = Math.max(0, Math.min(70, 90 - st.y / 9 + 3));
+      vy = 0;
+      if (!broken) figure.classList.add('hidden');
+    }
+
     // =========================================================================
     // LEVEL 13: VIRUS 3.0 — THE TRIANGLE DRAGON (last boss, wakes up in the campfire of Level 12)
     // - Repeats: spike rain -> fire breath -> low dive -> dives into the floor and is stuck = hit him
@@ -23480,7 +24502,7 @@
     // - Persistent SVG elements, only transforms change per frame
     // =========================================================================
     const DRAGON_MAX_HP = 9;
-    const DRAGON_SEG_GAP = 62; // distance between two body triangles
+    const DRAGON_SEG_GAP = 58; // distance between two body triangles
     const DRAGON_SPIKE_TOP = 22; // height (% above floor) of a spike you can stand on; a jump reaches about 28
     const DRAGON_FIRE_TOP = 9; // standing lower than this in the fire hurts
     const DRAGON_DIVE_Y = 738;
@@ -23515,61 +24537,19 @@
       return `${out}<polygon points="${P(pts)}" fill="none" stroke="currentColor" stroke-width="${strokeW}" stroke-linejoin="round"/>`;
     }
 
-    // A flat piece of armour: CSS "color" (gold, red when angry) darkened by `shade` 0..1
-    function dragonFacet(points, shade) {
-      return `<polygon points="${points}" fill="currentColor"/><polygon points="${points}" fill="#0b0503" fill-opacity="${shade}" stroke="#0b0503" stroke-width="2" stroke-linejoin="round"/>`;
-    }
-
-    // One of the 8 body plates: lit upper half, dark lower half with digits like Virus 3, and a back spike
-    function dragonPlateMarkup(k, digits) {
-      const q = (...list) => list.map(([a, b]) => `${(a * k).toFixed(1)},${(b * k).toFixed(1)}`).join(' ');
-      const digit = (n, a, b, size) => `<text class="dragon-digit" transform="translate(${(a * k).toFixed(1)} ${(b * k).toFixed(1)})" dy="${(size * k * 0.35).toFixed(1)}" font-size="${(size * k).toFixed(1)}" font-family="monospace" font-weight="900" text-anchor="middle" fill="currentColor">${n}</text>`;
-      return `${dragonFacet(q([-0.95, -1.35], [-0.2, -0.75], [0.45, -0.8]), 0.5)}${dragonFacet(q([-0.95, -1.35], [-0.55, -0.6], [-0.2, -0.75]), 0.75)}
-        ${dragonFacet(q([-1.2, 0], [0.62, -1], [0.62, 0]), 0.16)}
-        ${dragonFacet(q([-1.2, 0], [0.62, 0], [0.62, 1]), 0.86)}
-        ${dragonFacet(q([0.62, -1], [0.82, 0], [0.62, 0]), 0)}${dragonFacet(q([0.62, 1], [0.82, 0], [0.62, 0]), 0.45)}
-        <polygon points="${q([-1.2, 0], [0.62, -1], [0.82, 0], [0.62, 1])}" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
-        ${digit(5, 0.36, 0.42, 0.5)}${digits > 1 ? digit(0, -0.12, 0.24, 0.42) : ''}`;
-    }
-
-    function dragonWingMarkup(far) {
-      const skin = far ? 0.72 : 0.42;
-      const membrane = (pts) => `<polygon points="${pts}" fill="url(#dragonWingGrad)"/><polygon points="${pts}" fill="#120302" fill-opacity="${skin}"/>`;
-      const bone = (pts, w) => `<polyline points="${pts}" fill="none" stroke="#0b0503" stroke-width="${w + 5}" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${far ? 'stroke-opacity="0.55"' : ''}/>`;
-      return `${membrane('0,0 -28,-128 -205,-205 -150,-112')}${membrane('0,0 -28,-128 -150,-112 -238,-92 -140,-42')}${membrane('0,0 -28,-128 -140,-42 -190,2 -70,8')}
-        ${bone('-28,-128 -205,-205', 4)}${bone('-28,-128 -238,-92', 4)}${bone('-28,-128 -190,2', 4)}${bone('8,6 -28,-128', 9)}
-        ${dragonFacet('-28,-128 -8,-172 -44,-138', far ? 0.6 : 0.1)}`;
-    }
-
     function dragonHeadMarkup() {
-      const teeth = (list, dir) => list.map(([tx, ty, size]) => `<polygon points="${tx},${ty} ${tx + size * 0.8},${ty} ${tx + size * 0.55},${ty + size * dir}" fill="#fff7dc" stroke="#3b1a05" stroke-width="1.5"/>`).join('');
-      return `
-        <g class="dragon-far-horn">${dragonFacet('-34,-60 -8,-66 -62,-112', 0.72)}${dragonFacet('-34,-60 -62,-112 -142,-138', 0.8)}</g>
-        ${dragonFacet('-84,-22 -78,6 -168,-52', 0.35)}${dragonFacet('-86,2 -72,28 -160,14', 0.55)}${dragonFacet('-78,24 -50,40 -128,74', 0.7)}
-        <polygon points="-50,14 122,16 104,44 -44,46" fill="#3a0503"/>
-        <ellipse class="dragon-throat" cx="0" cy="26" rx="62" ry="24" fill="url(#dragonHotGrad)" opacity="0"/>
-        <g class="dragon-jaw">
-          ${teeth([[10, 28, 17], [38, 30, 15], [64, 32, 15], [88, 33, 19]], -1)}
-          ${dragonFacet('-66,22 16,26 -8,58 -44,50', 0.62)}${dragonFacet('16,26 116,32 104,46 40,56 -8,58', 0.78)}${dragonFacet('-8,58 40,56 -14,88', 0.5)}
-          <polyline points="-66,22 16,26 116,32 104,46 40,56 -8,58 -44,50 -66,22" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
-        </g>
-        ${teeth([[34, 12, 18], [60, 14, 15], [84, 16, 15], [108, 16, 23]], 1)}
-        ${dragonFacet('-92,-26 -40,-66 -18,-22 -30,34 -84,30', 0.6)}
-        ${dragonFacet('-40,-66 12,-58 20,-24 -18,-22', 0.12)}
-        ${dragonFacet('12,-58 66,-30 60,-12 20,-24', 0)}
-        ${dragonFacet('66,-30 128,-14 142,4 60,-12', 0.2)}
-        ${dragonFacet('-18,-22 20,-24 60,-12 142,4 138,18 34,16 -30,34', 0.74)}
-        ${dragonFacet('6,-60 74,-30 24,-34', 0.35)}
-        ${dragonFacet('66,-32 92,-46 88,-24', 0.1)}
-        <polygon points="116,-6 130,-2 120,4" fill="#0b0503"/>
-        <polyline points="-92,-26 -40,-66 12,-58 66,-30 128,-14 142,4 138,18 34,16 -30,34 -84,30 -92,-26" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
-        ${dragonFacet('-62,-50 -26,-66 -92,-112', 0.05)}${dragonFacet('-62,-50 -92,-112 -196,-126', 0.4)}
-        <text class="dragon-digit" transform="translate(-58 0)" dy="9" font-size="27" font-family="monospace" font-weight="900" text-anchor="middle" fill="currentColor">5</text>
-        <text class="dragon-digit" transform="translate(-28 12)" dy="7" font-size="20" font-family="monospace" font-weight="900" text-anchor="middle" fill="currentColor">0</text>
-        <polygon points="-8,-30 52,-16 14,-2" fill="#0b0503"/>
-        <ellipse class="dragon-eye" cx="22" cy="-15" rx="40" ry="24" fill="url(#dragonEyeGrad)"/>
-        <polygon class="dragon-eye" points="-2,-26 44,-15 14,-6" fill="#ff2a12"/><polygon class="dragon-eye" points="16,-21 24,-15 17,-9" fill="#fff6c8"/>
-        <path class="dragon-dizzy hidden" d="M 4 -28 L 32 -4 M 32 -28 L 4 -4" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>`;
+      const teeth = (list, dir) => list.map(([tx, ty]) => `<polygon points="${tx},${ty} ${tx + 21},${ty} ${tx + 11},${ty + 21 * dir}" fill="#fff7cc"/>`).join('');
+      return `<g transform="scale(0.8)">
+        ${dragonTriangleMarkup([[-175, -120], [-70, -62], [-28, -58]], 4)}
+        ${dragonTriangleMarkup([[-190, -55], [-85, -42], [-80, 0]], 4)}
+        ${dragonTriangleMarkup([[-165, 45], [-80, 5], [-62, 45]], 4)}
+        <g class="dragon-jaw">${dragonTriangleMarkup([[96, 30], [-72, 12], [-52, 66]], 4)}${teeth([[-5, 22], [28, 25], [58, 28]], -1)}</g>
+        ${dragonTriangleMarkup([[132, 14], [-78, -72], [-92, 32]], 5, 5)}
+        ${teeth([[8, 19], [42, 17], [76, 15], [103, 13]], 1)}
+        <polygon class="dragon-eye" points="-22,-40 38,-14 -6,-8" fill="#ff1a1a" stroke="#ffffff" stroke-width="2.5"/>
+        <polygon class="dragon-eye" points="4,-28 14,-15 5,-12" fill="#ffffff"/>
+        <path class="dragon-dizzy hidden" d="M -14 -38 L 20 -8 M 20 -38 L -14 -8" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+      </g>`;
     }
 
     function dragonSvgElement(parent, markup) {
@@ -23597,15 +24577,13 @@
         renderInventoryUI();
       }
 
-      // Back to front: far wing, glowing body, tail blade, 8 plates (tail first), near wing, head
-      const farWing = dragonSvgElement(dragonBodyGroup, dragonWingMarkup(true));
-      const skin = dragonSvgElement(dragonBodyGroup,
-        '<polygon class="dragon-skin" fill="#2a0a04" stroke="#070302" stroke-width="7" stroke-linejoin="round"/><polyline class="dragon-core" fill="none" stroke="#ff6a00" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity="0.9"/>');
-      const tail = dragonSvgElement(dragonBodyGroup,
-        `${dragonFacet('26,0 -14,-30 -92,0', 0.1)}${dragonFacet('26,0 -14,30 -92,0', 0.6)}<polygon points="26,0 -14,-30 -92,0 -14,30" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>`);
       const segs = [];
-      for (let i = DRAGON_MAX_HP - 2; i >= 0; i--) segs[i] = dragonSvgElement(dragonBodyGroup, dragonPlateMarkup(54 - i * 3.4, i < 6 ? 2 : 1));
-      const nearWing = dragonSvgElement(dragonBodyGroup, dragonWingMarkup(false));
+      for (let i = DRAGON_MAX_HP - 2; i >= 0; i--) { // tail first, so the front triangles are drawn on top
+        const k = 50 - i * 3.2;
+        segs[i] = dragonSvgElement(dragonBodyGroup,
+          dragonTriangleMarkup([[-k * 0.35, -k * 1.5], [-k * 0.55, -k * 0.6], [k * 0.3, -k * 0.7]], 3) +
+          dragonTriangleMarkup([[-k * 1.15, 0], [k * 0.72, -k], [k * 0.72, k]], 4, k > 36 ? 5 : 3));
+      }
       const headEl = dragonSvgElement(dragonBodyGroup, dragonHeadMarkup());
       const fire = [];
       for (let i = 0; i < DRAGON_FIRE_CELLS; i++) {
@@ -23636,13 +24614,6 @@
         segs,
         headEl,
         jawEl: headEl.querySelector('.dragon-jaw'),
-        throatEl: headEl.querySelector('.dragon-throat'),
-        farWing,
-        nearWing,
-        tail,
-        skinEl: skin.querySelector('.dragon-skin'),
-        coreEl: skin.querySelector('.dragon-core'),
-        wingOpen: 1, // 1 = spread, 0 = folded
         digitEls: [...segs, headEl].map((g) => [...g.querySelectorAll('.dragon-digit')]),
         fire,
         lastDraw: -1,
@@ -23698,7 +24669,7 @@
     // Puts the whole dragon on a straight line (only used while he is outside the screen)
     function placeDragonOnLine(headX, headY, dirX, dirY) {
       const len = Math.hypot(dirX, dirY);
-      const back = DRAGON_SEG_GAP * DRAGON_MAX_HP + 220;
+      const back = DRAGON_SEG_GAP * DRAGON_MAX_HP + 60;
       dragonState.trail = [
         { x: headX - (dirX / len) * back, y: headY - (dirY / len) * back },
         { x: headX, y: headY },
@@ -23734,32 +24705,31 @@
       return true;
     }
 
-    // Points on the body at the given distances behind the head (ascending); null = not out of the fan yet
-    function dragonPointsAt(distances) {
-      const { trail } = dragonState;
+    // Positions of the body triangles, front to back; null = not out of the fan yet
+    function dragonBodyPoints() {
+      const { trail, segs } = dragonState;
+      const out = [];
+      let need = 66; // the first triangle sits behind the head
       let walked = 0;
       let i = trail.length - 1;
-      return distances.map((need) => {
-        while (i > 0) {
-          const a = trail[i];
-          const b = trail[i - 1];
-          const len = Math.hypot(a.x - b.x, a.y - b.y);
-          if (len > 0 && walked + len >= need) {
-            const u = (need - walked) / len;
-            return { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u, angle: (Math.atan2(a.y - b.y, a.x - b.x) * 180) / Math.PI };
-          }
+      while (out.length < segs.length) {
+        if (i <= 0) {
+          out.push(null);
+          continue;
+        }
+        const a = trail[i];
+        const b = trail[i - 1];
+        const len = Math.hypot(a.x - b.x, a.y - b.y);
+        if (walked + len >= need && len > 0) {
+          const u = (need - walked) / len;
+          out.push({ x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u, angle: (Math.atan2(a.y - b.y, a.x - b.x) * 180) / Math.PI });
+          need += DRAGON_SEG_GAP;
+        } else {
           walked += len;
           i -= 1;
         }
-        return null;
-      });
-    }
-
-    const dragonSegDistance = (i) => 104 + i * DRAGON_SEG_GAP; // the first triangle sits behind the head
-
-    // Positions of the body triangles, front to back
-    function dragonBodyPoints() {
-      return dragonPointsAt(dragonState.segs.map((_, i) => dragonSegDistance(i)));
+      }
+      return out;
     }
 
     // ---- Attacks ----
@@ -23777,18 +24747,18 @@
       if (name === 'rain') {
         st.side = x + FIG_W * 0.5 < 50 ? 1 : -1; // fire will come from the far side
         const loop = [[h.x, h.y]];
-        const start = Math.atan2((h.y - 265) / 100, (h.x - 800) / 480);
+        const start = Math.atan2((h.y - 235) / 110, (h.x - 800) / 480);
         const dir = h.x > 800 ? -1 : 1;
         for (let i = 1; i <= (st.rest ? 15 : 10); i++) {
           const ang = start + dir * (i / 8) * Math.PI * 2;
-          loop.push([800 + Math.cos(ang) * 480, 265 + Math.sin(ang) * 100]);
+          loop.push([800 + Math.cos(ang) * 480, 235 + Math.sin(ang) * 110]);
         }
         setDragonPath(loop, 640 * speedUp);
         dropDragonSpikes(tune, st.rest || 0);
         st.rest = 0;
         sfx('roar');
       } else if (name === 'toFire') {
-        setDragonPath([[h.x, h.y], [mirror(1330), 210], [mirror(1690), 330], [mirror(1760), 620], [mirror(1640), 712], [mirror(1475), 722]], 1000 * speedUp);
+        setDragonPath([[h.x, h.y], [mirror(1330), 210], [mirror(1690), 330], [mirror(1760), 620], [mirror(1640), 735], [mirror(1475), 742]], 1000 * speedUp);
       } else if (name === 'charge') {
         sfx('laserCharge');
       } else if (name === 'burn') {
@@ -23810,8 +24780,8 @@
       } else if (name === 'slam') {
         const tx = dragonSvgX(st.targetX);
         const from = [tx + (st.targetX > 50 ? -360 : 360), -260];
-        placeDragonOnLine(from[0], from[1], tx - from[0], 712 - from[1]);
-        setDragonPath([from, [tx, 712]], 1750);
+        placeDragonOnLine(from[0], from[1], tx - from[0], 725 - from[1]);
+        setDragonPath([from, [tx, 725]], 1750);
       } else if (name === 'stuck') {
         st.hitsThisStuck = 0;
         lvl13ShakeTimer = 0.45;
@@ -23910,7 +24880,7 @@
     // Stuck: head + the body triangles close to the floor can be hit
     function dragonTargets() {
       const h = dragonHead();
-      return [{ x: h.x, y: h.y, r: 84 }, ...dragonBodyPoints().filter(Boolean).slice(0, 4).map((p) => ({ x: p.x, y: p.y, r: 44 }))]
+      return [{ x: h.x, y: h.y, r: 72 }, ...dragonBodyPoints().filter(Boolean).slice(0, 4).map((p) => ({ x: p.x, y: p.y, r: 44 }))]
         .map((p) => ({ x: p.x / 16, y: (810 - p.y) / 9, rx: p.r / 16, ry: p.r / 9 }));
     }
 
@@ -23989,7 +24959,7 @@
       } else if (st.phase === 'toFire') {
         if (moveDragon(mdt)) setDragonPhase('charge');
       } else if (st.phase === 'charge') {
-        jawWant = 16;
+        jawWant = 30;
         // Blinking floor = this will burn
         if (!st.fireWarnEl || !st.fireWarnEl.isConnected) {
           st.fireWarnEl = dragonSvgElement(dragonWarnGroup, '<rect x="0" y="796" width="1600" height="16" fill="#ff5a00"/>');
@@ -24000,7 +24970,7 @@
           setDragonPhase('burn');
         }
       } else if (st.phase === 'burn') {
-        jawWant = 19;
+        jawWant = 34;
         st.fireReach = st.t < 0.55 ? st.t / 0.55 : 1;
         if (st.t >= 0.55 + tune.burn) {
           st.fireReach = 0;
@@ -24091,8 +25061,6 @@
         st.angle += (((want - st.angle + 540) % 360) - 180) * Math.min(1, dt * 10);
       }
       st.jaw += (jawWant - st.jaw) * Math.min(1, dt * 12);
-      const wingWant = ['dive', 'slam', 'stuck', 'dying'].includes(st.phase) ? 0 : st.phase === 'charge' || st.phase === 'burn' ? 0.6 : 1;
-      st.wingOpen += (wingWant - st.wingOpen) * Math.min(1, dt * 8);
 
       // 2. Spikes: red mark -> fall -> stay as a platform -> crumble before the dive
       for (const s of st.spikes) {
@@ -24144,10 +25112,10 @@
       const st = dragonState;
       if (st.phase !== 'exit') {
         const wobble = st.phase === 'stuck' || st.phase === 'dying' ? Math.sin(time * 34) * 4 : 0;
-        const place = (el, digits, px, py, angle) => {
+        const place = (el, digits, px, py, angle, keepFlip) => {
           const c = Math.cos((angle * Math.PI) / 180);
           // Turn upside down only when he clearly faces the other way (no flicker while flying straight up)
-          if (Math.abs(c) > 0.15) el.dragonFlip = c < 0 ? -1 : 1;
+          if (!keepFlip && Math.abs(c) > 0.15) el.dragonFlip = c < 0 ? -1 : 1;
           const flip = el.dragonFlip || 1;
           el.setAttribute('transform', `translate(${(px + wobble).toFixed(1)} ${py.toFixed(1)}) rotate(${angle.toFixed(1)}) scale(1 ${flip})`);
           if (el.dragonDigitFlip !== flip) { // mirrored digits would be unreadable
@@ -24165,43 +25133,10 @@
           el.setAttribute('visibility', p ? 'visible' : 'hidden');
           if (p) place(el, st.digitEls[i], p.x, p.y, p.angle);
         });
-        // Skin and glowing core between the plates
-        const tailAt = st.segs.length ? dragonSegDistance(st.segs.length - 1) + 40 : 0;
-        const steps = [];
-        for (let d = 20; d <= tailAt; d += 22) steps.push(d);
-        const line = dragonPointsAt(steps).filter(Boolean);
-        const upper = [];
-        const lower = [];
-        line.forEach((p, i) => {
-          const w = 34 - 24 * ((i * 22) / 560);
-          const nx = -Math.sin((p.angle * Math.PI) / 180) * w;
-          const ny = Math.cos((p.angle * Math.PI) / 180) * w;
-          upper.push(`${(p.x + wobble + nx).toFixed(1)},${(p.y + ny).toFixed(1)}`);
-          lower.push(`${(p.x + wobble - nx).toFixed(1)},${(p.y - ny).toFixed(1)}`);
-        });
-        st.skinEl.setAttribute('points', upper.concat(lower.reverse()).join(' '));
-        st.coreEl.setAttribute('points', line.map((p) => `${(p.x + wobble).toFixed(1)},${p.y.toFixed(1)}`).join(' '));
-        st.coreEl.setAttribute('opacity', (0.65 + 0.3 * Math.sin(time * 7)).toFixed(2));
-
-        const [tailPoint, wingPoint] = [st.segs.length ? dragonPointsAt([tailAt + 16])[0] : null, st.segs.length > 1 ? dragonPointsAt([dragonSegDistance(0) + 34])[0] : null];
-        st.tail.setAttribute('visibility', tailPoint ? 'visible' : 'hidden');
-        if (tailPoint) place(st.tail, [], tailPoint.x, tailPoint.y, tailPoint.angle + Math.sin(time * 5) * 10);
-        // Wings flap while he flies, fold back in a dive, hang down when he is stuck
-        const flap = Math.sin(time * 8.5);
-        [st.farWing, st.nearWing].forEach((wing, i) => {
-          wing.setAttribute('visibility', wingPoint ? 'visible' : 'hidden');
-          if (!wingPoint) return;
-          place(wing, [], wingPoint.x + (i ? 0 : 16), wingPoint.y, wingPoint.angle);
-          const beat = 0.62 + 0.38 * (i ? flap : Math.sin(time * 8.5 - 0.5));
-          const tall = (0.16 + (beat - 0.16) * st.wingOpen) * (i ? 1 : 0.92);
-          wing.setAttribute('transform', `${wing.getAttribute('transform')} rotate(${((1 - st.wingOpen) * -8).toFixed(1)}) scale(1 ${tall.toFixed(3)})`);
-        });
-
         const hover = st.phase === 'charge' || st.phase === 'burn' ? Math.sin(time * 9) * 4 : 0;
         place(st.headEl, st.digitEls[st.segs.length], h.x, h.y + hover, st.angle);
         st.headEl.setAttribute('visibility', st.phase === 'intro' && !st.introStarted ? 'hidden' : 'visible');
-        st.jawEl.setAttribute('transform', `rotate(${st.jaw.toFixed(1)} -58 24)`);
-        st.throatEl.setAttribute('opacity', st.phase === 'charge' ? Math.min(1, st.t).toFixed(2) : st.phase === 'burn' ? '1' : '0');
+        st.jawEl.setAttribute('transform', `rotate(${st.jaw.toFixed(1)} -60 20)`);
         const dizzy = st.phase === 'stuck' || st.phase === 'dying';
         if (st.dizzyShown !== dizzy) {
           st.dizzyShown = dizzy;
@@ -24918,6 +25853,15 @@
         gotIt: 'GOT IT [SPACE]',
         letsPlay: "LET'S PLAY!",
         jumpIn: 'JUMP IN',
+        machineTitle: 'CHOOSE YOUR MACHINE',
+        swarmTitle: 'VIRUS SWARM',
+        swarmPodHint: 'W A S D = FLY · HOLD MOUSE OR SPACE = SHOOT',
+        swarmSuitHint: 'A / D = WALK · HOLD W = JETS · HOLD MOUSE OR SPACE = SHOOT',
+        machineHint: 'A / D = CHOOSE · SPACE = TAKE IT',
+        podName: 'BUBBLE SHIP',
+        podText: 'Small, round and no wings. But it can fly!',
+        suitName: 'ROBOT SUIT',
+        suitText: 'Big and strong, with guns on both sides.',
         give: 'GIVE',
         take: 'TAKE',
         back: 'BACK',
@@ -25030,6 +25974,15 @@
         gotIt: '知道了 [SPACE]',
         letsPlay: '开始玩！',
         jumpIn: '跳进去！',
+        machineTitle: '选择你的机器',
+        swarmTitle: '病毒大军',
+        swarmPodHint: 'W A S D = 飞行 · 按住鼠标或空格 = 射击',
+        swarmSuitHint: 'A / D = 走路 · 按住 W = 喷气 · 按住鼠标或空格 = 射击',
+        machineHint: 'A / D = 选择 · 空格 = 拿走',
+        podName: '泡泡飞船',
+        podText: '又小又圆，没有翅膀，但是会飞！',
+        suitName: '机器人战甲',
+        suitText: '又大又强，两边都有大炮。',
         give: '赠送',
         take: '接收',
         back: '返回',
@@ -25142,6 +26095,15 @@
         gotIt: 'ENTENDIDO [SPACE]',
         letsPlay: '¡A JUGAR!',
         jumpIn: '¡SALTA DENTRO!',
+        machineTitle: 'ELIGE TU MÁQUINA',
+        swarmTitle: 'ENJAMBRE DE VIRUS',
+        swarmPodHint: 'W A S D = VOLAR · MANTÉN RATÓN O ESPACIO = DISPARAR',
+        swarmSuitHint: 'A / D = ANDAR · MANTÉN W = PROPULSORES · MANTÉN RATÓN O ESPACIO = DISPARAR',
+        machineHint: 'A / D = ELEGIR · ESPACIO = TOMAR',
+        podName: 'NAVE BURBUJA',
+        podText: 'Pequeña, redonda y sin alas. ¡Pero vuela!',
+        suitName: 'TRAJE ROBOT',
+        suitText: 'Grande y fuerte, con cañones a los lados.',
         give: 'DAR',
         take: 'RECIBIR',
         back: 'ATRÁS',
@@ -25254,6 +26216,15 @@
         gotIt: 'VERSTANDEN [SPACE]',
         letsPlay: 'LOS GEHT’S!',
         jumpIn: 'SPRING REIN!',
+        machineTitle: 'WÄHLE DEINE MASCHINE',
+        swarmTitle: 'VIRENSCHWARM',
+        swarmPodHint: 'W A S D = FLIEGEN · MAUS ODER LEERTASTE HALTEN = SCHIESSEN',
+        swarmSuitHint: 'A / D = GEHEN · W HALTEN = DÜSEN · MAUS ODER LEERTASTE HALTEN = SCHIESSEN',
+        machineHint: 'A / D = WÄHLEN · LEERTASTE = NEHMEN',
+        podName: 'BLASENSCHIFF',
+        podText: 'Klein, rund und ohne Flügel. Aber es fliegt!',
+        suitName: 'ROBOTERANZUG',
+        suitText: 'Groß und stark, mit Kanonen an beiden Seiten.',
         give: 'GEBEN',
         take: 'NEHMEN',
         back: 'ZURÜCK',
@@ -25366,6 +26337,15 @@
         gotIt: 'ROZUMÍM [SPACE]',
         letsPlay: 'JDE SE HRÁT!',
         jumpIn: 'SKOČ DOVNITŘ!',
+        machineTitle: 'VYBER SI STROJ',
+        swarmTitle: 'HEJNO VIRŮ',
+        swarmPodHint: 'W A S D = LETÍŠ · DRŽ MYŠ NEBO MEZERNÍK = STŘÍLÍŠ',
+        swarmSuitHint: 'A / D = CHŮZE · DRŽ W = TRYSKY · DRŽ MYŠ NEBO MEZERNÍK = STŘÍLÍŠ',
+        machineHint: 'A / D = VÝBĚR · MEZERNÍK = BERU',
+        podName: 'BUBLINOLET',
+        podText: 'Malý, kulatý a bez křídel. Ale umí létat!',
+        suitName: 'ROBOTICKÝ OBLEK',
+        suitText: 'Velký a silný, se střílnami po stranách.',
         give: 'DÁT',
         take: 'VZÍT',
         back: 'ZPĚT',
@@ -25516,6 +26496,8 @@
         LEVEL_HINTS[13].subtitle = t.lvl13Subtitle;
         LEVEL_HINTS[13].body = t.lvl13Body;
       }
+      applyHangarLanguage();
+      applySwarmLanguage();
 
       applyEightBitMode();
       applySisterMode();
@@ -25612,7 +26594,7 @@
         Object.keys(saved).forEach((b) => {
           if (Array.isArray(saved[b])) {
             // Full-game times from before Level 13 existed (no `levels`) can't be compared with the longer game
-            speedrunScores[b] = saved[b].filter((s) => s && Number.isFinite(s.ms) && (b !== 'full' || s.levels === MAX_LEVEL));
+            speedrunScores[b] = saved[b].filter((s) => s && Number.isFinite(s.ms) && (b !== 'full' || s.levels === SPEEDRUN_LAST_LEVEL));
           }
         });
       }
@@ -25632,7 +26614,7 @@
       const entry = {
         name: savedSpeedrunName() || 'PLAYER',
         ms: Math.round(ms),
-        levels: MAX_LEVEL,
+        levels: SPEEDRUN_LAST_LEVEL,
         date: new Date().toISOString().slice(0, 10),
         version: typeof GAME_VERSION === 'string' ? GAME_VERSION.split(' ')[0] : '',
       };
@@ -25650,7 +26632,7 @@
     }
 
     // ---- Menu (on the Home Screen) ----
-    for (let lvl = 1; lvl <= MAX_LEVEL; lvl++) {
+    for (let lvl = 1; lvl <= SPEEDRUN_LAST_LEVEL; lvl++) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'speedrun-pick py-1.5 text-sm';
@@ -25790,7 +26772,7 @@
 
     // Called when a level is beaten. True = that was the finish line, so don't load the next level.
     function finishSpeedrunIfLastLevel() {
-      if (!speedrunActive || (speedrunBoard === 'full' && currentLevel < MAX_LEVEL)) return false;
+      if (!speedrunActive || (speedrunBoard === 'full' && currentLevel < SPEEDRUN_LAST_LEVEL)) return false;
       tickSpeedrunClock(performance.now());
       speedrunLastOutcome = { won: true, level: currentLevel, ...addSpeedrunScore(speedrunBoard, speedrunMs) };
       endSpeedrun();
@@ -25964,6 +26946,8 @@
           giveTakeModalOpen ||
           christmasMonitorOpen ||
           levelHintMonitorOpen ||
+          machineChooserOpen ||
+          dragonWarpActive ||
           (usbPocketOpen && !isDraggingWhiteUsb);
         const v = menuOpen ? 'hidden' : '';
         if (hud.style.visibility !== v) hud.style.visibility = v;
@@ -25982,7 +26966,7 @@
       const TRACK_FOR_LEVEL = {
         1: 'circuit', 2: 'circuit', 3: 'circuit', 4: 'circuit',
         5: 'overclock', 6: 'overclock', 7: 'overclock', 8: 'overclock', 9: 'overclock',
-        10: 'signal', 11: 'signal', 12: 'embers', 13: 'dragon',
+        10: 'signal', 11: 'signal', 12: 'embers', 13: 'dragon', 14: 'home', 15: 'overclock',
       };
       const trackForLevel = (lvl) => TRACK_FOR_LEVEL[lvl] || 'circuit';
 
@@ -26718,6 +27702,7 @@
             hackingBoardOpen ||
             giveTakeModalOpen ||
             christmasMonitorOpen ||
+            machineChooserOpen ||
             isGameOver ||
             usbPocketOpen ||
             hudMode
@@ -26735,7 +27720,7 @@
       function hudRealMenuOpen() {
         return Boolean(
           isOnHomeScreen || pauseMenuOpen || guideModalOpen || questShopModalOpen || chestModalOpen ||
-            hackingBoardOpen || giveTakeModalOpen || christmasMonitorOpen || isGameOver
+            hackingBoardOpen || giveTakeModalOpen || christmasMonitorOpen || machineChooserOpen || isGameOver
         );
       }
       function cursorToElement(el) {
@@ -27448,7 +28433,7 @@
             setKey('KeyA', 'a', left && !right);
             setKey('KeyD', 'd', right && !left);
             // W = jump (A button); on Level 12 the stick/D-pad up also moves up
-            setKey('KeyW', 'w', down(BTN.A) || (level12 && stickUp));
+            setKey('KeyW', 'w', down(BTN.A) || ((level12 || currentLevel === 15) && stickUp));
             setKey('KeyS', 's', stickDown);
             // Nintendo X (top) also rips the USB-C when you touch it (same as a click)
             const topRips = nintendo && typeof isPlayerTouchingUnrippedUsbc === 'function' && isPlayerTouchingUnrippedUsbc();
