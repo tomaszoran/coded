@@ -8627,7 +8627,7 @@
       });
     }
 
-    function showWorldFloatingToast(text, colorHex, wx, wy) {
+    function showWorldFloatingToast(text, colorHex, wx, wy, holdSeconds = 0) {
       if (!coinPopupsContainer) return;
       const pop = document.createElement('div');
       pop.className = 'absolute font-mono font-black text-[10px] sm:text-xs -translate-x-1/2 pointer-events-none whitespace-nowrap px-1.5 py-0.5 rounded bg-black/75 border';
@@ -8639,11 +8639,13 @@
       pop.style.transition = 'transform 1.15s ease-out, opacity 1.15s ease-out';
       pop.textContent = text;
       coinPopupsContainer.appendChild(pop);
-      requestAnimationFrame(() => {
-        pop.style.transform = 'translate(-50%, -26px)';
-        pop.style.opacity = '0';
-      });
-      setTimeout(() => pop.remove(), 1200);
+      setTimeout(() => {
+        requestAnimationFrame(() => {
+          pop.style.transform = 'translate(-50%, -26px)';
+          pop.style.opacity = '0';
+        });
+        setTimeout(() => pop.remove(), 1200);
+      }, holdSeconds * 1000);
     }
 
     function playPresentCollectSound() {
@@ -9210,6 +9212,23 @@
     let bossPartsExploded = { leftFoot: false, rightFoot: false, leftHand: false, rightHand: false, head: false };
     let bossLaserState = null; // null | { partName, phase: 'charge' | 'stretch' | 'sweep' | 'explode', timer, laserTipX, startX, startY, beamY, hitPlayerThisLaser }
     let bossPlayerHitsCount = 0;
+    // VIRUS 2.0 tuning (v1.13). It speeds up as the fight goes on, but it is still the first boss:
+    // every attack keeps its warning. Sister Mode keeps the original, easier numbers.
+    const BOSS_TUNING_HARD = {
+      runnerSpeeds: [40, 42, 44, 47, 50], runnerPause: 0.45, extraCubes: true,
+      sweepSeconds: [1.15, 1.05, 0.96, 0.88, 0.8], laserPause: 0.4, chargeSpeed: 27, redCubeSpeed: 21, laserFromY: 2,
+    };
+    const BOSS_TUNING_EASY = {
+      runnerSpeeds: [38], runnerPause: 0.75, extraCubes: false,
+      sweepSeconds: [1.15], laserPause: 0.55, chargeSpeed: 23, redCubeSpeed: 18, laserFromY: 6,
+    };
+    const bossTuning = () => (sisterModeEnabled ? BOSS_TUNING_EASY : BOSS_TUNING_HARD);
+    const bossStep = (list, i) => list[Math.max(0, Math.min(list.length - 1, i))];
+    // 5 cubes first, then one more after the 2nd and after the 4th laser
+    function bossRunnerTotal() {
+      if (!bossTuning().extraCubes || bossLaserState) return 5;
+      return 5 + (bossCurrentLaserPartIdx >= 2 ? 1 : 0) + (bossCurrentLaserPartIdx >= 4 ? 1 : 0);
+    }
     let bossChargingPlayer = false;
     let bossTossPhase = null; // null | 'tossing' | 'wall_slide'
     let bossTossTimer = 0;
@@ -14515,7 +14534,7 @@
       }
       if (bossActiveRunner === runner) {
         bossActiveRunner = null;
-        bossRunnerCooldown = 0.75;
+        bossRunnerCooldown = bossTuning().runnerPause;
       }
     }
 
@@ -19315,7 +19334,7 @@
             // He runs towards you! If he hits you, he takes ALL your lives — you need to hit him on time!
             if (bossChargingPlayer) {
               const dirToPlayer = figCenterXNow >= bossX ? 1 : -1;
-              bossX = Math.max(8, Math.min(92, bossX + dirToPlayer * 23 * dt));
+              bossX = Math.max(8, Math.min(92, bossX + dirToPlayer * bossTuning().chargeSpeed * dt));
               const stompBob = Math.abs(Math.sin(now * 0.016)) * -6;
               cubeBossMonster.style.left = `${bossX}%`;
               cubeBossMonster.style.bottom = '10%';
@@ -19337,8 +19356,8 @@
 
               // Attack Phase 1: Sends 5 Runner Cubes one by one (normal size w-[10.4%], 2 lives each, moving around from X:10 to X:60)!
               // When he throws cubes, he JERKS his left hand, and the cube FALLS OUT of his left hand (while his left hand still looks the same)!
-              if (bossRunnersSent < 5 || bossActiveRunner !== null) {
-                if (!bossActiveRunner && bossRunnersSent < 5) {
+              if (bossRunnersSent < bossRunnerTotal() || bossActiveRunner !== null) {
+                if (!bossActiveRunner && bossRunnersSent < bossRunnerTotal()) {
                   bossRunnerCooldown -= dt;
                   if (bossRunnerCooldown <= 0) {
                     bossRunnersSent += 1;
@@ -19387,7 +19406,7 @@
 
                 if (bossActiveRunner) {
                   const r = bossActiveRunner;
-                  const runnerSpeed = 38;
+                  const runnerSpeed = bossStep(bossTuning().runnerSpeeds, bossRunnersSent - 1);
                   if (r.y === 0 && r.vy <= 0) {
                     const dx = r.dir * runnerSpeed * dt;
                     r.x += dx;
@@ -19486,6 +19505,10 @@
                       bossCurrentLaserPartIdx += 1;
                       setBossPartDigitsColor(partName, '#ff1a1a', '#ff1a1a');
                       const rightHandCoords = getBossPartWorldCoords('rightHand');
+                      if (bossCurrentLaserPartIdx === 1) {
+                        const t = GAME_TRANSLATIONS[currentLanguage] || GAME_TRANSLATIONS.en;
+                        showWorldFloatingToast(t.bossLaserHint, '#ffe600', 34, 34, 2);
+                      }
                       bossLaserState = {
                         partName,
                         phase: 'charge',
@@ -19505,6 +19528,7 @@
                   const rightHandCoords = getBossPartWorldCoords('rightHand');
                   ls.startX = rightHandCoords.x;
                   ls.startY = rightHandCoords.y;
+                  const sweepSeconds = bossStep(bossTuning().sweepSeconds, bossCurrentLaserPartIdx - 1);
                   const startSvgX = ls.startX * 10;
                   const startSvgY = (90 - ls.startY) * 5.625;
 
@@ -19526,8 +19550,10 @@
                   } else if (ls.phase === 'stretch' || ls.phase === 'sweep') {
                     if (ls.phase === 'stretch') {
                       // 1) Normal straight laser beam fires directly from his right hand toward X:0, Y:80 (10% above floor)!
-                      ls.beamY = 10.0;
+                      // The beam grows along one straight line, so crouching close to the boss gets you under it (v1.13)
+                      const fromY = bossTuning().laserFromY;
                       ls.laserTipX = Math.max(0, ls.laserTipX - 155 * dt);
+                      ls.beamY = ls.startY + (fromY - ls.startY) * ((ls.startX - ls.laserTipX) / ls.startX);
                       if (ls.laserTipX <= 0) {
                         ls.laserTipX = 0;
                         ls.phase = 'sweep';
@@ -19535,8 +19561,9 @@
                       }
                     } else if (ls.phase === 'sweep') {
                       // 2) Normal straight laser beam from his right hand sweeps its target end from Y:80 (10% above floor) up to Y:20 (70% above floor)!
-                      const sweepProgress = Math.min(1, ls.timer / 1.15);
-                      ls.beamY = 10.0 + sweepProgress * 60.0;
+                      const sweepProgress = Math.min(1, ls.timer / sweepSeconds);
+                      const fromY = bossTuning().laserFromY;
+                      ls.beamY = fromY + sweepProgress * (70.0 - fromY);
                     }
 
                     // Helper: height of the normal straight laser line at any world X between effectiveTipX and ls.startX
@@ -19595,7 +19622,7 @@
 
                     // After sweeping from Y:80 to Y:20, disappears and that part explodes:
                     // Each foot and hand explosion takes 20% of his lives; head explosion takes 10%!
-                    if (ls.phase === 'sweep' && ls.timer >= 1.25) {
+                    if (ls.phase === 'sweep' && ls.timer >= sweepSeconds + 0.1) {
                       ls.phase = 'explode';
                       ls.timer = 0;
                       bossPartsExploded[ls.partName] = true;
@@ -19627,7 +19654,8 @@
                     if (ls.timer >= 0.38) {
                       bossAttackFxContainer.innerHTML = '';
                       bossLaserState = null;
-                      bossRunnerCooldown = 0.55;
+                      // Before an extra cube there is time to step back from under his hand
+                      bossRunnerCooldown = bossRunnersSent < bossRunnerTotal() ? 0.9 : bossTuning().laserPause;
                       if (bossCurrentLaserPartIdx >= BOSS_PART_ORDER.length) {
                         bossHp = 5;
                         updateBossHealthBarUI();
@@ -19750,8 +19778,8 @@
               });
             }
           } else if (bossDyingPhase === 'post_death_cubes') {
-            // The 5 non-transparent normal cubes go 2x slower (speed 18 vs normal 36) toward the player!
-            const slowCubeSpeed = 18;
+            // The 5 non-transparent normal cubes go slower than a normal cube (36) toward the player!
+            const slowCubeSpeed = bossTuning().redCubeSpeed;
             for (let i = 0; i < bossPostDeathCubes.length; i++) {
               const c = bossPostDeathCubes[i];
               if (!c.alive) continue;
@@ -23810,6 +23838,7 @@
         eightBitOff: '8-BIT: OFF',
         sisterMode: 'Sister Mode',
         musicVolume: 'MUSIC',
+        bossLaserHint: 'LASER! CROUCH CLOSE TO THE BOSS!',
         sfxVolume: 'SOUNDS',
         language: 'Language',
         selectLang: 'SELECT LANGUAGE',
@@ -23896,6 +23925,7 @@
         eightBitOff: '8位模式: 关',
         sisterMode: '妹妹模式',
         musicVolume: '音乐',
+        bossLaserHint: '激光！靠近首领并蹲下！',
         sfxVolume: '音效',
         language: '语言',
         selectLang: '选择语言',
@@ -23982,6 +24012,7 @@
         eightBitOff: '8-BIT: NO',
         sisterMode: 'Modo Hermana',
         musicVolume: 'MÚSICA',
+        bossLaserHint: '¡LÁSER! ¡AGÁCHATE CERCA DEL JEFE!',
         sfxVolume: 'SONIDOS',
         language: 'Idioma',
         selectLang: 'SELECCIONAR IDIOMA',
@@ -24068,6 +24099,7 @@
         eightBitOff: '8-BIT: AUS',
         sisterMode: 'Schwester-Modus',
         musicVolume: 'MUSIK',
+        bossLaserHint: 'LASER! DUCK DICH NAH AM BOSS!',
         sfxVolume: 'SOUNDS',
         language: 'Sprache',
         selectLang: 'SPRACHE WÄHLEN',
@@ -24154,6 +24186,7 @@
         eightBitOff: '8-BIT: VYP',
         sisterMode: 'Sestra mód',
         musicVolume: 'HUDBA',
+        bossLaserHint: 'LASER! PŘIKRČ SE BLÍZKO BOSSE!',
         sfxVolume: 'ZVUKY',
         language: 'Jazyk',
         selectLang: 'VYBRAT JAZYK',
@@ -24382,7 +24415,7 @@
     // version the browser is showing (helps rule out an old cached copy).
     // Update GAME_VERSION with every release / test build.
     // =====================================================================
-    const GAME_VERSION = 'v1.12 · build 2026-12-28';
+    const GAME_VERSION = 'v1.13 · build 2026-12-28';
     (() => {
       const host = document.getElementById('place') || document.body;
       const el = document.createElement('div');
