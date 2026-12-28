@@ -15225,6 +15225,11 @@
       invulnTimer = 1.6;
       applyGuySkinAndDigits();
       updateCoinsUI();
+      // Level 12: a revive relights a burned-out campfire (the remaining monsters stay)
+      if (currentLevel === 12 && lvl12State && lvl12State.campfireHp <= 0) {
+        lvl12State.campfireHp = 20;
+        updateLvl12HudBars();
+      }
 
       x = respawnX;
       y = respawnY;
@@ -23026,7 +23031,7 @@
           }
           updateLvl12HudBars();
           if (st.campfireHp <= 0) {
-            triggerGameOver();
+            triggerScreenShutdown(); // the fire went out: game over
             return;
           }
           continue;
