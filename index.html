@@ -587,6 +587,20 @@
     .camp-flame-2 { transform-box: fill-box; transform-origin: center bottom; animation: campFlameMed 0.34s ease-in-out infinite; }
     .camp-flame-3 { transform-box: fill-box; transform-origin: center bottom; animation: campFlameSmall 0.28s ease-in-out infinite; }
 
+    /* Speedrun menu: whole game / level picker */
+    .speedrun-pick {
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 900;
+      color: #ffe600;
+      background: #111318;
+      border: 2px solid rgba(255, 230, 0, 0.55);
+      border-radius: 4px;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+    .speedrun-pick:hover { border-color: #ffffff; }
+    .speedrun-pick.picked { background: #ffe600; color: #000000; border-color: #ffe600; }
+
     /* FULLSCREEN mode: the whole page goes fullscreen, the game box grows to fill the screen while keeping 16:9 */
     html.pwf-fullscreen,
     html.pwf-fullscreen body {
@@ -4748,28 +4762,36 @@
       <button
         id="pauseResumeBtn"
         type="button"
-        class="pixel-btn-green w-48 py-2.5 text-sm sm:text-base uppercase cursor-pointer"
+        class="pixel-btn-green w-48 py-1.5 text-sm sm:text-base uppercase cursor-pointer"
       >
         RESUME
+      </button>
+      <!-- Only during a speedrun -->
+      <button
+        id="pauseRestartRunBtn"
+        type="button"
+        class="hidden pixel-btn-green w-48 py-1.5 text-sm sm:text-base uppercase cursor-pointer"
+      >
+        RESTART RUN
       </button>
       <button
         id="pauseSettingsBtn"
         type="button"
-        class="pixel-btn-green w-48 py-2.5 text-sm sm:text-base uppercase cursor-pointer"
+        class="pixel-btn-green w-48 py-1.5 text-sm sm:text-base uppercase cursor-pointer"
       >
         SETTINGS
       </button>
       <button
         id="pauseFullscreenBtn"
         type="button"
-        class="pixel-btn-green w-48 py-2.5 text-sm sm:text-base uppercase cursor-pointer"
+        class="pixel-btn-green w-48 py-1.5 text-sm sm:text-base uppercase cursor-pointer"
       >
         FULLSCREEN
       </button>
       <button
         id="pauseQuitBtn"
         type="button"
-        class="pixel-btn-green w-48 py-2.5 text-sm sm:text-base uppercase cursor-pointer"
+        class="pixel-btn-green w-48 py-1.5 text-sm sm:text-base uppercase cursor-pointer"
       >
         QUIT
       </button>
@@ -4790,7 +4812,7 @@
       <div class="relative z-10 flex flex-col items-center justify-center gap-3">
         <div
           id="homeScreenTitle"
-          class="font-mono font-black text-2xl sm:text-4xl tracking-[0.2em] text-[#00ff41] uppercase mb-2 text-center"
+          class="font-mono font-black text-2xl sm:text-4xl tracking-[0.2em] text-[#00ff41] uppercase mb-1 text-center"
           style="text-shadow: 3px 3px 0 #004d13; image-rendering: pixelated;"
         >
           0101 ESCAPE
@@ -4799,15 +4821,23 @@
         <button
           id="homePlayBtn"
           type="button"
-          class="pixel-btn-green w-48 py-2.5 text-base sm:text-lg uppercase cursor-pointer"
+          class="pixel-btn-green w-48 py-1.5 text-base sm:text-lg uppercase cursor-pointer"
         >
           PLAY
         </button>
 
         <button
+          id="homeSpeedrunBtn"
+          type="button"
+          class="pixel-btn-green w-48 py-1.5 text-base sm:text-lg uppercase cursor-pointer"
+        >
+          SPEEDRUN
+        </button>
+
+        <button
           id="homeSettingsBtn"
           type="button"
-          class="pixel-btn-green w-48 py-2.5 text-base sm:text-lg uppercase cursor-pointer"
+          class="pixel-btn-green w-48 py-1.5 text-base sm:text-lg uppercase cursor-pointer"
         >
           SETTINGS
         </button>
@@ -4816,7 +4846,7 @@
         <button
           id="homeThemeToggleBtn"
           type="button"
-          class="pixel-btn-green w-48 py-2 text-xs sm:text-sm uppercase cursor-pointer mt-1"
+          class="pixel-btn-green w-48 py-1.5 text-xs sm:text-sm uppercase cursor-pointer"
         >
           CHRISTMAS
         </button>
@@ -4825,10 +4855,90 @@
         <button
           id="homeFullscreenBtn"
           type="button"
-          class="pixel-btn-green w-48 py-2 text-xs sm:text-sm uppercase cursor-pointer"
+          class="pixel-btn-green w-48 py-1.5 text-xs sm:text-sm uppercase cursor-pointer"
         >
           FULLSCREEN
         </button>
+      </div>
+
+      <!-- SPEEDRUN MENU: pick the whole game or one level (left), see the best times for it (right) -->
+      <div
+        id="speedrunMenu"
+        class="hidden absolute inset-0 z-20 bg-black flex flex-col px-6 py-4 gap-3 select-none cursor-default"
+      >
+        <div class="flex items-center justify-between">
+          <div
+            id="speedrunMenuTitle"
+            class="font-mono font-black text-2xl tracking-[0.2em] text-[#ffe600] uppercase"
+            style="text-shadow: 3px 3px 0 #665c00;"
+          >
+            SPEEDRUN
+          </div>
+          <button
+            id="speedrunBackBtn"
+            type="button"
+            class="font-mono font-black text-xs text-[#00ff41] hover:text-white px-2 py-1 cursor-pointer uppercase"
+          >
+            [X] BACK
+          </button>
+        </div>
+        <div class="flex-1 min-h-0 flex gap-5">
+          <div class="w-[46%] flex flex-col gap-2.5">
+            <button id="speedrunFullBtn" type="button" data-board="full" class="speedrun-pick w-full py-2 text-sm">FULL GAME</button>
+            <div id="speedrunLevelGrid" class="grid grid-cols-4 gap-2"></div>
+            <div id="speedrunRules" class="font-mono font-bold text-[10px] leading-snug text-slate-300"></div>
+            <button
+              id="speedrunStartBtn"
+              type="button"
+              class="pixel-btn-green w-full py-2 mt-auto mb-1.5 text-base uppercase cursor-pointer"
+            >
+              START
+            </button>
+          </div>
+          <div class="flex-1 min-w-0 border-2 border-[#ffe600]/70 rounded bg-[#0d1117] px-3 py-2 flex flex-col">
+            <div id="speedrunBoardTitle" class="font-mono font-black text-xs text-[#ffe600] uppercase tracking-widest text-center border-b border-[#ffe600]/30 pb-1.5 mb-1"></div>
+            <div id="speedrunBoardRows" class="flex-1 min-h-0 flex flex-col font-mono font-bold text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SPEEDRUN CLOCK (only during a run) -->
+    <div
+      id="speedrunHud"
+      class="hidden absolute top-[1.2%] left-1/2 -translate-x-1/2 z-[59] px-2 py-0.5 rounded bg-black/75 border border-[#ffe600]/70 font-mono font-black text-center pointer-events-none select-none"
+    >
+      <span id="speedrunHudTime" class="text-sm text-[#ffe600]" style="font-variant-numeric: tabular-nums;">0:00.0</span>
+      <span id="speedrunHudBest" class="text-[9px] text-slate-300 ml-1"></span>
+    </div>
+
+    <!-- SPEEDRUN RESULT (run finished or lost) -->
+    <div
+      id="speedrunResult"
+      class="hidden absolute inset-0 z-[78] bg-black flex flex-col items-center justify-center gap-3 select-none cursor-default"
+    >
+      <div id="speedrunResultTitle" class="font-mono font-black text-2xl sm:text-4xl tracking-[0.15em] uppercase text-center"></div>
+      <div id="speedrunResultWhat" class="font-mono font-black text-xs text-slate-300 uppercase tracking-widest"></div>
+      <div id="speedrunResultTime" class="font-mono font-black text-4xl text-[#ffe600]" style="text-shadow: 3px 3px 0 #665c00;"></div>
+      <div id="speedrunResultNote" class="font-mono font-black text-sm uppercase tracking-wider text-[#00ff41]"></div>
+      <div id="speedrunNameRow" class="flex flex-col items-center gap-1">
+        <label class="flex items-center gap-2 font-mono font-black text-xs text-[#00ff41] uppercase">
+          <span id="speedrunNameLabel">NICKNAME</span>
+          <input
+            id="speedrunNameInput"
+            type="text"
+            maxlength="10"
+            autocomplete="off"
+            spellcheck="false"
+            class="w-32 bg-black border-2 border-[#00ff41] rounded px-2 py-1 outline-none text-center text-sm text-white uppercase"
+          />
+        </label>
+        <div id="speedrunNameHint" class="font-mono text-[10px] text-slate-400"></div>
+      </div>
+      <div class="flex gap-4 mt-1">
+        <button id="speedrunAgainBtn" type="button" class="pixel-btn-green px-4 py-2 text-xs uppercase cursor-pointer">TRY AGAIN</button>
+        <button id="speedrunBoardBtn" type="button" class="pixel-btn-green px-4 py-2 text-xs uppercase cursor-pointer">SCOREBOARD</button>
+        <button id="speedrunHomeBtn" type="button" class="pixel-btn-green px-4 py-2 text-xs uppercase cursor-pointer">HOME</button>
       </div>
     </div>
 
@@ -10086,7 +10196,7 @@
     var wasExclusiveSkinActiveForLives = false;
 
     function getMaxLives() {
-      return isExclusiveSkinActive() ? 4 : 3;
+      return isExclusiveSkinActive() && !speedrunActive ? 4 : 3; // same lives for everyone in a speedrun
     }
 
     let kamikazeActive = false;
@@ -10619,7 +10729,7 @@
 
     function openHackingBoardModal(e) {
       if (e) e.stopPropagation();
-      if (!hackingBoardOwned || !canOpenSettings()) return;
+      if (!hackingBoardOwned || !canOpenSettings() || speedrunActive) return;
       clearHeldKeys();
       guideModalOpen = false;
       settingsModal.classList.add('hidden');
@@ -12016,6 +12126,8 @@
         // GIVE / TAKE button appears ONLY in Settings opened from the Home Screen, NEVER in-game!
         settingsGiveTakeBtn.classList.toggle('hidden', fromWhere !== 'home');
       }
+      // No level codes during a speedrun
+      if (levelCodeForm) levelCodeForm.classList.toggle('hidden', speedrunActive);
       settingsModal.classList.remove('hidden');
     }
 
@@ -12041,6 +12153,7 @@
       guideModalOpen = false;
       settingsModal.classList.add('hidden');
       pauseMenuOpen = true;
+      document.getElementById('pauseRestartRunBtn').classList.toggle('hidden', !speedrunActive);
       if (pauseModal) pauseModal.classList.remove('hidden');
     }
 
@@ -12052,6 +12165,7 @@
     }
 
     function showHomeScreen() {
+      if (speedrunActive) abortSpeedrun(); // QUIT ends the run
       clearHeldKeys();
       isOnHomeScreen = true;
       pauseMenuOpen = false;
@@ -12227,7 +12341,7 @@
       }
       const homeBtnCls = isChristmasMode ? 'pixel-btn-white' : 'pixel-btn-green';
       const oldHomeBtnCls = isChristmasMode ? 'pixel-btn-green' : 'pixel-btn-white';
-      [homePlayBtn, homeSettingsBtn, homeThemeToggleBtn, homeFullscreenBtn, pauseResumeBtn, pauseSettingsBtn, pauseFullscreenBtn, pauseQuitBtn].forEach((btn) => {
+      [homePlayBtn, homeSettingsBtn, homeThemeToggleBtn, homeFullscreenBtn, pauseResumeBtn, pauseSettingsBtn, pauseFullscreenBtn, pauseQuitBtn, document.getElementById('homeSpeedrunBtn'), document.getElementById('pauseRestartRunBtn')].forEach((btn) => {
         if (!btn) return;
         btn.classList.remove(oldHomeBtnCls);
         btn.classList.add(homeBtnCls);
@@ -13644,6 +13758,9 @@
           startOneLifeLightningCountdown();
         }
 
+        // Speedrun of Level 4 only: ripping the USB-C off is the finish line
+        if (finishSpeedrunIfLastLevel()) return;
+
         vy = -25;
         level4CutscenePhase = 'falling_to_ground';
         level4CutsceneTimer = 0;
@@ -13876,6 +13993,11 @@
       }
 
       if (isOnHomeScreen || pauseMenuOpen) {
+        return;
+      }
+
+      // Speedrun: the level skip, free coins / upgrades / pizza / present and Santa skin power keys are off
+      if (speedrunResultOpen || (speedrunActive && isSpeedrunBlockedKey(k, e.code))) {
         return;
       }
 
@@ -15365,6 +15487,7 @@
 
     function triggerScreenShutdown() {
       isGameOver = true;
+      if (speedrunActive) failSpeedrun();
       deathCutscenePhase = null;
       guideModalOpen = false;
       settingsModal.classList.add('hidden');
@@ -16418,6 +16541,7 @@
       }
       questProgress.levelStartHitsTaken = hitsTaken;
       checkAndAutoUnlockQuests();
+      if (finishSpeedrunIfLastLevel()) return;
 
       // Step 1: PC glitches
       GameAudio.sfx('zap');
@@ -16477,6 +16601,7 @@
       }
       questProgress.levelStartHitsTaken = hitsTaken;
       checkAndAutoUnlockQuests();
+      if (finishSpeedrunIfLastLevel()) return;
 
       figure.classList.add('hidden');
       world.classList.add('tv-shutting-down');
@@ -18076,6 +18201,8 @@
       } else {
         lastFrameRenderTime = now;
       }
+
+      if (speedrunActive) tickSpeedrunClock(now);
 
       // Real elapsed time so setting FPS (e.g. 6 FPS) keeps the game moving at the exact same speed!
       const rawDt = Math.min((now - lastTime) / 1000, 0.5);
@@ -21758,7 +21885,7 @@
 
     function maybeShowLevelHintForCurrentLevel() {
       const hint = LEVEL_HINTS[currentLevel];
-      if (!hint) return;
+      if (!hint || speedrunActive) return;
       if (shownHintLevels.has(currentLevel)) return;
       shownHintLevels.add(currentLevel);
       showLevelHintMonitor(hint.title, hint.subtitle, hint.body);
@@ -23824,6 +23951,28 @@
 
     const GAME_TRANSLATIONS = {
       en: {
+        speedrun: {
+          title: "SPEEDRUN",
+          full: "FULL GAME",
+          level: "LEVEL",
+          start: "START",
+          back: "BACK",
+          rules: "Finish as fast as you can. No level codes, no cheat keys, no Sister Mode. Lose all your lives and the run is over!",
+          best: "BEST",
+          empty: "NO TIMES YET. BE THE FIRST!",
+          finished: "FINISHED!",
+          failed: "RUN OVER",
+          reached: "REACHED LEVEL",
+          newBest: "NEW BEST TIME!",
+          place: "PLACE",
+          notTop: "NOT IN THE TOP 10 THIS TIME",
+          nick: "NICKNAME",
+          nickHint: "Use a nickname, not your real name.",
+          again: "TRY AGAIN",
+          board: "SCOREBOARD",
+          home: "HOME",
+          restart: "RESTART RUN",
+        },
         levelCode: 'Level Code',
         levelCodeWrong: 'Wrong code',
         play: 'PLAY',
@@ -23911,6 +24060,28 @@
         },
       },
       zh: {
+        speedrun: {
+          title: "竞速",
+          full: "整个游戏",
+          level: "关卡",
+          start: "开始",
+          back: "返回",
+          rules: "用最快的速度通关！不能用关卡密码、作弊键和姐妹模式。失去所有生命，挑战就结束！",
+          best: "最佳",
+          empty: "还没有成绩，来当第一名吧！",
+          finished: "完成！",
+          failed: "挑战结束",
+          reached: "到达关卡",
+          newBest: "新纪录！",
+          place: "名次",
+          notTop: "这次没有进入前 10 名",
+          nick: "昵称",
+          nickHint: "请用昵称，不要用真名。",
+          again: "再试一次",
+          board: "排行榜",
+          home: "主页",
+          restart: "重新开始",
+        },
         levelCode: '关卡密码',
         levelCodeWrong: '密码错误',
         play: '开始游戏',
@@ -23998,6 +24169,28 @@
         },
       },
       es: {
+        speedrun: {
+          title: "SPEEDRUN",
+          full: "JUEGO COMPLETO",
+          level: "NIVEL",
+          start: "EMPEZAR",
+          back: "VOLVER",
+          rules: "Termina lo más rápido posible. Sin códigos de nivel, sin teclas trampa, sin Sister Mode. ¡Si pierdes todas las vidas, se acabó!",
+          best: "MEJOR",
+          empty: "AÚN NO HAY TIEMPOS. ¡SÉ EL PRIMERO!",
+          finished: "¡TERMINADO!",
+          failed: "FIN DEL INTENTO",
+          reached: "LLEGASTE AL NIVEL",
+          newBest: "¡NUEVO RÉCORD!",
+          place: "PUESTO",
+          notTop: "ESTA VEZ NO ENTRAS EN EL TOP 10",
+          nick: "APODO",
+          nickHint: "Usa un apodo, no tu nombre real.",
+          again: "OTRA VEZ",
+          board: "CLASIFICACIÓN",
+          home: "INICIO",
+          restart: "REINICIAR",
+        },
         levelCode: 'Código de nivel',
         levelCodeWrong: 'Código incorrecto',
         play: 'JUGAR',
@@ -24085,6 +24278,28 @@
         },
       },
       de: {
+        speedrun: {
+          title: "SPEEDRUN",
+          full: "GANZES SPIEL",
+          level: "LEVEL",
+          start: "START",
+          back: "ZURÜCK",
+          rules: "Sei so schnell wie möglich. Keine Level-Codes, keine Cheat-Tasten, kein Sister Mode. Alle Leben weg = Lauf vorbei!",
+          best: "BESTE",
+          empty: "NOCH KEINE ZEITEN. SEI DER ERSTE!",
+          finished: "GESCHAFFT!",
+          failed: "LAUF VORBEI",
+          reached: "ERREICHTES LEVEL",
+          newBest: "NEUE BESTZEIT!",
+          place: "PLATZ",
+          notTop: "DIESMAL NICHT IN DEN TOP 10",
+          nick: "SPITZNAME",
+          nickHint: "Nimm einen Spitznamen, nicht deinen echten Namen.",
+          again: "NOCHMAL",
+          board: "BESTENLISTE",
+          home: "START",
+          restart: "NEU STARTEN",
+        },
         levelCode: 'Level-Code',
         levelCodeWrong: 'Falscher Code',
         play: 'SPIELEN',
@@ -24172,6 +24387,28 @@
         },
       },
       cs: {
+        speedrun: {
+          title: "SPEEDRUN",
+          full: "CELÁ HRA",
+          level: "LEVEL",
+          start: "START",
+          back: "ZPĚT",
+          rules: "Dohraj to co nejrychleji. Bez hesel do levelů, bez cheat kláves, bez Sister Mode. Když ztratíš všechny životy, je konec!",
+          best: "NEJLEPŠÍ",
+          empty: "ZATÍM ŽÁDNÉ ČASY. BUĎ PRVNÍ!",
+          finished: "HOTOVO!",
+          failed: "KONEC POKUSU",
+          reached: "DOŠEL JSI DO LEVELU",
+          newBest: "NOVÝ REKORD!",
+          place: "MÍSTO",
+          notTop: "TENTOKRÁT TO NENÍ V TOP 10",
+          nick: "PŘEZDÍVKA",
+          nickHint: "Napiš přezdívku, ne své pravé jméno.",
+          again: "ZKUSIT ZNOVU",
+          board: "TABULKA ČASŮ",
+          home: "DOMŮ",
+          restart: "ZAČÍT ZNOVU",
+        },
         levelCode: 'Kód levelu',
         levelCodeWrong: 'Špatný kód',
         play: 'HRÁT',
@@ -24357,6 +24594,7 @@
 
       applyEightBitMode();
       applySisterMode();
+      applySpeedrunLanguage();
       updateVolumeLabels();
       if (typeof renderQuestShopUI === 'function') renderQuestShopUI();
       if (typeof syncFpsCapUI === 'function') syncFpsCapUI();
@@ -24400,6 +24638,351 @@
       });
     });
 
+    // =====================================================================
+    // SPEEDRUN MODE: beat the whole game or one chosen level as fast as you can.
+    // - The clock runs whenever the game runs (level switches and the shop count too) and only
+    //   stops in the Pause Menu.
+    // - Off during a run: level codes, cheat keys, Hacking Board, Sister Mode, the Santa skin's 4th
+    //   life and Z power, hint monitors.
+    // - Losing all lives (VIRUS SPRED) ends the run: no checkpoint respawn, no buying a revive on the
+    //   game over screen. A Revive placed on the map before dying still works.
+    // - Best times are kept in this browser only: top 10 for the full game and for each level.
+    // =====================================================================
+    var speedrunActive = false; // a run is being played right now
+    var speedrunResultOpen = false; // finished / lost, the result screen is (about to be) shown
+    var speedrunMenuOpen = false;
+    let speedrunBoard = 'full'; // 'full' or a level number: what is picked in the menu / being played
+    let speedrunMs = 0;
+    let speedrunLastTick = 0; // 0 = the clock has not started yet (the level is still loading)
+    let speedrunSisterBefore = null; // Sister Mode setting to give back after the run
+    let speedrunLastOutcome = null; // { won, level, entry, rank } for the result screen
+    let speedrunResultTimer = null;
+
+    const SPEEDRUN_TOP = 10;
+    const SPEEDRUN_SCORES_KEY = 'coded_speedrun_scores_v1';
+    const SPEEDRUN_NAME_KEY = 'coded_speedrun_name';
+    const SPEEDRUN_BLOCKED = ['p', 'o', 'i', 'l', 'h', 'z', 'KeyP', 'KeyO', 'KeyI', 'KeyL', 'KeyH', 'KeyZ'];
+    const speedrunEl = (id) => document.getElementById(id);
+    const speedrunText = () => (GAME_TRANSLATIONS[currentLanguage] || GAME_TRANSLATIONS.en).speedrun;
+    const HACK_DEFAULTS = Object.fromEntries(Object.entries(hackState).filter(([, v]) => !Array.isArray(v)));
+
+    function isSpeedrunBlockedKey(k, code) {
+      return SPEEDRUN_BLOCKED.includes(k) || SPEEDRUN_BLOCKED.includes(code);
+    }
+
+    function formatSpeedrunTime(ms, decimals = 2) {
+      const unit = 10 ** (3 - decimals);
+      const total = Math.floor(ms / unit) * unit;
+      const h = Math.floor(total / 3600000);
+      const m = Math.floor(total / 60000) % 60;
+      const sec = ((total % 60000) / 1000).toFixed(decimals).padStart(3 + decimals, '0');
+      return h ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;
+    }
+
+    // ---- Scoreboard storage: { full: [{ name, ms, date, version }], 1: [...], ... } sorted by time ----
+    let speedrunScores = {};
+    try {
+      const saved = JSON.parse(localStorage.getItem(SPEEDRUN_SCORES_KEY));
+      if (saved && typeof saved === 'object') {
+        Object.keys(saved).forEach((b) => {
+          if (Array.isArray(saved[b])) speedrunScores[b] = saved[b].filter((s) => s && Number.isFinite(s.ms));
+        });
+      }
+    } catch (_) {}
+
+    function saveSpeedrunScores() {
+      try { localStorage.setItem(SPEEDRUN_SCORES_KEY, JSON.stringify(speedrunScores)); } catch (_) {}
+    }
+    function cleanSpeedrunName(raw) {
+      return String(raw || '').replace(/[^\p{L}\p{N} _-]/gu, '').toUpperCase().slice(0, 10);
+    }
+    function savedSpeedrunName() {
+      try { return cleanSpeedrunName(localStorage.getItem(SPEEDRUN_NAME_KEY)); } catch (_) { return ''; }
+    }
+    // Returns { entry, rank } (rank 1..10, or 0 when it didn't make the top 10)
+    function addSpeedrunScore(board, ms) {
+      const entry = {
+        name: savedSpeedrunName() || 'PLAYER',
+        ms: Math.round(ms),
+        date: new Date().toISOString().slice(0, 10),
+        version: typeof GAME_VERSION === 'string' ? GAME_VERSION.split(' ')[0] : '',
+      };
+      const list = speedrunScores[board] || (speedrunScores[board] = []);
+      list.push(entry);
+      list.sort((a, b) => a.ms - b.ms);
+      list.length = Math.min(list.length, SPEEDRUN_TOP);
+      saveSpeedrunScores();
+      return { entry, rank: list.indexOf(entry) + 1 };
+    }
+
+    function speedrunBoardName(board) {
+      const t = speedrunText();
+      return board === 'full' ? t.full : `${t.level} ${board}`;
+    }
+
+    // ---- Menu (on the Home Screen) ----
+    for (let lvl = 1; lvl <= MAX_LEVEL; lvl++) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'speedrun-pick py-1.5 text-sm';
+      btn.dataset.board = String(lvl);
+      btn.textContent = String(lvl);
+      speedrunEl('speedrunLevelGrid').appendChild(btn);
+    }
+
+    function renderSpeedrunMenu() {
+      const t = speedrunText();
+      document.querySelectorAll('.speedrun-pick').forEach((btn) => {
+        btn.classList.toggle('picked', btn.dataset.board === String(speedrunBoard));
+      });
+      speedrunEl('speedrunBoardTitle').textContent = `${speedrunBoardName(speedrunBoard)} · TOP ${SPEEDRUN_TOP}`;
+      const rows = speedrunEl('speedrunBoardRows');
+      rows.textContent = '';
+      const list = speedrunScores[speedrunBoard] || [];
+      if (!list.length) {
+        const empty = document.createElement('div');
+        empty.className = 'm-auto text-center text-slate-400';
+        empty.textContent = t.empty;
+        rows.appendChild(empty);
+        return;
+      }
+      const latest = speedrunLastOutcome && speedrunLastOutcome.entry;
+      list.forEach((score, i) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-2 px-1.5 py-[3px] rounded';
+        row.style.color = score === latest ? '#000000' : i === 0 ? '#ffe600' : '#e2e8f0';
+        if (score === latest) row.style.backgroundColor = '#00ff41';
+        [
+          [`${i + 1}.`, 'w-6 text-right'],
+          [cleanSpeedrunName(score.name) || 'PLAYER', 'flex-1 min-w-0 truncate'],
+          [formatSpeedrunTime(score.ms), ''],
+        ].forEach(([text, cls]) => {
+          const cell = document.createElement('span');
+          cell.className = cls;
+          cell.textContent = text;
+          row.appendChild(cell);
+        });
+        rows.appendChild(row);
+      });
+    }
+
+    function openSpeedrunMenu() {
+      speedrunMenuOpen = true;
+      renderSpeedrunMenu();
+      speedrunEl('speedrunMenu').classList.remove('hidden');
+    }
+    function closeSpeedrunMenu() {
+      speedrunMenuOpen = false;
+      speedrunLastOutcome = null;
+      speedrunEl('speedrunMenu').classList.add('hidden');
+      place.focus();
+    }
+
+    // ---- The run itself ----
+    function startSpeedrun() {
+      ensureGameAudioContext();
+      clearTimeout(speedrunResultTimer);
+      closeSpeedrunMenu();
+      speedrunResultOpen = false;
+      speedrunEl('speedrunResult').classList.add('hidden');
+      isOnHomeScreen = false;
+      hasStartedGameOnce = true;
+      pauseMenuOpen = false;
+      homeScreenOverlay.classList.add('hidden');
+      pauseModal.classList.add('hidden');
+
+      // Everybody starts the same: no Hacking Board effects, no Sister Mode, nothing from the last game
+      hackState.recurringIntervals.forEach((id) => clearInterval(id));
+      Object.keys(hackState).forEach((key) => {
+        hackState[key] = key in HACK_DEFAULTS ? HACK_DEFAULTS[key] : [];
+      });
+      customHackingKeyRules = {};
+      figure.style.width = '6.5%';
+      world.style.background = '';
+      if (speedrunSisterBefore === null) speedrunSisterBefore = sisterModeEnabled;
+      sisterModeEnabled = false;
+      if (settingsSisterBtn) {
+        settingsSisterBtn.disabled = true;
+        settingsSisterBtn.style.opacity = '0.35';
+      }
+      applySisterMode();
+
+      speedrunActive = true;
+      speedrunMs = 0;
+      speedrunLastTick = 0;
+      clearCheckpoint();
+      restartToLevel1();
+      if (speedrunBoard !== 'full' && speedrunBoard > 1) {
+        // Same items as after "TAKE ALL" in Level 1, so every level can be beaten
+        inventory = { sword: 1, bomb: 1, pizza: 1 };
+        lastSeenLevelForCheckpoint = speedrunBoard; // no "CHECKPOINT!" on Level 5 and 9
+        switchToLevelImmediately(speedrunBoard);
+      }
+      updateTryAgainLabel();
+      applyChristmasModeVisuals();
+
+      const best = (speedrunScores[speedrunBoard] || [])[0];
+      speedrunEl('speedrunHudTime').textContent = formatSpeedrunTime(0, 1);
+      speedrunEl('speedrunHudBest').textContent = best ? `${speedrunText().best} ${formatSpeedrunTime(best.ms)}` : '';
+      speedrunEl('speedrunHud').classList.remove('hidden');
+      place.focus();
+    }
+
+    // Called every frame during a run
+    function tickSpeedrunClock(now) {
+      if (!speedrunLastTick) {
+        if (!isTransitioningLevel) speedrunLastTick = now;
+        return;
+      }
+      let passed = Math.max(0, now - speedrunLastTick);
+      speedrunLastTick = now;
+      if (pauseMenuOpen || levelHintMonitorOpen) return;
+      // The game itself never moves more than 0.5 s per frame (e.g. another browser tab was open)
+      if (!isTransitioningLevel) passed = Math.min(passed, 500);
+      speedrunMs += passed;
+      const label = formatSpeedrunTime(speedrunMs, 1);
+      const el = speedrunEl('speedrunHudTime');
+      if (el.textContent !== label) el.textContent = label;
+    }
+
+    function endSpeedrun() {
+      speedrunActive = false;
+      speedrunEl('speedrunHud').classList.add('hidden');
+      if (speedrunSisterBefore !== null) sisterModeEnabled = speedrunSisterBefore;
+      speedrunSisterBefore = null;
+      if (settingsSisterBtn) {
+        settingsSisterBtn.disabled = false;
+        settingsSisterBtn.style.opacity = '';
+      }
+      applySisterMode();
+    }
+
+    // Called when a level is beaten. True = that was the finish line, so don't load the next level.
+    function finishSpeedrunIfLastLevel() {
+      if (!speedrunActive || (speedrunBoard === 'full' && currentLevel < MAX_LEVEL)) return false;
+      tickSpeedrunClock(performance.now());
+      speedrunLastOutcome = { won: true, level: currentLevel, ...addSpeedrunScore(speedrunBoard, speedrunMs) };
+      endSpeedrun();
+      clearHeldKeys();
+      clearTimeout(oneLifeLightningTimer);
+      oneLifeLightningPending = false;
+      runWasWon = true;
+      isGameOver = true; // freezes the player, like the normal ending
+      isTransitioningLevel = false;
+      speedrunResultOpen = true;
+      speedrunResultTimer = setTimeout(showSpeedrunResult, 700);
+      return true;
+    }
+
+    function failSpeedrun() {
+      speedrunLastOutcome = { won: false, level: currentLevel, entry: null, rank: 0 };
+      endSpeedrun();
+      speedrunResultOpen = true;
+      speedrunResultTimer = setTimeout(showSpeedrunResult, 760); // right after the screen went dark
+    }
+
+    function abortSpeedrun() {
+      endSpeedrun();
+      resetAfterSpeedrun();
+    }
+
+    // Leave nothing from the run (items, "won" flag) for the normal game
+    function resetAfterSpeedrun() {
+      clearCheckpoint();
+      restartToLevel1();
+      updateTryAgainLabel();
+    }
+
+    function showSpeedrunResult() {
+      const t = speedrunText();
+      const { won, level, rank, entry } = speedrunLastOutcome;
+      const title = speedrunEl('speedrunResultTitle');
+      title.textContent = won ? t.finished : t.failed;
+      title.style.color = won ? '#00ff41' : '#ff1a1a';
+      title.style.textShadow = won ? '4px 4px 0 #003b0f' : '4px 4px 0 #3b0000';
+      speedrunEl('speedrunResultWhat').textContent = speedrunBoardName(speedrunBoard);
+      speedrunEl('speedrunResultTime').textContent = formatSpeedrunTime(entry ? entry.ms : speedrunMs);
+      let note = '';
+      if (!won) note = speedrunBoard === 'full' ? `${t.reached} ${level}` : '';
+      else if (rank === 1) note = `★ ${t.newBest} ★`;
+      else note = rank ? `${t.place}: ${rank}` : t.notTop;
+      speedrunEl('speedrunResultNote').textContent = note;
+      speedrunEl('speedrunNameRow').classList.toggle('hidden', !rank);
+      speedrunEl('speedrunNameInput').value = savedSpeedrunName();
+      speedrunEl('speedrunResult').classList.remove('hidden');
+    }
+
+    function leaveSpeedrunResult(toScoreboard) {
+      clearTimeout(speedrunResultTimer);
+      speedrunResultOpen = false;
+      speedrunEl('speedrunResult').classList.add('hidden');
+      resetAfterSpeedrun();
+      showHomeScreen();
+      if (toScoreboard) openSpeedrunMenu();
+    }
+
+    function applySpeedrunLanguage() {
+      const t = speedrunText();
+      const texts = {
+        homeSpeedrunBtn: t.title,
+        speedrunMenuTitle: t.title,
+        speedrunBackBtn: `[X] ${t.back}`,
+        speedrunFullBtn: t.full,
+        speedrunRules: t.rules,
+        speedrunStartBtn: t.start,
+        speedrunNameLabel: t.nick,
+        speedrunNameHint: t.nickHint,
+        speedrunAgainBtn: t.again,
+        speedrunBoardBtn: t.board,
+        speedrunHomeBtn: t.home,
+        pauseRestartRunBtn: t.restart,
+      };
+      Object.keys(texts).forEach((id) => (speedrunEl(id).textContent = texts[id]));
+      speedrunEl('speedrunNameInput').placeholder = 'PLAYER';
+    }
+
+    ['speedrunMenu', 'speedrunResult'].forEach((id) => {
+      speedrunEl(id).addEventListener('pointerdown', (e) => e.stopPropagation());
+      speedrunEl(id).addEventListener('click', (e) => e.stopPropagation());
+    });
+    speedrunEl('homeSpeedrunBtn').addEventListener('click', openSpeedrunMenu);
+    speedrunEl('speedrunBackBtn').addEventListener('click', closeSpeedrunMenu);
+    speedrunEl('speedrunStartBtn').addEventListener('click', startSpeedrun);
+    speedrunEl('speedrunAgainBtn').addEventListener('click', startSpeedrun);
+    speedrunEl('pauseRestartRunBtn').addEventListener('click', startSpeedrun);
+    speedrunEl('speedrunBoardBtn').addEventListener('click', () => leaveSpeedrunResult(true));
+    speedrunEl('speedrunHomeBtn').addEventListener('click', () => leaveSpeedrunResult(false));
+    document.querySelectorAll('.speedrun-pick').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        speedrunBoard = btn.dataset.board === 'full' ? 'full' : Number(btn.dataset.board);
+        renderSpeedrunMenu();
+      });
+    });
+
+    // The time is saved right away; typing a nickname renames that score (and is remembered for next time)
+    const speedrunNameInput = speedrunEl('speedrunNameInput');
+    speedrunNameInput.addEventListener('input', () => {
+      speedrunNameInput.value = cleanSpeedrunName(speedrunNameInput.value);
+      const name = speedrunNameInput.value.trim();
+      try { localStorage.setItem(SPEEDRUN_NAME_KEY, name); } catch (_) {}
+      if (speedrunLastOutcome && speedrunLastOutcome.entry) {
+        speedrunLastOutcome.entry.name = name || 'PLAYER';
+        saveSpeedrunScores();
+      }
+    });
+    speedrunNameInput.addEventListener('keydown', (e) => {
+      if (e.code === 'Enter') speedrunNameInput.blur();
+      if (e.code !== 'Escape') e.stopPropagation(); // don't let typed letters reach the game
+    });
+    speedrunNameInput.addEventListener('keyup', (e) => e.stopPropagation());
+
+    // Escape (controller: B) = back
+    window.addEventListener('keydown', (e) => {
+      if (e.code !== 'Escape' || e.repeat) return;
+      if (speedrunMenuOpen) closeSpeedrunMenu();
+      else if (speedrunResultOpen && !speedrunEl('speedrunResult').classList.contains('hidden')) leaveSpeedrunResult(true);
+    });
+
     // Check if any offline gift was already waiting for this player's code on startup!
     checkMailboxForMyCode();
 
@@ -24415,7 +24998,7 @@
     // version the browser is showing (helps rule out an old cached copy).
     // Update GAME_VERSION with every release / test build.
     // =====================================================================
-    const GAME_VERSION = 'v1.13 · build 2026-12-28';
+    const GAME_VERSION = 'v1.14 · build 2026-12-28';
     (() => {
       const host = document.getElementById('place') || document.body;
       const el = document.createElement('div');
@@ -24700,7 +25283,7 @@
           !pauseMenuOpen && !levelHintMonitorOpen && !guideModalOpen && !questShopModalOpen && !chestModalOpen && !isGameOver;
         if (!playing) return;
         playSeconds += dt;
-        if (!hintShownThisVisit && playSeconds >= HINT_AFTER_SECONDS) {
+        if (!speedrunActive && !hintShownThisVisit && playSeconds >= HINT_AFTER_SECONDS) {
           hintShownThisVisit = true;
           showLevelHintMonitor(tr('level4HintTitle'), 'SYSTEM HINT', tr('level4HintBody'));
         }
@@ -25283,6 +25866,10 @@
       }
 
       function pressStart() {
+        if (speedrunMenuOpen) {
+          document.getElementById('speedrunStartBtn').click();
+          return;
+        }
         if (isOnHomeScreen && typeof homePlayBtn !== 'undefined' && homePlayBtn && !homePlayBtn.closest('.hidden')) {
           const r = homePlayBtn.getBoundingClientRect();
           if (r.width > 0) {
