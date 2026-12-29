@@ -25929,6 +25929,7 @@
           newBest: "NEW BEST TIME!",
           place: "PLACE",
           notTop: "NOT IN THE TOP 10 THIS TIME",
+          yourBest: "YOUR BEST",
           nick: "NICKNAME",
           nickHint: "Use a nickname, not your real name.",
           again: "TRY AGAIN",
@@ -26050,6 +26051,7 @@
           newBest: "新纪录！",
           place: "名次",
           notTop: "这次没有进入前 10 名",
+          yourBest: "你的最佳成绩",
           nick: "昵称",
           nickHint: "请用昵称，不要用真名。",
           again: "再试一次",
@@ -26171,6 +26173,7 @@
           newBest: "¡NUEVO RÉCORD!",
           place: "PUESTO",
           notTop: "ESTA VEZ NO ENTRAS EN EL TOP 10",
+          yourBest: "TU MEJOR TIEMPO",
           nick: "APODO",
           nickHint: "Usa un apodo, no tu nombre real.",
           again: "OTRA VEZ",
@@ -26292,6 +26295,7 @@
           newBest: "NEUE BESTZEIT!",
           place: "PLATZ",
           notTop: "DIESMAL NICHT IN DEN TOP 10",
+          yourBest: "DEINE BESTZEIT",
           nick: "SPITZNAME",
           nickHint: "Nimm einen Spitznamen, nicht deinen echten Namen.",
           again: "NOCHMAL",
@@ -26413,6 +26417,7 @@
           newBest: "NOVÝ REKORD!",
           place: "MÍSTO",
           notTop: "TENTOKRÁT TO NENÍ V TOP 10",
+          yourBest: "TVŮJ NEJLEPŠÍ ČAS",
           nick: "PŘEZDÍVKA",
           nickHint: "Napiš přezdívku, ne své pravé jméno.",
           again: "ZKUSIT ZNOVU",
@@ -26685,7 +26690,7 @@
     let speedrunMs = 0;
     let speedrunLastTick = 0; // 0 = the clock has not started yet (the level is still loading)
     let speedrunSisterBefore = null; // Sister Mode setting to give back after the run
-    let speedrunLastOutcome = null; // { won, level, entry, rank } for the result screen
+    let speedrunLastOutcome = null; // { won, level, entry, before, rank } for the result screen
     let speedrunResultTimer = null;
 
     const SPEEDRUN_TOP = 10;
@@ -26717,7 +26722,7 @@
         Object.keys(saved).forEach((b) => {
           if (Array.isArray(saved[b])) {
             // Full-game times from before Level 13 existed (no `levels`) can't be compared with the longer game
-            speedrunScores[b] = saved[b].filter((s) => s && Number.isFinite(s.ms) && (b !== 'full' || s.levels === SPEEDRUN_LAST_LEVEL));
+            speedrunScores[b] = rankSpeedrunScores(saved[b].filter((s) => s && Number.isFinite(s.ms) && (b !== 'full' || s.levels === SPEEDRUN_LAST_LEVEL)));
           }
         });
       }
@@ -26732,21 +26737,30 @@
     function savedSpeedrunName() {
       try { return cleanSpeedrunName(localStorage.getItem(SPEEDRUN_NAME_KEY)); } catch (_) { return ''; }
     }
-    // Returns { entry, rank } (rank 1..10, or 0 when it didn't make the top 10)
-    function addSpeedrunScore(board, ms) {
-      const entry = {
-        name: savedSpeedrunName() || 'PLAYER',
+    // Every player (nickname) has one row per board: their best time. Top 10 rows.
+    function rankSpeedrunScores(list) {
+      const names = new Set();
+      return [...list]
+        .sort((a, b) => a.ms - b.ms)
+        .filter((score) => !names.has(score.name) && names.add(score.name))
+        .slice(0, SPEEDRUN_TOP);
+    }
+    // Puts the finished run on its board. Always starts from the board as it was before the run, so typing
+    // a nickname letter by letter never removes the time of another player with a similar name.
+    function placeSpeedrunScore() {
+      const { entry, before } = speedrunLastOutcome;
+      speedrunScores[speedrunBoard] = rankSpeedrunScores([...before, entry]);
+      speedrunLastOutcome.rank = speedrunScores[speedrunBoard].indexOf(entry) + 1; // 0 = not on the board
+      saveSpeedrunScores();
+    }
+    function makeSpeedrunEntry(ms) {
+      return {
+        name: savedSpeedrunName().trim() || 'PLAYER',
         ms: Math.round(ms),
-        levels: SPEEDRUN_LAST_LEVEL,
         date: new Date().toISOString().slice(0, 10),
+        levels: SPEEDRUN_LAST_LEVEL,
         version: typeof GAME_VERSION === 'string' ? GAME_VERSION.split(' ')[0] : '',
       };
-      const list = speedrunScores[board] || (speedrunScores[board] = []);
-      list.push(entry);
-      list.sort((a, b) => a.ms - b.ms);
-      list.length = Math.min(list.length, SPEEDRUN_TOP);
-      saveSpeedrunScores();
-      return { entry, rank: list.indexOf(entry) + 1 };
     }
 
     function speedrunBoardName(board) {
@@ -26897,7 +26911,14 @@
     function finishSpeedrunIfLastLevel() {
       if (!speedrunActive || (speedrunBoard === 'full' && currentLevel < SPEEDRUN_LAST_LEVEL)) return false;
       tickSpeedrunClock(performance.now());
-      speedrunLastOutcome = { won: true, level: currentLevel, ...addSpeedrunScore(speedrunBoard, speedrunMs) };
+      speedrunLastOutcome = {
+        won: true,
+        level: currentLevel,
+        entry: makeSpeedrunEntry(speedrunMs),
+        before: speedrunScores[speedrunBoard] || [],
+        rank: 0,
+      };
+      placeSpeedrunScore();
       endSpeedrun();
       clearHeldKeys();
       clearTimeout(oneLifeLightningTimer);
@@ -26929,21 +26950,32 @@
       updateTryAgainLabel();
     }
 
-    function showSpeedrunResult() {
+    function renderSpeedrunResultNote() {
       const t = speedrunText();
       const { won, level, rank, entry } = speedrunLastOutcome;
+      let note = '';
+      if (!won) note = speedrunBoard === 'full' ? `${t.reached} ${level}` : '';
+      else if (rank === 1) note = `★ ${t.newBest} ★`;
+      else if (rank) note = `${t.place}: ${rank}`;
+      else {
+        // Slower than this player's own best time (which stays), or not fast enough for the top 10
+        const own = speedrunScores[speedrunBoard].find((score) => score.name === entry.name);
+        note = own ? `${t.yourBest}: ${formatSpeedrunTime(own.ms)}` : t.notTop;
+      }
+      speedrunEl('speedrunResultNote').textContent = note;
+    }
+
+    function showSpeedrunResult() {
+      const t = speedrunText();
+      const { won, entry } = speedrunLastOutcome;
       const title = speedrunEl('speedrunResultTitle');
       title.textContent = won ? t.finished : t.failed;
       title.style.color = won ? '#00ff41' : '#ff1a1a';
       title.style.textShadow = won ? '4px 4px 0 #003b0f' : '4px 4px 0 #3b0000';
       speedrunEl('speedrunResultWhat').textContent = speedrunBoardName(speedrunBoard);
       speedrunEl('speedrunResultTime').textContent = formatSpeedrunTime(entry ? entry.ms : speedrunMs);
-      let note = '';
-      if (!won) note = speedrunBoard === 'full' ? `${t.reached} ${level}` : '';
-      else if (rank === 1) note = `★ ${t.newBest} ★`;
-      else note = rank ? `${t.place}: ${rank}` : t.notTop;
-      speedrunEl('speedrunResultNote').textContent = note;
-      speedrunEl('speedrunNameRow').classList.toggle('hidden', !rank);
+      renderSpeedrunResultNote();
+      speedrunEl('speedrunNameRow').classList.toggle('hidden', !won);
       speedrunEl('speedrunNameInput').value = savedSpeedrunName();
       speedrunEl('speedrunResult').classList.remove('hidden');
     }
@@ -27003,7 +27035,8 @@
       try { localStorage.setItem(SPEEDRUN_NAME_KEY, name); } catch (_) {}
       if (speedrunLastOutcome && speedrunLastOutcome.entry) {
         speedrunLastOutcome.entry.name = name || 'PLAYER';
-        saveSpeedrunScores();
+        placeSpeedrunScore();
+        renderSpeedrunResultNote();
       }
     });
     speedrunNameInput.addEventListener('keydown', (e) => {
@@ -27034,7 +27067,7 @@
     // version the browser is showing (helps rule out an old cached copy).
     // Update GAME_VERSION with every release / test build.
     // =====================================================================
-    const GAME_VERSION = 'v1.15 · build 2026-12-28';
+    const GAME_VERSION = 'v1.16 · build 2026-12-29';
     (() => {
       const host = document.getElementById('place') || document.body;
       const el = document.createElement('div');
