@@ -17668,6 +17668,7 @@
         applyGuySkinAndDigits();
         playLoseLifeSound();
       }
+      if (endSpeedrunOnLostLife()) return;
 
       // If this hit loses your last life (hitsTaken >= maxLives):
       if (hitsTaken >= maxLives) {
@@ -25921,6 +25922,7 @@
           start: "START",
           back: "BACK",
           rules: "Finish as fast as you can. No level codes, no cheat keys, no Sister Mode. Lose all your lives and the run is over!",
+          rulesLevel: "Finish this level as fast as you can. Lose one life and the run is over! You start with the items you would have by now.",
           best: "BEST",
           empty: "NO TIMES YET. BE THE FIRST!",
           finished: "FINISHED!",
@@ -26043,6 +26045,7 @@
           start: "开始",
           back: "返回",
           rules: "用最快的速度通关！不能用关卡密码、作弊键和姐妹模式。失去所有生命，挑战就结束！",
+          rulesLevel: "用最快的速度通过这一关。失去一条生命，挑战就结束！你会带着到这一关时应有的装备开始。",
           best: "最佳",
           empty: "还没有成绩，来当第一名吧！",
           finished: "完成！",
@@ -26165,6 +26168,7 @@
           start: "EMPEZAR",
           back: "VOLVER",
           rules: "Termina lo más rápido posible. Sin códigos de nivel, sin teclas trampa, sin Sister Mode. ¡Si pierdes todas las vidas, se acabó!",
+          rulesLevel: "Termina este nivel lo más rápido posible. ¡Si pierdes una vida, se acabó! Empiezas con los objetos que ya tendrías aquí.",
           best: "MEJOR",
           empty: "AÚN NO HAY TIEMPOS. ¡SÉ EL PRIMERO!",
           finished: "¡TERMINADO!",
@@ -26287,6 +26291,7 @@
           start: "START",
           back: "ZURÜCK",
           rules: "Sei so schnell wie möglich. Keine Level-Codes, keine Cheat-Tasten, kein Sister Mode. Alle Leben weg = Lauf vorbei!",
+          rulesLevel: "Schaffe dieses Level so schnell wie möglich. Ein Leben weg = Lauf vorbei! Du startest mit den Items, die du hier schon hättest.",
           best: "BESTE",
           empty: "NOCH KEINE ZEITEN. SEI DER ERSTE!",
           finished: "GESCHAFFT!",
@@ -26409,6 +26414,7 @@
           start: "START",
           back: "ZPĚT",
           rules: "Dohraj to co nejrychleji. Bez hesel do levelů, bez cheat kláves, bez Sister Mode. Když ztratíš všechny životy, je konec!",
+          rulesLevel: "Dohraj tenhle level co nejrychleji. Ztratíš jeden život a je konec! Začínáš s věcmi, které bys tu už normálně měl.",
           best: "NEJLEPŠÍ",
           empty: "ZATÍM ŽÁDNÉ ČASY. BUĎ PRVNÍ!",
           finished: "HOTOVO!",
@@ -26784,6 +26790,7 @@
         btn.classList.toggle('picked', btn.dataset.board === String(speedrunBoard));
       });
       speedrunEl('speedrunBoardTitle').textContent = `${speedrunBoardName(speedrunBoard)} · TOP ${SPEEDRUN_TOP}`;
+      speedrunEl('speedrunRules').textContent = speedrunBoard === 'full' ? t.rules : t.rulesLevel;
       const rows = speedrunEl('speedrunBoardRows');
       rows.textContent = '';
       const list = speedrunScores[speedrunBoard] || [];
@@ -26827,6 +26834,44 @@
     }
 
     // ---- The run itself ----
+    // What a player has on reaching each level in the full game, if he kills the monsters and opens every
+    // chest on the way: Level 1 gives one of each, and from Level 3 the coins pay for TAKE ALL each time
+    // (Levels 4, 5 and 12 have no chest). Upgrades switch between damage and range; some bombs are used up.
+    // Levels 8+ also have the White USB (shield) that drops in Level 7. No coins, so a run can't farm them.
+    const SPEEDRUN_KITS = {
+      2: { swordDamage: 1, swordRange: 1, bombs: 1, bombDamage: 1, bombRange: 20 },
+      3: { swordDamage: 1.5, swordRange: 1, bombs: 1, bombDamage: 1, bombRange: 20 },
+      4: { swordDamage: 1.5, swordRange: 1.5, bombs: 2, bombDamage: 1, bombRange: 30 },
+      5: { swordDamage: 1.5, swordRange: 1.5, bombs: 2, bombDamage: 1, bombRange: 30 },
+      6: { swordDamage: 1.5, swordRange: 1.5, bombs: 2, bombDamage: 1, bombRange: 30 },
+      7: { swordDamage: 2, swordRange: 1.5, bombs: 3, bombDamage: 1.5, bombRange: 30 },
+      8: { swordDamage: 2, swordRange: 2, bombs: 3, bombDamage: 1.5, bombRange: 40, whiteUsb: true },
+      9: { swordDamage: 2.5, swordRange: 2, bombs: 3, bombDamage: 2, bombRange: 40, whiteUsb: true },
+      10: { swordDamage: 2.5, swordRange: 2.5, bombs: 3, bombDamage: 2, bombRange: 50, whiteUsb: true },
+      11: { swordDamage: 3, swordRange: 2.5, bombs: 4, bombDamage: 2.5, bombRange: 50, whiteUsb: true },
+      12: { swordDamage: 3, swordRange: 3, bombs: 4, bombDamage: 2.5, bombRange: 60, whiteUsb: true },
+      13: { swordDamage: 3, swordRange: 3, bombs: 4, bombDamage: 2.5, bombRange: 60, whiteUsb: true },
+    };
+    function giveSpeedrunKit(level) {
+      const kit = SPEEDRUN_KITS[level];
+      inventory = { sword: 1, bomb: kit.bombs, pizza: 1 };
+      swordDamage = kit.swordDamage;
+      swordRangeMult = kit.swordRange;
+      swordUpgradeCount = (kit.swordDamage - 1 + kit.swordRange - 1) / 0.5;
+      bombDamage = kit.bombDamage;
+      bombRangeX = kit.bombRange;
+      bombUpgradeCount = (kit.bombDamage - 1) / 0.5 + (kit.bombRange - 20) / 10;
+      whiteUsbInInventory = !!kit.whiteUsb;
+      hasEverCollectedWhiteUsb = !!kit.whiteUsb;
+    }
+
+    // Single-level run: one lost life ends it (the full game run has all lives and checkpoints)
+    function endSpeedrunOnLostLife() {
+      if (!speedrunActive || speedrunBoard === 'full' || hitsTaken === 0) return false;
+      triggerScreenShutdown();
+      return true;
+    }
+
     function startSpeedrun() {
       ensureGameAudioContext();
       clearTimeout(speedrunResultTimer);
@@ -26861,8 +26906,7 @@
       clearCheckpoint();
       restartToLevel1();
       if (speedrunBoard !== 'full' && speedrunBoard > 1) {
-        // Same items as after "TAKE ALL" in Level 1, so every level can be beaten
-        inventory = { sword: 1, bomb: 1, pizza: 1 };
+        giveSpeedrunKit(speedrunBoard);
         lastSeenLevelForCheckpoint = speedrunBoard; // no "CHECKPOINT!" on Level 5 and 9
         switchToLevelImmediately(speedrunBoard);
       }
@@ -26879,6 +26923,7 @@
 
     // Called every frame during a run
     function tickSpeedrunClock(now) {
+      if (endSpeedrunOnLostLife()) return;
       if (!speedrunLastTick) {
         if (!isTransitioningLevel) speedrunLastTick = now;
         return;
@@ -26996,7 +27041,6 @@
         speedrunMenuTitle: t.title,
         speedrunBackBtn: `[X] ${t.back}`,
         speedrunFullBtn: t.full,
-        speedrunRules: t.rules,
         speedrunStartBtn: t.start,
         speedrunNameLabel: t.nick,
         speedrunNameHint: t.nickHint,
@@ -27067,7 +27111,7 @@
     // version the browser is showing (helps rule out an old cached copy).
     // Update GAME_VERSION with every release / test build.
     // =====================================================================
-    const GAME_VERSION = 'v1.16 · build 2026-12-29';
+    const GAME_VERSION = 'v1.16 · build 2026-12-29 b';
     (() => {
       const host = document.getElementById('place') || document.body;
       const el = document.createElement('div');
