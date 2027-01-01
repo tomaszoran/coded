@@ -41,6 +41,12 @@ Authoritative record of all gameplay rules, 15 levels, cosmetics, seasonal modes
   - **Top-left HUD (v1.4):** `#hudTopLeft` (Pause, USB port, 42, coins) is hidden while Pause, Settings, 42 shop, chest, Hacking Board, Give/Take, Christmas monitor, a hint monitor or the USB Pocket is open (shown again while a USB is dragged).
   - **Nintendo Switch Pro in Firefox (v1.4):** Firefox on macOS reads this controller (`057e`) wrongly (ghost button presses, mixed-up axes) and the data cannot be repaired, so the game ignores Nintendo pads in Firefox and shows a 9 s toast (`padFirefoxSwitch`, 5 languages) asking to play in Chrome. Chrome reads it correctly as a standard pad.
   - **Controller Setup (v1.2):** Controllers the browser reports with a non-standard layout (e.g. Firefox on macOS, GameSir and other HID pads) automatically get a one-time 15-step setup overlay (press each action once; `Space` skips, `Esc` cancels). Bindings (buttons, analog axes, D-pad hat / trigger axis values) are saved per controller id in `localStorage` (`coded_pad_map_v1:<id>`). Redo it any time via **Settings → Guide → How to Control → CONTROLLER SETUP**. 5 languages.
+- **Touch / phones & tablets (v1.17):** Keyboard, mouse and controller are unchanged. On a phone or tablet the game fills the window in landscape, with room for the thumbs on both sides.
+  - Left thumb: floating joystick (pushed to the edge = run / `Shift`, down = crouch, up only on Levels 12 and 15). Right thumb: **JUMP** (`W`) and the action button (= left click, hold supported), whose label follows the item in hand: GRAB, HIT, BOMB, EAT, SHOOT (Level 15 robot).
+  - Buttons shown only when usable: **OPEN** (`Space`, next to the chest with the USB-C; puts the item away first), **SHIELD** (`F`, USB plugged in for this level), **POWER** (`Z`, Golden Frost skin).
+  - Item slots are tapped (`E` / `R` / `T`); USBs, the HDMI head and the Revive Pi are dragged with a finger, also straight out of the Pocket.
+  - Held upright, a phone shows "TURN YOUR PHONE SIDEWAYS" and the game pauses. It also pauses when the player leaves the browser. PLAY goes fullscreen where the browser allows it (not on iPhones, where the FULLSCREEN buttons are hidden).
+  - Hints and Guide -> How to Control have their own touch wording in all 5 languages.
 
 ---
 
