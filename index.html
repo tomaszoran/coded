@@ -1604,6 +1604,16 @@
       <!-- The red 1s and 0s on the left that swallow whoever crashed -->
       <svg id="swarmDigits" viewBox="0 0 1600 900" preserveAspectRatio="none" class="hidden absolute inset-0 w-full h-full pointer-events-none z-[17]" xmlns="http://www.w3.org/2000/svg"></svg>
 
+      <!-- LEVEL 16: THE BOUNCER, the "DVD" rectangle of old TV screens (1600 x 900 units = the whole world) -->
+      <svg id="bounceSvg" viewBox="0 0 1600 900" preserveAspectRatio="none" class="hidden absolute inset-0 w-full h-full pointer-events-none z-[9]" xmlns="http://www.w3.org/2000/svg">
+        <g id="bounceSlots"></g>
+        <g id="bounceBox">
+          <rect id="bounceBoxFill" x="4" y="4" width="200" height="109" stroke="#ffffff" stroke-width="7" />
+          <text id="bounceBoxText" x="104" y="90" text-anchor="middle" font-family="monospace" font-weight="900" font-size="92">DVD</text>
+        </g>
+        <g id="bounceFx"></g>
+      </svg>
+
       <!-- LEVEL 13: VIRUS 3.0, the triangle dragon (all drawn by the dragon engine, 1600 x 900 units = the whole world) -->
       <svg id="dragonSvg" viewBox="0 0 1600 900" preserveAspectRatio="none" class="hidden absolute inset-0 w-full h-full pointer-events-none z-[16]" xmlns="http://www.w3.org/2000/svg">
         <defs>
@@ -8327,6 +8337,12 @@
           { cx: 50, topPct: 50, surfaceY: 42, minY: 38, maxY: 43, halfW: 2.8, digit: '0', shape: 'circle' },
         ];
       }
+      if (lvl === 16) {
+        // Level 16 (The Bouncer): 13 circles, each in its own color (BOUNCE_PLATFORMS)
+        return BOUNCE_PLATFORMS.map((p, i) => ({
+          cx: p.cx, topPct: 92 - p.surfaceY, surfaceY: p.surfaceY, halfW: 2.4, digit: String(i % 2), shape: 'circle', indestructible: true, paint: p,
+        }));
+      }
       return [];
     }
 
@@ -8402,15 +8418,15 @@
           nonCirclePlatIndex += 1;
         } else {
           // High-Craft 3D Luminous Cyber-Node Circle Platform (Red in Christmas Mode, Green in Normal Mode)
-          const platAccentColor = isChristmasMode ? '#ff1a1a' : '#00ff41';
-          const platGlowColor = isChristmasMode ? 'rgba(255, 26, 26, 0.55)' : 'rgba(0, 255, 65, 0.55)';
+          const platAccentColor = p.paint ? p.paint.ink : isChristmasMode ? '#ff1a1a' : '#00ff41';
+          const platGlowColor = p.paint ? 'rgba(255, 255, 255, 0.35)' : isChristmasMode ? 'rgba(255, 26, 26, 0.55)' : 'rgba(0, 255, 65, 0.55)';
           el.className =
             'absolute w-[2.75%] aspect-square z-10 -translate-x-1/2 -translate-y-1/2 pointer-events-none';
           el.style.left = `${p.cx}%`;
           el.style.top = `${p.topPct}%`;
           el.innerHTML = `
             <svg viewBox="0 0 32 32" class="w-full h-full block overflow-visible" style="filter: drop-shadow(0 3px 5px rgba(0,0,0,0.85)) drop-shadow(0 0 4px ${platGlowColor});">
-              <circle class="plat-circle-bg" cx="16" cy="16" r="14.2" fill="#090d14" stroke="${platAccentColor}" stroke-width="2.3" />
+              <circle class="plat-circle-bg" cx="16" cy="16" r="14.2" fill="${p.paint ? p.paint.color : '#090d14'}" stroke="${p.paint ? '#ffffff' : platAccentColor}" stroke-width="2.3" />
               <circle cx="16" cy="16" r="11.2" fill="none" stroke="${platAccentColor}" stroke-width="0.8" opacity="0.35" stroke-dasharray="4 3" />
               <path d="M 8 10 C 11 5.5, 19 5, 23 8.5" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.28" />
               <text class="plat-circle-text" x="16" y="22.1" text-anchor="middle" font-family="monospace" font-weight="900" font-size="18.2" fill="${platAccentColor}">${p.digit}</text>
@@ -8436,6 +8452,7 @@
     }
 
     function getActivePlatforms() {
+      if (bounceState) return bounceState.riding ? [bounceState.top] : [...activePlatformsList, bounceState.top];
       return activePlatformsList.filter((p) => !p.exploded && !p.volatileGone && !(p.isTrapdoor && p.trapdoorOpenTimer > 0));
     }
 
@@ -8535,6 +8552,7 @@
         // In Level 11 (HDMI Cable): PC Chest appears unlocked at X:20 on the floor after dragging HDMI Head into X:90, Y:30!
         return { x: 20, baseY: 0 };
       }
+      if (lvl === 16) return { x: 93, baseY: 0 };
       return { x: 90, baseY: 0 };
     }
 
@@ -8625,7 +8643,11 @@
       return { x: pos.x, bottomY: pos.y + 8 };
     }
 
-    const MAX_LEVEL = 15;
+    const MAX_LEVEL = 16;
+    // Level 16 is a huge room: the guy, his jumps and his speed are smaller there
+    const BOUNCE_ROOM_SCALE = 0.62;
+    const roomScale = () => (currentLevel === 16 ? BOUNCE_ROOM_SCALE : 1);
+    var bounceState = null; // null outside Level 16
     const SPEEDRUN_LAST_LEVEL = 13; // a run ends when the dragon is beaten
     const UNLIMITED_FPS_SENTINEL = 241;
     let eightBitModeEnabled = false;
@@ -12795,6 +12817,7 @@
       13: { code: 'DRAGON', left: 50, top: 80, rot: 0, size: 2.2, color: '#e2e8f0', op: 0.8 },
       14: { code: 'HANGAR', left: 32, top: 76, rot: 0, size: 2.2, color: '#7d8da0', op: 0.8 }, // painted on the hangar wall (#hangarCode)
       15: { code: 'ROCKET', left: 50, top: 80, rot: 0, size: 2.2, color: '#e2e8f0', op: 0.8 },
+      16: { code: 'BOUNCE', left: 50, top: 86, rot: 0, size: 1.9, color: '#e2e8f0', op: 0.8 },
     };
     var levelSecretCodeEl = document.getElementById('levelSecretCode');
     const levelCodeForm = document.getElementById('levelCodeForm');
@@ -15146,7 +15169,7 @@
     function getCurrentPcSurfaceY() {
       const pcPos = getPcPos();
       const easeRaise = 1 - Math.pow(1 - portalRaiseProgress, 3);
-      return pcPos.baseY + 10.7 + (23.8 - 10.7) * easeRaise;
+      return pcPos.baseY + (10.7 + (23.8 - 10.7) * easeRaise) * roomScale();
     }
 
     function isPlayerGrounded() {
@@ -15187,7 +15210,7 @@
       // Double jump: if in the air with sword in hand when you slash, jump again!
       if (!isPlayerGrounded() && (!hasDoubleJumped || hackState.infiniteJump)) {
         GameAudio.sfx('doubleJump');
-        vy = 138 * hackState.jumpMult;
+        vy = 138 * roomScale() * hackState.jumpMult;
         hasDoubleJumped = true;
       }
 
@@ -16849,7 +16872,7 @@
       figure.classList.add('hidden');
 
       const goToNextLevel = () => {
-        // After the last level (Level 15), end the run with victory!
+        // After the last level (Level 16), end the run with victory!
         if (currentLevel >= MAX_LEVEL) {
           world.classList.add('hidden');
           world.classList.remove('tv-shutting-down');
@@ -16989,6 +17012,8 @@
           spawnLevel14HangarWorld();
         } else if (currentLevel === 15) {
           spawnLevel15SwarmWorld();
+        } else if (currentLevel === 16) {
+          spawnLevel16BounceWorld();
         } else {
           // Level 4 or 5
           ball.classList.add('hidden');
@@ -17212,6 +17237,8 @@
         spawnLevel14HangarWorld();
       } else if (currentLevel === 15) {
         spawnLevel15SwarmWorld();
+      } else if (currentLevel === 16) {
+        spawnLevel16BounceWorld();
       } else {
         // Level 4 or 5
         ball.classList.add('hidden');
@@ -17842,7 +17869,7 @@
     }
 
     function updateBgGlidingLightning(dt) {
-      if (currentLevel === 15) { // the background scrolls there, a flash would end at the picture's edge
+      if (currentLevel >= 15) { // the background scrolls (15) or is tiled (16) there, a flash would end at the picture's edge
         if (activeBgLightning) {
           activeBgLightning = null;
           bgGlidingLightningGroup.innerHTML = '';
@@ -20366,7 +20393,7 @@
         }
 
         const crouchInput = Boolean(keys['s'] || keys['KeyS'] || keys['arrowdown'] || keys['ArrowDown']);
-        const effectiveFigH = crouchInput && !isHoldingUsbc ? FIG_H * 0.68 : FIG_H;
+        const effectiveFigH = (crouchInput && !isHoldingUsbc ? FIG_H * 0.68 : FIG_H) * roomScale();
 
         // Update ESC keycap projectiles, shards, Micro-USB-Cs, and gliding USB-C in levels with HDMI or Micro-USB-Cs
         if (levelHasHdmi() || levelHasMicroUsbc()) {
@@ -21477,6 +21504,7 @@
         const pcPos = getPcPos();
         const pcSurfaceY = getCurrentPcSurfaceY();
         const PC_HALF_W = 4.0;
+        if (bounceState) moveBounceBox(dt); // also carries the guy when he rides it
         const activePlatforms = getActivePlatforms();
         const pcVisibleNow = !pcChest.classList.contains('hidden');
 
@@ -21592,7 +21620,7 @@
               onTopOfPortalWaitingForJump = false;
               playerMovedInCurrentLevel = true;
               const flameJumpMult = isFlameModeActive() ? Math.SQRT2 : 1.0; // Exact 2x higher jump height in Flames Mode!
-              vy = 122 * hackState.jumpMult * flameJumpMult;
+              vy = 122 * roomScale() * hackState.jumpMult * flameJumpMult;
               canTryUsbcThisJump = true;
               if (hackState.onJumpActions.length > 0) {
                 hackState.onJumpActions.forEach((fn) => fn());
@@ -21605,7 +21633,8 @@
             }
             if (y > 0 || vy > 0 || overSnakePit) {
               y += vy * dt;
-              vy -= 260 * hackState.gravityMult * dt;
+              vy -= 260 * roomScale() * hackState.gravityMult * dt;
+              if (currentLevel === 16) y = Math.min(y, 90 - effectiveFigH); // the ceiling
 
               // You CANNOT jump through the vertical or non-trapdoor longer platforms (except the longest platform in Level 10, which you CAN jump through from underneath and land on top of like other platforms!)
               if (vy > 0) {
@@ -21712,7 +21741,7 @@
               playerMovedInCurrentLevel = true;
               facing = dir;
               const flameSpeedMult = (flameBoostTimer > 0 && isExclusiveSkinActive()) ? 2.5 : 1.0;
-              const baseSpeed = (running ? 50.4 : 26.5) * hackState.speedMult * flameSpeedMult;
+              const baseSpeed = (running ? 50.4 : 26.5) * roomScale() * hackState.speedMult * flameSpeedMult;
               const speed = isCrouching ? baseSpeed * 0.62 : baseSpeed;
               let nextX = Math.max(1, Math.min(93.5, x + dir * speed * dt));
               const nextCenterX = nextX + FIG_W * 0.5;
@@ -22163,7 +22192,8 @@
     }
 
     function maybeShowLevelHintForCurrentLevel() {
-      const hint = LEVEL_HINTS[currentLevel];
+      const t = GAME_TRANSLATIONS[currentLanguage] || GAME_TRANSLATIONS.en;
+      const hint = currentLevel === 16 ? { title: t.bounceTitle, subtitle: t.bounceSubtitle, body: t.bounceHint } : LEVEL_HINTS[currentLevel];
       if (!hint || speedrunActive) return;
       if (shownHintLevels.has(currentLevel)) return;
       shownHintLevels.add(currentLevel);
@@ -22837,6 +22867,7 @@
       clearDragonWorld();
       clearHangarWorld();
       clearSwarmWorld();
+      clearBounceWorld();
     }
 
     function resetSpeedHazardsOnRespawn() {
@@ -22994,6 +23025,10 @@
       }
       if (currentLevel === 15) {
         updateLevel15SwarmWorld(dt, monsterDt);
+        return;
+      }
+      if (currentLevel === 16) {
+        updateLevel16BounceWorld();
         return;
       }
       if (currentLevel === 12) {
@@ -24617,6 +24652,236 @@
       if (deathCutscenePhase === null && reviveCutscenePhase === null) figure.classList.add('hidden');
     }
 
+    // =====================================================================
+    // LEVEL 16: THE BOUNCER (v1.18). A huge calm room. The "DVD" rectangle flies from wall to wall like on old TVs
+    // and takes the next color of a secret order at every bump. Land on the platforms in that order to open the PC.
+    // - The order is new on every visit: BOUNCE_ORDER_LENGTH colors, then it repeats. "DVD" blinks on the first one.
+    // - The platforms are spread over the whole room. Up to about 40 they can be reached from the floor with a (double)
+    //   jump; the ones marked `high` can't (keep them above 44): ride the rectangle, or use platforms already done as steps.
+    // - Nothing hurts here. A wrong color only starts the order again (Sister Mode: it is just ignored).
+    // =====================================================================
+    var BOUNCE_PLATFORMS = [
+      { name: 'red', color: '#ff1f1f', ink: '#000000', cx: 14, surfaceY: 14 },
+      { name: 'dark green', color: '#0b5a1e', ink: '#ffffff', cx: 8, surfaceY: 46, high: true },
+      { name: 'yellow', color: '#ffee00', ink: '#000000', cx: 28, surfaceY: 27 },
+      { name: 'light blue', color: '#6fdcff', ink: '#000000', cx: 41, surfaceY: 16 },
+      { name: 'brown', color: '#74401c', ink: '#ffffff', cx: 54, surfaceY: 30 },
+      { name: 'pink', color: '#ff8fd0', ink: '#000000', cx: 50, surfaceY: 54, high: true },
+      { name: 'dark blue', color: '#1430c4', ink: '#ffffff', cx: 67, surfaceY: 14 },
+      { name: 'orange', color: '#ff8a00', ink: '#000000', cx: 76, surfaceY: 32 },
+      { name: 'white', color: '#ffffff', ink: '#000000', cx: 86, surfaceY: 20 },
+      { name: 'green', color: '#1fe03c', ink: '#000000', cx: 22, surfaceY: 60, high: true },
+      { name: 'purple', color: '#8b22e0', ink: '#ffffff', cx: 38, surfaceY: 70, high: true },
+      { name: 'black', color: '#050505', ink: '#ffffff', cx: 64, surfaceY: 72, high: true },
+      { name: 'dark yellow', color: '#a38600', ink: '#000000', cx: 88, surfaceY: 56, high: true },
+    ];
+    const BOUNCE_ORDER_LENGTH = 7;
+    const BOUNCE_BOX_W = 13; // % of the room
+    const BOUNCE_BOX_H = 13; // same % as the width = 16 : 9
+    // Seconds from wall to wall. 5 : 4 makes a path that really hits a corner every 26 s.
+    const BOUNCE_TIME_X = 6.5;
+    const BOUNCE_TIME_Y = 5.2;
+    const bounceEl = (id) => document.getElementById(id);
+
+    function makeBounceOrder() {
+      for (;;) {
+        const pool = BOUNCE_PLATFORMS.map((_, i) => i);
+        const order = Array.from({ length: BOUNCE_ORDER_LENGTH }, () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+        const high = order.map((i) => Boolean(BOUNCE_PLATFORMS[i].high));
+        // Starts low, needs the rectangle two or three times, never twice in a row
+        const rides = high.filter(Boolean).length;
+        if (!high[0] && (rides === 2 || rides === 3) && !high.some((h, i) => h && high[i + 1])) return order;
+      }
+    }
+
+    function spawnLevel16BounceWorld() {
+      currentLevel = 16;
+      refillLives(); // a calm room: no last-life slow-down here
+      clearSpecialEntities();
+      configureUsbcForLevel(16);
+      ballAlive = false;
+      ball.classList.add('hidden');
+      squareAlive = false;
+      squareVirus.classList.add('hidden');
+      pcChest.classList.add('hidden'); // appears when the order is done
+      if (inventory.sword <= 0) { // needed for the double jump
+        inventory.sword = 1;
+        equippedItem = 'sword';
+        renderInventoryUI();
+      }
+      [figure, pcChest].forEach((el) => {
+        el.style.transformOrigin = '50% 100%';
+        el.style.scale = String(BOUNCE_ROOM_SCALE);
+      });
+
+      const order = makeBounceOrder();
+      bounceState = {
+        order,
+        step: 1 + Math.floor(Math.random() * (order.length - 1)), // never begins with the first color: that is the riddle
+        clock: 0,
+        speed: sisterModeEnabled ? 0.8 : 1,
+        found: 0,
+        wrong: 0,
+        solved: false,
+        riding: false,
+        landedOn: null,
+        top: { cx: 0, halfW: BOUNCE_BOX_W / 2, surfaceY: 0, shape: 'circle', indestructible: true },
+        bgCopies: [],
+      };
+
+      // The PC background twice as small and four times, mirrored so the pieces fit together
+      [['-1, 1', '100% 0'], ['1, -1', '0 100%'], ['-1, -1', '100% 100%']].forEach(([flip, pos]) => {
+        const copy = pcInteriorBg.cloneNode(true);
+        copy.removeAttribute('id');
+        copy.style.transformOrigin = '0 0';
+        const [px, py] = pos.split(' ').map((v) => parseFloat(v));
+        copy.style.transform = `translate(${px}%, ${py}%) scale(${flip.split(', ').map((v) => v * 0.5).join(', ')})`;
+        pcInteriorBg.after(copy);
+        bounceState.bgCopies.push(copy);
+      });
+      pcInteriorBg.style.transformOrigin = '0 0';
+      pcInteriorBg.style.transform = 'scale(0.5)';
+
+      bounceEl('bounceSlots').innerHTML = order
+        .map((_, i) => `<circle cx="${800 + (i - (order.length - 1) / 2) * 52}" cy="48" r="18" fill="#0b1018" stroke="#ffffff" stroke-width="5"/>`)
+        .join('');
+      bounceEl('bounceFx').innerHTML = '';
+      paintBounceBox();
+      moveBounceBox(0);
+      bounceEl('bounceSvg').classList.remove('hidden');
+    }
+
+    function clearBounceWorld() {
+      if (!bounceState) return;
+      bounceState.bgCopies.forEach((el) => el.remove());
+      bounceState = null;
+      pcInteriorBg.style.transform = '';
+      pcInteriorBg.style.transformOrigin = '';
+      [figure, pcChest].forEach((el) => {
+        el.style.transformOrigin = '';
+        el.style.scale = '';
+      });
+      bounceEl('bounceSvg').classList.add('hidden');
+      bounceEl('bounceFx').innerHTML = '';
+    }
+
+    function paintBounceBox() {
+      const st = bounceState;
+      const paint = BOUNCE_PLATFORMS[st.order[st.step]];
+      bounceEl('bounceBoxFill').setAttribute('fill', paint.color);
+      bounceEl('bounceBoxText').setAttribute('fill', paint.ink);
+    }
+
+    // Small colored sparks, flying away from (px, py) in world units
+    function bounceSparks(px, py, count, reach) {
+      for (let i = 0; i < count; i++) {
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        c.setAttribute('cx', String(px));
+        c.setAttribute('cy', String(py));
+        c.setAttribute('r', '9');
+        c.setAttribute('fill', BOUNCE_PLATFORMS[i % BOUNCE_PLATFORMS.length].color);
+        bounceEl('bounceFx').appendChild(c);
+        const a = (i / count) * Math.PI * 2;
+        c.animate([{ transform: 'translate(0, 0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * reach}px, ${Math.sin(a) * reach}px)`, opacity: 0 }],
+          { duration: 800, easing: 'ease-out' }).onfinish = () => c.remove();
+      }
+    }
+
+    function moveBounceBox(dt) {
+      const st = bounceState;
+      const wasCx = st.top.cx;
+      const before = st.clock;
+      st.clock += dt * st.speed;
+      // 1 -> 0 -> 1 ... starts in the top right corner
+      const swing = (time) => Math.abs(1 - ((st.clock / time) % 2));
+      const left = swing(BOUNCE_TIME_X) * (100 - BOUNCE_BOX_W);
+      const bottom = swing(BOUNCE_TIME_Y) * (90 - BOUNCE_BOX_H);
+      st.top.cx = left + BOUNCE_BOX_W / 2;
+      st.top.surfaceY = bottom + BOUNCE_BOX_H;
+
+      const bumps = (time) => Math.floor(st.clock / time + 1e-6) !== Math.floor(before / time + 1e-6);
+      const side = bumps(BOUNCE_TIME_X);
+      const flat = bumps(BOUNCE_TIME_Y);
+      if (side || flat) {
+        st.step = (st.step + 1) % st.order.length;
+        paintBounceBox();
+        // The first color of the order: two beeps and the "DVD" blinks. Nobody tells the player at first.
+        playCircuitBeepSound(st.step === 0 ? 880 : 330, 0.07, 'sine');
+        if (st.step === 0) setTimeout(() => bounceState === st && playCircuitBeepSound(1175, 0.1, 'sine'), 110);
+        if (side && flat) { // right in the corner!
+          GameAudio.sfx('checkpoint');
+          bounceSparks(left > 50 ? 1590 : 10, bottom > 40 ? 10 : 800, 26, 330);
+        }
+      }
+
+      if (st.riding) {
+        x = Math.max(1, Math.min(93.5, x + st.top.cx - wasCx));
+        y = Math.min(st.top.surfaceY, 90 - FIG_H * BOUNCE_ROOM_SCALE); // at the ceiling the rectangle slides up behind him
+        st.top.surfaceY = y;
+      }
+      bounceEl('bounceBox').setAttribute('transform', `translate(${(left * 16).toFixed(1)} ${(810 - (bottom + BOUNCE_BOX_H) * 9).toFixed(1)})`);
+      bounceEl('bounceBoxText').setAttribute('opacity', st.step === 0 && Math.floor(st.clock / 0.18) % 2 ? '0' : '1');
+    }
+
+    function markBouncePlatform(p, lit) {
+      const ring = p.el.querySelector('.plat-circle-bg');
+      ring.setAttribute('stroke', lit ? '#00ff41' : '#ffffff');
+      ring.setAttribute('stroke-width', lit ? '5' : '2.3');
+      p.el.style.filter = lit ? 'drop-shadow(0 0 7px #00ff41)' : '';
+    }
+
+    function updateBounceProgress() {
+      const st = bounceState;
+      const done = st.order.slice(0, st.found);
+      activePlatformsList.forEach((p, i) => markBouncePlatform(p, done.includes(i)));
+      [...bounceEl('bounceSlots').children].forEach((slot, i) => slot.setAttribute('fill', i < st.found ? BOUNCE_PLATFORMS[st.order[i]].color : '#0b1018'));
+    }
+
+    function landOnBouncePlatform(index) {
+      const st = bounceState;
+      if (st.solved || index === st.landedOn) return;
+      st.landedOn = index;
+      if (st.order.slice(0, st.found).includes(index)) return; // platforms that are already done are safe
+      const p = activePlatformsList[index];
+      if (index === st.order[st.found]) {
+        st.found += 1;
+        playCircuitBeepSound(440 * Math.pow(2, (st.found * 2) / 12), 0.16, 'triangle');
+        bounceSparks(p.cx * 16, p.topPct * 9, 10, 70);
+        if (st.found === st.order.length) {
+          st.solved = true;
+          pcChest.classList.remove('hidden');
+          chestUnlocked = true;
+          finishChestAndOpenPortal();
+          bounceSparks(93 * 16, 760, 26, 260);
+        }
+      } else {
+        st.wrong += 1;
+        GameAudio.sfx('error');
+        p.el.animate([{ translate: '0' }, { translate: '-5px' }, { translate: '5px' }, { translate: '-3px' }, { translate: '0' }], { duration: 260 });
+        if (!sisterModeEnabled) st.found = index === st.order[0] ? 1 : 0;
+        if (st.wrong % 4 === 0) {
+          const t = GAME_TRANSLATIONS[currentLanguage] || GAME_TRANSLATIONS.en;
+          showWorldFloatingToast(t.bounceTip, '#ffe600', 50, 40, 3);
+        }
+      }
+      updateBounceProgress();
+    }
+
+    // After the guy has moved: what is he standing on?
+    function updateLevel16BounceWorld() {
+      const st = bounceState;
+      if (!st) return;
+      const cx = x + FIG_W * 0.5;
+      const on = (p) => vy <= 0 && Math.abs(cx - p.cx) <= p.halfW + 0.75 && Math.abs(y - p.surfaceY) < 0.05;
+      if (st.riding) {
+        st.riding = on(st.top);
+        return;
+      }
+      const index = activePlatformsList.findIndex(on);
+      if (index >= 0) landOnBouncePlatform(index);
+      else st.riding = y > 0 && on(st.top);
+    }
+
     // =========================================================================
     // LEVEL 13: VIRUS 3.0 — THE TRIANGLE DRAGON (last boss, wakes up in the campfire of Level 12)
     // - Repeats: spike rain -> fire breath -> low dive -> dives into the floor and is stuck = hit him
@@ -25985,6 +26250,10 @@
         podText: 'Small, round and no wings. Fly and dodge!',
         suitName: 'ROBOT SUIT',
         suitText: 'Strong, with two guns. Run, jump and shoot!',
+        bounceTitle: 'LEVEL 16: THE BOUNCER',
+        bounceSubtitle: 'SYSTEM HINT',
+        bounceHint: 'The DVD rectangle changes color every time it bumps into something, always in the same secret order. Find out which color the order starts with, then land on the platforms in that order. Too high? Ride on the rectangle! A wrong color starts the order again.',
+        bounceTip: 'LOOK AT THE DVD WHEN THE ORDER STARTS AGAIN',
         give: 'GIVE',
         take: 'TAKE',
         back: 'BACK',
@@ -26106,6 +26375,10 @@
         podText: '又小又圆，没有翅膀。飞行并躲避！',
         suitName: '机器人战甲',
         suitText: '很强壮，有两门大炮。奔跑、跳跃、射击！',
+        bounceTitle: '第 16 关：弹跳方块',
+        bounceSubtitle: '系统提示',
+        bounceHint: 'DVD 方块每次撞到东西都会变色，顺序永远一样，但是保密。找出顺序从哪种颜色开始，然后按这个顺序落到平台上。太高了？站到方块上！踩错颜色就要从头开始。',
+        bounceTip: '顺序重新开始时，注意看 DVD',
         give: '赠送',
         take: '接收',
         back: '返回',
@@ -26227,6 +26500,10 @@
         podText: 'Pequeña, redonda y sin alas. ¡Vuela y esquiva!',
         suitName: 'TRAJE ROBOT',
         suitText: 'Fuerte, con dos cañones. ¡Corre, salta y dispara!',
+        bounceTitle: 'NIVEL 16: EL REBOTADOR',
+        bounceSubtitle: 'PISTA DEL SISTEMA',
+        bounceHint: 'El rectángulo DVD cambia de color cada vez que choca, siempre en el mismo orden secreto. Descubre con qué color empieza el orden y cae en las plataformas en ese orden. ¿Demasiado alto? ¡Súbete al rectángulo! Un color equivocado reinicia el orden.',
+        bounceTip: 'MIRA EL DVD CUANDO EL ORDEN VUELVE A EMPEZAR',
         give: 'DAR',
         take: 'RECIBIR',
         back: 'ATRÁS',
@@ -26348,6 +26625,10 @@
         podText: 'Klein, rund und ohne Flügel. Flieg und weich aus!',
         suitName: 'ROBOTERANZUG',
         suitText: 'Stark, mit zwei Kanonen. Lauf, spring und schieß!',
+        bounceTitle: 'LEVEL 16: DER SPRINGER',
+        bounceSubtitle: 'SYSTEMHINWEIS',
+        bounceHint: 'Das DVD-Rechteck wechselt bei jedem Aufprall die Farbe, immer in derselben geheimen Reihenfolge. Finde heraus, mit welcher Farbe sie beginnt, und lande in dieser Reihenfolge auf den Plattformen. Zu hoch? Fahr auf dem Rechteck mit! Bei einer falschen Farbe geht es von vorne los.',
+        bounceTip: 'ACHTE AUF DAS DVD, WENN DIE REIHENFOLGE NEU BEGINNT',
         give: 'GEBEN',
         take: 'NEHMEN',
         back: 'ZURÜCK',
@@ -26469,6 +26750,10 @@
         podText: 'Malý, kulatý a bez křídel. Leť a vyhýbej se!',
         suitName: 'ROBOTICKÝ OBLEK',
         suitText: 'Silný, se dvěma pistolemi. Běhej, skákej a střílej!',
+        bounceTitle: 'LEVEL 16: SKÁKAJÍCÍ OBDÉLNÍK',
+        bounceSubtitle: 'NÁPOVĚDA SYSTÉMU',
+        bounceHint: 'Obdélník DVD změní barvu při každém nárazu, vždy ve stejném tajném pořadí. Zjisti, kterou barvou pořadí začíná, a pak skákej na plošiny v tomto pořadí. Je to moc vysoko? Svez se na obdélníku! Špatná barva znamená začít pořadí znovu.',
+        bounceTip: 'SLEDUJ DVD, KDYŽ POŘADÍ ZAČÍNÁ ZNOVU',
         give: 'DÁT',
         take: 'VZÍT',
         back: 'ZPĚT',
@@ -27034,7 +27319,7 @@
     // version the browser is showing (helps rule out an old cached copy).
     // Update GAME_VERSION with every release / test build.
     // =====================================================================
-    const GAME_VERSION = 'v1.15 · build 2026-12-28';
+    const GAME_VERSION = 'v1.18 · build 2027-01-02';
     (() => {
       const host = document.getElementById('place') || document.body;
       const el = document.createElement('div');
@@ -27089,7 +27374,7 @@
       const TRACK_FOR_LEVEL = {
         1: 'circuit', 2: 'circuit', 3: 'circuit', 4: 'circuit',
         5: 'overclock', 6: 'overclock', 7: 'overclock', 8: 'overclock', 9: 'overclock',
-        10: 'signal', 11: 'signal', 12: 'embers', 13: 'dragon', 14: 'home', 15: 'overclock',
+        10: 'signal', 11: 'signal', 12: 'embers', 13: 'dragon', 14: 'home', 15: 'overclock', 16: 'signal',
       };
       const trackForLevel = (lvl) => TRACK_FOR_LEVEL[lvl] || 'circuit';
 

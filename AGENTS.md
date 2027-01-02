@@ -1,11 +1,11 @@
 # AGENTS.md — Place With Floor (PC Interior Platformer)
 
-This repository contains a **15-level** 16:9 2D HTML/CSS/SVG/JS game set inside a PC chassis (Levels 1–11 side-view platformer + Level 12 top-down 8-directional campfire defense + Level 13 side-view dragon boss), created iteratively by Tomášek with AI assistance.
+This repository contains a **16-level** 16:9 2D HTML/CSS/SVG/JS game set inside a PC chassis (Levels 1–11 side-view platformer + Level 12 top-down 8-directional campfire defense + Level 13 side-view dragon boss + Level 16 color puzzle), created iteratively by Tomášek with AI assistance.
 
 ## Quick Orientation
 
 - **Playable game entry point:** [index.html](./index.html) (self-contained single-file HTML/CSS/SVG/JS app, ~22.8k lines, zero build step, runs directly or via HTTP).
-- **Full game specification (all 15 levels, monsters, items, skins, Christmas/Silvester modes, Give/Take, i18n, Hacking Board):** [docs/GAME_DESIGN.md](./docs/GAME_DESIGN.md)
+- **Full game specification (all 16 levels, monsters, items, skins, Christmas/Silvester modes, Give/Take, i18n, Hacking Board):** [docs/GAME_DESIGN.md](./docs/GAME_DESIGN.md)
 - **Technical architecture & exact line-range index:** [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)
 - **Verification script (MUST run after every code edit):** [scripts/verify.sh](./scripts/verify.sh)
 - **Local HTTP server for browser testing:** [scripts/serve.sh](./scripts/serve.sh)
@@ -40,5 +40,5 @@ This repository contains a **15-level** 16:9 2D HTML/CSS/SVG/JS game set inside 
 2. Locate exact lines in `index.html` via [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md).
 3. Make targeted edits, updating `GAME_TRANSLATIONS` for any new UI text.
 4. Run `./scripts/verify.sh` and confirm 0 missing DOM IDs + valid JS syntax.
-5. Playtest via `./scripts/serve.sh` → `http://localhost:8000` (debug keys: `P` next level `1..15`, `O` +2 coins, `I` +0.5 sword/bomb upgrades, `L` +1 pizza, `H` center present).
+5. Playtest via `./scripts/serve.sh` → `http://localhost:8000` (debug keys: `P` next level `1..16`, `O` +2 coins, `I` +0.5 sword/bomb upgrades, `L` +1 pizza, `H` center present).
 6. Commit with a clear summary.
