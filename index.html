@@ -17695,6 +17695,7 @@
         applyGuySkinAndDigits();
         playLoseLifeSound();
       }
+      if (endSpeedrunOnLostLife()) return;
 
       // If this hit loses your last life (hitsTaken >= maxLives):
       if (hitsTaken >= maxLives) {
@@ -26186,6 +26187,7 @@
           start: "START",
           back: "BACK",
           rules: "Finish as fast as you can. No level codes, no cheat keys, no Sister Mode. Lose all your lives and the run is over!",
+          rulesLevel: "Finish this level as fast as you can. Lose one life and the run is over! You start with the items you would have by now.",
           best: "BEST",
           empty: "NO TIMES YET. BE THE FIRST!",
           finished: "FINISHED!",
@@ -26194,6 +26196,7 @@
           newBest: "NEW BEST TIME!",
           place: "PLACE",
           notTop: "NOT IN THE TOP 10 THIS TIME",
+          yourBest: "YOUR BEST",
           nick: "NICKNAME",
           nickHint: "Use a nickname, not your real name.",
           again: "TRY AGAIN",
@@ -26311,6 +26314,7 @@
           start: "开始",
           back: "返回",
           rules: "用最快的速度通关！不能用关卡密码、作弊键和姐妹模式。失去所有生命，挑战就结束！",
+          rulesLevel: "用最快的速度通过这一关。失去一条生命，挑战就结束！你会带着到这一关时应有的装备开始。",
           best: "最佳",
           empty: "还没有成绩，来当第一名吧！",
           finished: "完成！",
@@ -26319,6 +26323,7 @@
           newBest: "新纪录！",
           place: "名次",
           notTop: "这次没有进入前 10 名",
+          yourBest: "你的最佳成绩",
           nick: "昵称",
           nickHint: "请用昵称，不要用真名。",
           again: "再试一次",
@@ -26436,6 +26441,7 @@
           start: "EMPEZAR",
           back: "VOLVER",
           rules: "Termina lo más rápido posible. Sin códigos de nivel, sin teclas trampa, sin Sister Mode. ¡Si pierdes todas las vidas, se acabó!",
+          rulesLevel: "Termina este nivel lo más rápido posible. ¡Si pierdes una vida, se acabó! Empiezas con los objetos que ya tendrías aquí.",
           best: "MEJOR",
           empty: "AÚN NO HAY TIEMPOS. ¡SÉ EL PRIMERO!",
           finished: "¡TERMINADO!",
@@ -26444,6 +26450,7 @@
           newBest: "¡NUEVO RÉCORD!",
           place: "PUESTO",
           notTop: "ESTA VEZ NO ENTRAS EN EL TOP 10",
+          yourBest: "TU MEJOR TIEMPO",
           nick: "APODO",
           nickHint: "Usa un apodo, no tu nombre real.",
           again: "OTRA VEZ",
@@ -26561,6 +26568,7 @@
           start: "START",
           back: "ZURÜCK",
           rules: "Sei so schnell wie möglich. Keine Level-Codes, keine Cheat-Tasten, kein Sister Mode. Alle Leben weg = Lauf vorbei!",
+          rulesLevel: "Schaffe dieses Level so schnell wie möglich. Ein Leben weg = Lauf vorbei! Du startest mit den Items, die du hier schon hättest.",
           best: "BESTE",
           empty: "NOCH KEINE ZEITEN. SEI DER ERSTE!",
           finished: "GESCHAFFT!",
@@ -26569,6 +26577,7 @@
           newBest: "NEUE BESTZEIT!",
           place: "PLATZ",
           notTop: "DIESMAL NICHT IN DEN TOP 10",
+          yourBest: "DEINE BESTZEIT",
           nick: "SPITZNAME",
           nickHint: "Nimm einen Spitznamen, nicht deinen echten Namen.",
           again: "NOCHMAL",
@@ -26686,6 +26695,7 @@
           start: "START",
           back: "ZPĚT",
           rules: "Dohraj to co nejrychleji. Bez hesel do levelů, bez cheat kláves, bez Sister Mode. Když ztratíš všechny životy, je konec!",
+          rulesLevel: "Dohraj tenhle level co nejrychleji. Ztratíš jeden život a je konec! Začínáš s věcmi, které bys tu už normálně měl.",
           best: "NEJLEPŠÍ",
           empty: "ZATÍM ŽÁDNÉ ČASY. BUĎ PRVNÍ!",
           finished: "HOTOVO!",
@@ -26694,6 +26704,7 @@
           newBest: "NOVÝ REKORD!",
           place: "MÍSTO",
           notTop: "TENTOKRÁT TO NENÍ V TOP 10",
+          yourBest: "TVŮJ NEJLEPŠÍ ČAS",
           nick: "PŘEZDÍVKA",
           nickHint: "Napiš přezdívku, ne své pravé jméno.",
           again: "ZKUSIT ZNOVU",
@@ -26970,7 +26981,7 @@
     let speedrunMs = 0;
     let speedrunLastTick = 0; // 0 = the clock has not started yet (the level is still loading)
     let speedrunSisterBefore = null; // Sister Mode setting to give back after the run
-    let speedrunLastOutcome = null; // { won, level, entry, rank } for the result screen
+    let speedrunLastOutcome = null; // { won, level, entry, before, rank } for the result screen
     let speedrunResultTimer = null;
 
     const SPEEDRUN_TOP = 10;
@@ -27002,7 +27013,7 @@
         Object.keys(saved).forEach((b) => {
           if (Array.isArray(saved[b])) {
             // Full-game times from before Level 13 existed (no `levels`) can't be compared with the longer game
-            speedrunScores[b] = saved[b].filter((s) => s && Number.isFinite(s.ms) && (b !== 'full' || s.levels === SPEEDRUN_LAST_LEVEL));
+            speedrunScores[b] = rankSpeedrunScores(saved[b].filter((s) => s && Number.isFinite(s.ms) && (b !== 'full' || s.levels === SPEEDRUN_LAST_LEVEL)));
           }
         });
       }
@@ -27017,21 +27028,30 @@
     function savedSpeedrunName() {
       try { return cleanSpeedrunName(localStorage.getItem(SPEEDRUN_NAME_KEY)); } catch (_) { return ''; }
     }
-    // Returns { entry, rank } (rank 1..10, or 0 when it didn't make the top 10)
-    function addSpeedrunScore(board, ms) {
-      const entry = {
-        name: savedSpeedrunName() || 'PLAYER',
+    // Every player (nickname) has one row per board: their best time. Top 10 rows.
+    function rankSpeedrunScores(list) {
+      const names = new Set();
+      return [...list]
+        .sort((a, b) => a.ms - b.ms)
+        .filter((score) => !names.has(score.name) && names.add(score.name))
+        .slice(0, SPEEDRUN_TOP);
+    }
+    // Puts the finished run on its board. Always starts from the board as it was before the run, so typing
+    // a nickname letter by letter never removes the time of another player with a similar name.
+    function placeSpeedrunScore() {
+      const { entry, before } = speedrunLastOutcome;
+      speedrunScores[speedrunBoard] = rankSpeedrunScores([...before, entry]);
+      speedrunLastOutcome.rank = speedrunScores[speedrunBoard].indexOf(entry) + 1; // 0 = not on the board
+      saveSpeedrunScores();
+    }
+    function makeSpeedrunEntry(ms) {
+      return {
+        name: savedSpeedrunName().trim() || 'PLAYER',
         ms: Math.round(ms),
-        levels: SPEEDRUN_LAST_LEVEL,
         date: new Date().toISOString().slice(0, 10),
+        levels: SPEEDRUN_LAST_LEVEL,
         version: typeof GAME_VERSION === 'string' ? GAME_VERSION.split(' ')[0] : '',
       };
-      const list = speedrunScores[board] || (speedrunScores[board] = []);
-      list.push(entry);
-      list.sort((a, b) => a.ms - b.ms);
-      list.length = Math.min(list.length, SPEEDRUN_TOP);
-      saveSpeedrunScores();
-      return { entry, rank: list.indexOf(entry) + 1 };
     }
 
     function speedrunBoardName(board) {
@@ -27055,6 +27075,7 @@
         btn.classList.toggle('picked', btn.dataset.board === String(speedrunBoard));
       });
       speedrunEl('speedrunBoardTitle').textContent = `${speedrunBoardName(speedrunBoard)} · TOP ${SPEEDRUN_TOP}`;
+      speedrunEl('speedrunRules').textContent = speedrunBoard === 'full' ? t.rules : t.rulesLevel;
       const rows = speedrunEl('speedrunBoardRows');
       rows.textContent = '';
       const list = speedrunScores[speedrunBoard] || [];
@@ -27098,6 +27119,44 @@
     }
 
     // ---- The run itself ----
+    // What a player has on reaching each level in the full game, if he kills the monsters and opens every
+    // chest on the way: Level 1 gives one of each, and from Level 3 the coins pay for TAKE ALL each time
+    // (Levels 4, 5 and 12 have no chest). Upgrades switch between damage and range; some bombs are used up.
+    // Levels 8+ also have the White USB (shield) that drops in Level 7. No coins, so a run can't farm them.
+    const SPEEDRUN_KITS = {
+      2: { swordDamage: 1, swordRange: 1, bombs: 1, bombDamage: 1, bombRange: 20 },
+      3: { swordDamage: 1.5, swordRange: 1, bombs: 1, bombDamage: 1, bombRange: 20 },
+      4: { swordDamage: 1.5, swordRange: 1.5, bombs: 2, bombDamage: 1, bombRange: 30 },
+      5: { swordDamage: 1.5, swordRange: 1.5, bombs: 2, bombDamage: 1, bombRange: 30 },
+      6: { swordDamage: 1.5, swordRange: 1.5, bombs: 2, bombDamage: 1, bombRange: 30 },
+      7: { swordDamage: 2, swordRange: 1.5, bombs: 3, bombDamage: 1.5, bombRange: 30 },
+      8: { swordDamage: 2, swordRange: 2, bombs: 3, bombDamage: 1.5, bombRange: 40, whiteUsb: true },
+      9: { swordDamage: 2.5, swordRange: 2, bombs: 3, bombDamage: 2, bombRange: 40, whiteUsb: true },
+      10: { swordDamage: 2.5, swordRange: 2.5, bombs: 3, bombDamage: 2, bombRange: 50, whiteUsb: true },
+      11: { swordDamage: 3, swordRange: 2.5, bombs: 4, bombDamage: 2.5, bombRange: 50, whiteUsb: true },
+      12: { swordDamage: 3, swordRange: 3, bombs: 4, bombDamage: 2.5, bombRange: 60, whiteUsb: true },
+      13: { swordDamage: 3, swordRange: 3, bombs: 4, bombDamage: 2.5, bombRange: 60, whiteUsb: true },
+    };
+    function giveSpeedrunKit(level) {
+      const kit = SPEEDRUN_KITS[level];
+      inventory = { sword: 1, bomb: kit.bombs, pizza: 1 };
+      swordDamage = kit.swordDamage;
+      swordRangeMult = kit.swordRange;
+      swordUpgradeCount = (kit.swordDamage - 1 + kit.swordRange - 1) / 0.5;
+      bombDamage = kit.bombDamage;
+      bombRangeX = kit.bombRange;
+      bombUpgradeCount = (kit.bombDamage - 1) / 0.5 + (kit.bombRange - 20) / 10;
+      whiteUsbInInventory = !!kit.whiteUsb;
+      hasEverCollectedWhiteUsb = !!kit.whiteUsb;
+    }
+
+    // Single-level run: one lost life ends it (the full game run has all lives and checkpoints)
+    function endSpeedrunOnLostLife() {
+      if (!speedrunActive || speedrunBoard === 'full' || hitsTaken === 0) return false;
+      triggerScreenShutdown();
+      return true;
+    }
+
     function startSpeedrun() {
       ensureGameAudioContext();
       clearTimeout(speedrunResultTimer);
@@ -27132,8 +27191,7 @@
       clearCheckpoint();
       restartToLevel1();
       if (speedrunBoard !== 'full' && speedrunBoard > 1) {
-        // Same items as after "TAKE ALL" in Level 1, so every level can be beaten
-        inventory = { sword: 1, bomb: 1, pizza: 1 };
+        giveSpeedrunKit(speedrunBoard);
         lastSeenLevelForCheckpoint = speedrunBoard; // no "CHECKPOINT!" on Level 5 and 9
         switchToLevelImmediately(speedrunBoard);
       }
@@ -27150,6 +27208,7 @@
 
     // Called every frame during a run
     function tickSpeedrunClock(now) {
+      if (endSpeedrunOnLostLife()) return;
       if (!speedrunLastTick) {
         if (!isTransitioningLevel) speedrunLastTick = now;
         return;
@@ -27182,7 +27241,14 @@
     function finishSpeedrunIfLastLevel() {
       if (!speedrunActive || (speedrunBoard === 'full' && currentLevel < SPEEDRUN_LAST_LEVEL)) return false;
       tickSpeedrunClock(performance.now());
-      speedrunLastOutcome = { won: true, level: currentLevel, ...addSpeedrunScore(speedrunBoard, speedrunMs) };
+      speedrunLastOutcome = {
+        won: true,
+        level: currentLevel,
+        entry: makeSpeedrunEntry(speedrunMs),
+        before: speedrunScores[speedrunBoard] || [],
+        rank: 0,
+      };
+      placeSpeedrunScore();
       endSpeedrun();
       clearHeldKeys();
       clearTimeout(oneLifeLightningTimer);
@@ -27214,21 +27280,32 @@
       updateTryAgainLabel();
     }
 
-    function showSpeedrunResult() {
+    function renderSpeedrunResultNote() {
       const t = speedrunText();
       const { won, level, rank, entry } = speedrunLastOutcome;
+      let note = '';
+      if (!won) note = speedrunBoard === 'full' ? `${t.reached} ${level}` : '';
+      else if (rank === 1) note = `★ ${t.newBest} ★`;
+      else if (rank) note = `${t.place}: ${rank}`;
+      else {
+        // Slower than this player's own best time (which stays), or not fast enough for the top 10
+        const own = speedrunScores[speedrunBoard].find((score) => score.name === entry.name);
+        note = own ? `${t.yourBest}: ${formatSpeedrunTime(own.ms)}` : t.notTop;
+      }
+      speedrunEl('speedrunResultNote').textContent = note;
+    }
+
+    function showSpeedrunResult() {
+      const t = speedrunText();
+      const { won, entry } = speedrunLastOutcome;
       const title = speedrunEl('speedrunResultTitle');
       title.textContent = won ? t.finished : t.failed;
       title.style.color = won ? '#00ff41' : '#ff1a1a';
       title.style.textShadow = won ? '4px 4px 0 #003b0f' : '4px 4px 0 #3b0000';
       speedrunEl('speedrunResultWhat').textContent = speedrunBoardName(speedrunBoard);
       speedrunEl('speedrunResultTime').textContent = formatSpeedrunTime(entry ? entry.ms : speedrunMs);
-      let note = '';
-      if (!won) note = speedrunBoard === 'full' ? `${t.reached} ${level}` : '';
-      else if (rank === 1) note = `★ ${t.newBest} ★`;
-      else note = rank ? `${t.place}: ${rank}` : t.notTop;
-      speedrunEl('speedrunResultNote').textContent = note;
-      speedrunEl('speedrunNameRow').classList.toggle('hidden', !rank);
+      renderSpeedrunResultNote();
+      speedrunEl('speedrunNameRow').classList.toggle('hidden', !won);
       speedrunEl('speedrunNameInput').value = savedSpeedrunName();
       speedrunEl('speedrunResult').classList.remove('hidden');
     }
@@ -27249,7 +27326,6 @@
         speedrunMenuTitle: t.title,
         speedrunBackBtn: `[X] ${t.back}`,
         speedrunFullBtn: t.full,
-        speedrunRules: t.rules,
         speedrunStartBtn: t.start,
         speedrunNameLabel: t.nick,
         speedrunNameHint: t.nickHint,
@@ -27288,7 +27364,8 @@
       try { localStorage.setItem(SPEEDRUN_NAME_KEY, name); } catch (_) {}
       if (speedrunLastOutcome && speedrunLastOutcome.entry) {
         speedrunLastOutcome.entry.name = name || 'PLAYER';
-        saveSpeedrunScores();
+        placeSpeedrunScore();
+        renderSpeedrunResultNote();
       }
     });
     speedrunNameInput.addEventListener('keydown', (e) => {
@@ -27319,7 +27396,7 @@
     // version the browser is showing (helps rule out an old cached copy).
     // Update GAME_VERSION with every release / test build.
     // =====================================================================
-    const GAME_VERSION = 'v1.18 · build 2027-01-02';
+    const GAME_VERSION = 'v1.19 · build 2027-01-02';
     (() => {
       const host = document.getElementById('place') || document.body;
       const el = document.createElement('div');
