@@ -1777,6 +1777,8 @@
         </g>
         <g id="bounceFx"></g>
       </svg>
+      <div id="bounceShooters" class="absolute inset-0 pointer-events-none z-[8]"></div>
+      <div id="bounceBolts" class="absolute inset-0 pointer-events-none z-25"></div>
 
       <!-- LEVEL 13: VIRUS 3.0, the triangle dragon (all drawn by the dragon engine, 1600 x 900 units = the whole world) -->
       <svg id="dragonSvg" viewBox="0 0 1600 900" preserveAspectRatio="none" class="hidden absolute inset-0 w-full h-full pointer-events-none z-[16]" xmlns="http://www.w3.org/2000/svg">
@@ -17677,7 +17679,7 @@
     // Reaching Level 5 or Level 9 saves a checkpoint and refills your lives.
     // Losing all your lives (VIRUS SPRED) + TRY AGAIN sends you back to the last checkpoint
     // with the coins, revives and upgrades you had when you reached it (not back to Level 1).
-    const CHECKPOINT_LEVELS = [5, 9, 13, 14];
+    const CHECKPOINT_LEVELS = [5, 9, 13, 14, 16];
     let checkpointLevel = 0;
     let checkpointSnapshot = null;
     let lastSeenLevelForCheckpoint = 1;
@@ -21816,7 +21818,13 @@
             if (y > 0 || vy > 0 || overSnakePit) {
               y += vy * dt;
               vy -= 260 * roomScale() * hackState.gravityMult * dt;
-              if (currentLevel === 16) y = Math.min(y, 90 - effectiveFigH); // the ceiling
+              if (bounceState) { // the ceiling; squeezed on the rectangle he can't jump, only walk off
+                const roof = Math.max(90 - effectiveFigH, bounceState.riding ? bounceState.top.surfaceY : 0);
+                if (y > roof) {
+                  y = roof;
+                  if (bounceState.riding) vy = 0;
+                }
+              }
 
               // You CANNOT jump through the vertical or non-trapdoor longer platforms (except the longest platform in Level 10, which you CAN jump through from underneath and land on top of like other platforms!)
               if (vy > 0) {
@@ -23054,6 +23062,7 @@
 
     function resetSpeedHazardsOnRespawn() {
       if (currentLevel === 13) resetDragonOnRespawn();
+      if (bounceState) bounceState.bolts.slice().forEach(removeBounceBolt);
       if (currentLevel === 11 && lvl13State) {
         lvl13State.pendingThunder = null;
         lvl13State.thunderCooldown = 1.0;
@@ -23210,7 +23219,7 @@
         return;
       }
       if (currentLevel === 16) {
-        updateLevel16BounceWorld();
+        updateLevel16BounceWorld(dt, monsterDt, effectiveFigH);
         return;
       }
       if (currentLevel === 12) {
@@ -24831,7 +24840,8 @@
     // - The order is new on every visit: BOUNCE_ORDER_LENGTH colors, then it repeats. "DVD" blinks on the first one.
     // - The platforms are spread over the whole room. Up to about 40 they can be reached from the floor with a (double)
     //   jump; the ones marked `high` can't (keep them above 44): ride the rectangle, or use platforms already done as steps.
-    // - Nothing hurts here. A wrong color only starts the order again (Sister Mode: it is just ignored).
+    // - A wrong color starts the order again (not in Sister Mode) and adds an HDMI shooter that can't be destroyed.
+    // - The rectangle picks him up from a platform when it comes from below. Riding it up to the ceiling squashes him.
     // =====================================================================
     var BOUNCE_PLATFORMS = [
       { name: 'red', color: '#ff1f1f', ink: '#000000', cx: 14, surfaceY: 14 },
@@ -24854,6 +24864,14 @@
     // Seconds from wall to wall. 5 : 4 makes a path that really hits a corner every 26 s.
     const BOUNCE_TIME_X = 6.5;
     const BOUNCE_TIME_Y = 5.2;
+    // Where the HDMI shooters can appear (one more after every wrong color, in random order, until all places are full)
+    const BOUNCE_SHOOTER_SPOTS = [
+      ...[18, 36, 56].map((sy) => ({ x: 4, y: sy, dx: 1, dy: 0, turn: 'scaleX(-1)' })),
+      ...[26, 44, 62].map((sy) => ({ x: 96, y: sy, dx: -1, dy: 0, turn: '' })),
+      ...[30, 44, 56, 70].map((sx) => ({ x: sx, y: 86, dx: 0, dy: -1, turn: 'rotate(-90deg)' })),
+    ];
+    const BOUNCE_SHOT_EVERY = 4.6; // seconds
+    const BOUNCE_BOLT_SPEED = 28; // % of the room's width per second
     const bounceEl = (id) => document.getElementById(id);
 
     function makeBounceOrder() {
@@ -24869,7 +24887,7 @@
 
     function spawnLevel16BounceWorld() {
       currentLevel = 16;
-      refillLives(); // a calm room: no last-life slow-down here
+      refillLives(); // always starts with full lives
       clearSpecialEntities();
       configureUsbcForLevel(16);
       ballAlive = false;
@@ -24898,6 +24916,11 @@
         solved: false,
         riding: false,
         landedOn: null,
+        squashed: false,
+        boxTop: 90, // the real top of the rectangle (top.surfaceY is where his feet are while he rides)
+        shooters: [],
+        bolts: [],
+        freeSpots: BOUNCE_SHOOTER_SPOTS.slice().sort(() => Math.random() - 0.5),
         top: { cx: 0, halfW: BOUNCE_BOX_W / 2, surfaceY: 0, shape: 'circle', indestructible: true },
         bgCopies: [],
       };
@@ -24935,7 +24958,7 @@
         el.style.scale = '';
       });
       bounceEl('bounceSvg').classList.add('hidden');
-      bounceEl('bounceFx').innerHTML = '';
+      ['bounceFx', 'bounceShooters', 'bounceBolts'].forEach((id) => { bounceEl(id).innerHTML = ''; });
     }
 
     function paintBounceBox() {
@@ -24970,7 +24993,9 @@
       const left = swing(BOUNCE_TIME_X) * (100 - BOUNCE_BOX_W);
       const bottom = swing(BOUNCE_TIME_Y) * (90 - BOUNCE_BOX_H);
       st.top.cx = left + BOUNCE_BOX_W / 2;
-      st.top.surfaceY = bottom + BOUNCE_BOX_H;
+      const boxWasAt = st.boxTop;
+      st.boxTop = bottom + BOUNCE_BOX_H;
+      st.top.surfaceY = st.boxTop;
 
       const bumps = (time) => Math.floor(st.clock / time + 1e-6) !== Math.floor(before / time + 1e-6);
       const side = bumps(BOUNCE_TIME_X);
@@ -24987,10 +25012,36 @@
         }
       }
 
-      if (st.riding) {
+      // It comes from below while he stands on a platform: it picks him up
+      if (!st.riding && !isGlitching && y > 0 && vy <= 0 && boxWasAt <= y + 0.05 && st.boxTop > y &&
+        Math.abs(x + FIG_W * 0.5 - st.top.cx) <= st.top.halfW + 0.75) {
+        st.riding = true;
+      }
+      if (st.squashed && !isGlitching) st.squashed = false; // back at the start (or revived)
+      let squeeze = 1;
+      if (st.riding && !isGlitching) {
         x = Math.max(1, Math.min(93.5, x + st.top.cx - wasCx));
-        y = Math.min(st.top.surfaceY, 90 - FIG_H * BOUNCE_ROOM_SCALE); // at the ceiling the rectangle slides up behind him
+        y = Math.min(st.boxTop, 89);
+        vy = Math.min(vy, 0);
         st.top.surfaceY = y;
+        squeeze = Math.min(1, (90 - y) / (FIG_H * BOUNCE_ROOM_SCALE)); // flatter and flatter under the ceiling
+        if (st.boxTop >= 89 && st.boxTop > boxWasAt) {
+          triggerHitSequence();
+          if (isGlitching) { // not when something protects him
+            st.squashed = true;
+            st.riding = false;
+            GameAudio.sfx('crumble');
+            bounceSparks((x + FIG_W * 0.5) * 16, 12, 14, 120);
+          }
+        }
+      }
+      if (st.squashed) squeeze = 0.13;
+      const shape = squeeze < 1
+        ? `${(BOUNCE_ROOM_SCALE * (1 + (1 - squeeze) * 0.5)).toFixed(3)} ${(BOUNCE_ROOM_SCALE * squeeze).toFixed(3)}`
+        : String(BOUNCE_ROOM_SCALE);
+      if (shape !== st.shape) {
+        st.shape = shape;
+        figure.style.scale = shape;
       }
       bounceEl('bounceBox').setAttribute('transform', `translate(${(left * 16).toFixed(1)} ${(810 - (bottom + BOUNCE_BOX_H) * 9).toFixed(1)})`);
       bounceEl('bounceBoxText').setAttribute('opacity', st.step === 0 && Math.floor(st.clock / 0.18) % 2 ? '0' : '1');
@@ -25032,6 +25083,7 @@
         GameAudio.sfx('error');
         p.el.animate([{ translate: '0' }, { translate: '-5px' }, { translate: '5px' }, { translate: '-3px' }, { translate: '0' }], { duration: 260 });
         if (!sisterModeEnabled) st.found = index === st.order[0] ? 1 : 0;
+        addBounceShooter();
         if (st.wrong % 4 === 0) {
           const t = GAME_TRANSLATIONS[currentLanguage] || GAME_TRANSLATIONS.en;
           showWorldFloatingToast(t.bounceTip, '#ffe600', 50, 40, 3);
@@ -25040,10 +25092,67 @@
       updateBounceProgress();
     }
 
+    function addBounceShooter() {
+      const st = bounceState;
+      const spot = st.freeSpots.pop();
+      if (!spot) return;
+      const el = document.createElement('div');
+      el.className = 'absolute w-[8%] aspect-[22/10]';
+      el.style.left = `${spot.x}%`;
+      el.style.top = `${90 - spot.y}%`;
+      el.style.transform = `translate(-50%, -50%) ${spot.turn}`;
+      el.innerHTML = buildExactLevel7HdmiSvg(++lvl13SpawnUid);
+      bounceEl('bounceShooters').appendChild(el);
+      el.animate([{ translate: `${-spot.dx * 120}px ${spot.dy * 120}px` }, { translate: '0 0' }], { duration: 450, easing: 'ease-out' });
+      GameAudio.sfx('alarm');
+      st.shooters.push({ ...spot, wait: 1.6 });
+    }
+
+    function removeBounceBolt(bolt) {
+      bolt.el.remove();
+      bounceState.bolts.splice(bounceState.bolts.indexOf(bolt), 1);
+    }
+
+    function updateBounceShooters(dt, monsterDt, figH) {
+      const st = bounceState;
+      if (!hackState.monstersFrozen) {
+        for (const s of st.shooters) {
+          s.wait -= monsterDt;
+          if (s.wait > 0) continue;
+          s.wait = BOUNCE_SHOT_EVERY * (sisterModeEnabled ? 1.6 : 1);
+          GameAudio.sfx('esc');
+          const el = document.createElement('div');
+          el.className = 'absolute left-0 top-0 w-full h-full';
+          el.innerHTML = '<div class="absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2 px-1 py-0.5 bg-white border-2 border-[#181b20] rounded-[3px] font-mono font-black text-[7px] leading-none text-black">ESC</div>';
+          bounceEl('bounceBolts').appendChild(el);
+          st.bolts.push({ el, x: s.x + s.dx * 4, y: s.y + s.dy * 7, dx: s.dx, dy: s.dy });
+        }
+      }
+      const cx = x + FIG_W * 0.5;
+      const cy = y + figH * 0.5;
+      for (const b of st.bolts.slice()) {
+        b.x += b.dx * BOUNCE_BOLT_SPEED * dt;
+        b.y += b.dy * BOUNCE_BOLT_SPEED * 1.78 * dt; // same speed on the screen
+        b.el.style.transform = `translate(${b.x.toFixed(2)}%, ${(90 - b.y).toFixed(2)}%)`;
+        const inBox = Math.abs(b.x - st.top.cx) < BOUNCE_BOX_W / 2 && b.y < st.boxTop && b.y > st.boxTop - BOUNCE_BOX_H;
+        const blocked = inBox || activePlatformsList.some((p) => Math.abs(b.x - p.cx) < 1.7 && Math.abs(b.y - (90 - p.topPct)) < 2.8);
+        if (b.x < 0 || b.x > 100 || b.y < 0 || blocked) {
+          removeBounceBolt(b);
+        } else if (Math.abs(b.x - cx) < 2.5 && Math.abs(b.y - cy) < figH * 0.45 + 1.2) {
+          if (shieldTimer > 0) GameAudio.sfx('blocked');
+          else if (invulnTimer > 0 || isFlameModeActive()) continue;
+          else triggerHitSequence(1);
+          removeBounceBolt(b);
+        }
+      }
+    }
+
     // After the guy has moved: what is he standing on?
-    function updateLevel16BounceWorld() {
+    function updateLevel16BounceWorld(dt, monsterDt, figH) {
       const st = bounceState;
       if (!st) return;
+      updateBounceShooters(dt, monsterDt, figH);
+      if (isGlitching) return;
       const cx = x + FIG_W * 0.5;
       const on = (p) => vy <= 0 && Math.abs(cx - p.cx) <= p.halfW + 0.75 && Math.abs(y - p.surfaceY) < 0.05;
       if (st.riding) {
@@ -26427,7 +26536,7 @@
         suitText: 'Strong, with two guns. Run, jump and shoot!',
         bounceTitle: 'LEVEL 16: THE BOUNCER',
         bounceSubtitle: 'SYSTEM HINT',
-        bounceHint: 'The DVD rectangle changes color every time it bumps into something, always in the same secret order. Find out which color the order starts with, then land on the platforms in that order. Too high? Ride on the rectangle! A wrong color starts the order again.',
+        bounceHint: 'The DVD rectangle changes color every time it bumps into something, always in the same secret order. Find out which color the order starts with, then land on the platforms in that order. Too high? Ride on the rectangle! A wrong color starts the order again and calls an ESC shooter. And do not let the rectangle squash you at the ceiling!',
         bounceTip: 'LOOK AT THE DVD WHEN THE ORDER STARTS AGAIN',
         give: 'GIVE',
         take: 'TAKE',
@@ -26554,7 +26663,7 @@
         suitText: '很强壮，有两门大炮。奔跑、跳跃、射击！',
         bounceTitle: '第 16 关：弹跳方块',
         bounceSubtitle: '系统提示',
-        bounceHint: 'DVD 方块每次撞到东西都会变色，顺序永远一样，但是保密。找出顺序从哪种颜色开始，然后按这个顺序落到平台上。太高了？站到方块上！踩错颜色就要从头开始。',
+        bounceHint: 'DVD 方块每次撞到东西都会变色，顺序永远一样，但是保密。找出顺序从哪种颜色开始，然后按这个顺序落到平台上。太高了？站到方块上！踩错颜色就要从头开始，还会多一个 ESC 射手。小心别被方块压在天花板上！',
         bounceTip: '顺序重新开始时，注意看 DVD',
         give: '赠送',
         take: '接收',
@@ -26681,7 +26790,7 @@
         suitText: 'Fuerte, con dos cañones. ¡Corre, salta y dispara!',
         bounceTitle: 'NIVEL 16: EL REBOTADOR',
         bounceSubtitle: 'PISTA DEL SISTEMA',
-        bounceHint: 'El rectángulo DVD cambia de color cada vez que choca, siempre en el mismo orden secreto. Descubre con qué color empieza el orden y cae en las plataformas en ese orden. ¿Demasiado alto? ¡Súbete al rectángulo! Un color equivocado reinicia el orden.',
+        bounceHint: 'El rectángulo DVD cambia de color cada vez que choca, siempre en el mismo orden secreto. Descubre con qué color empieza el orden y cae en las plataformas en ese orden. ¿Demasiado alto? ¡Súbete al rectángulo! Un color equivocado reinicia el orden y llama a un tirador ESC. ¡Y que el rectángulo no te aplaste contra el techo!',
         bounceTip: 'MIRA EL DVD CUANDO EL ORDEN VUELVE A EMPEZAR',
         give: 'DAR',
         take: 'RECIBIR',
@@ -26808,7 +26917,7 @@
         suitText: 'Stark, mit zwei Kanonen. Lauf, spring und schieß!',
         bounceTitle: 'LEVEL 16: DER SPRINGER',
         bounceSubtitle: 'SYSTEMHINWEIS',
-        bounceHint: 'Das DVD-Rechteck wechselt bei jedem Aufprall die Farbe, immer in derselben geheimen Reihenfolge. Finde heraus, mit welcher Farbe sie beginnt, und lande in dieser Reihenfolge auf den Plattformen. Zu hoch? Fahr auf dem Rechteck mit! Bei einer falschen Farbe geht es von vorne los.',
+        bounceHint: 'Das DVD-Rechteck wechselt bei jedem Aufprall die Farbe, immer in derselben geheimen Reihenfolge. Finde heraus, mit welcher Farbe sie beginnt, und lande in dieser Reihenfolge auf den Plattformen. Zu hoch? Fahr auf dem Rechteck mit! Bei einer falschen Farbe geht es von vorne los und ein ESC-Schütze kommt dazu. Und lass dich nicht an der Decke zerquetschen!',
         bounceTip: 'ACHTE AUF DAS DVD, WENN DIE REIHENFOLGE NEU BEGINNT',
         give: 'GEBEN',
         take: 'NEHMEN',
@@ -26935,7 +27044,7 @@
         suitText: 'Silný, se dvěma pistolemi. Běhej, skákej a střílej!',
         bounceTitle: 'LEVEL 16: SKÁKAJÍCÍ OBDÉLNÍK',
         bounceSubtitle: 'NÁPOVĚDA SYSTÉMU',
-        bounceHint: 'Obdélník DVD změní barvu při každém nárazu, vždy ve stejném tajném pořadí. Zjisti, kterou barvou pořadí začíná, a pak skákej na plošiny v tomto pořadí. Je to moc vysoko? Svez se na obdélníku! Špatná barva znamená začít pořadí znovu.',
+        bounceHint: 'Obdélník DVD změní barvu při každém nárazu, vždy ve stejném tajném pořadí. Zjisti, kterou barvou pořadí začíná, a pak skákej na plošiny v tomto pořadí. Je to moc vysoko? Svez se na obdélníku! Špatná barva znamená začít znovu a přidá střílečku ESC. A nenech se rozmáčknout o strop!',
         bounceTip: 'SLEDUJ DVD, KDYŽ POŘADÍ ZAČÍNÁ ZNOVU',
         give: 'DÁT',
         take: 'VZÍT',
@@ -27576,7 +27685,7 @@
     // version the browser is showing (helps rule out an old cached copy).
     // Update GAME_VERSION with every release / test build.
     // =====================================================================
-    const GAME_VERSION = 'v1.21 · build 2027-01-02';
+    const GAME_VERSION = 'v1.22 · build 2027-01-02';
     (() => {
       const host = document.getElementById('place') || document.body;
       const el = document.createElement('div');
