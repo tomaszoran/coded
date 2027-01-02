@@ -1604,12 +1604,12 @@
       <!-- The red 1s and 0s on the left that swallow whoever crashed -->
       <svg id="swarmDigits" viewBox="0 0 1600 900" preserveAspectRatio="none" class="hidden absolute inset-0 w-full h-full pointer-events-none z-[17]" xmlns="http://www.w3.org/2000/svg"></svg>
 
-      <!-- LEVEL 16: THE BOUNCER, the "!!!" rectangle of old TV screens (1600 x 900 units = the whole world) -->
+      <!-- LEVEL 16: THE BOUNCER, the "DVD" rectangle of old TV screens (1600 x 900 units = the whole world) -->
       <svg id="bounceSvg" viewBox="0 0 1600 900" preserveAspectRatio="none" class="hidden absolute inset-0 w-full h-full pointer-events-none z-[9]" xmlns="http://www.w3.org/2000/svg">
         <g id="bounceSlots"></g>
         <g id="bounceBox">
-          <rect id="bounceBoxFill" x="4" y="4" width="200" height="91" rx="16" stroke="#ffffff" stroke-width="7" />
-          <text id="bounceBoxText" x="104" y="79" text-anchor="middle" font-family="monospace" font-weight="900" font-size="84" letter-spacing="6">!!!</text>
+          <rect id="bounceBoxFill" x="4" y="4" width="200" height="109" stroke="#ffffff" stroke-width="7" />
+          <text id="bounceBoxText" x="104" y="90" text-anchor="middle" font-family="monospace" font-weight="900" font-size="92">DVD</text>
         </g>
         <g id="bounceFx"></g>
       </svg>
@@ -24653,32 +24653,31 @@
     }
 
     // =====================================================================
-    // LEVEL 16: THE BOUNCER (v1.18). A huge calm room. The "!!!" rectangle flies from wall to wall like on old TVs
+    // LEVEL 16: THE BOUNCER (v1.18). A huge calm room. The "DVD" rectangle flies from wall to wall like on old TVs
     // and takes the next color of a secret order at every bump. Land on the platforms in that order to open the PC.
-    // - The order is new on every visit: BOUNCE_ORDER_LENGTH colors, then it repeats. "!!!" blinks on the first one.
-    // - Low platforms (up to 22) are all reachable from the floor: a jump lands on the lower one of a pair, a double
-    //   jump on the upper one. The high ones need a ride on the rectangle (a double jump rises about 42 here, so keep
-    //   them above 22 + 42) and hang over the gaps, so stepping off leads down to the floor, not onto a wrong color.
+    // - The order is new on every visit: BOUNCE_ORDER_LENGTH colors, then it repeats. "DVD" blinks on the first one.
+    // - The platforms are spread over the whole room. Up to about 40 they can be reached from the floor with a (double)
+    //   jump; the ones marked `high` can't (keep them above 44): ride the rectangle, or use platforms already done as steps.
     // - Nothing hurts here. A wrong color only starts the order again (Sister Mode: it is just ignored).
     // =====================================================================
     var BOUNCE_PLATFORMS = [
-      { name: 'red', color: '#ff1f1f', ink: '#000000', cx: 15, surfaceY: 13 },
-      { name: 'dark green', color: '#0b5a1e', ink: '#ffffff', cx: 15, surfaceY: 22 },
-      { name: 'yellow', color: '#ffee00', ink: '#000000', cx: 33, surfaceY: 13 },
-      { name: 'light blue', color: '#6fdcff', ink: '#000000', cx: 33, surfaceY: 22 },
-      { name: 'brown', color: '#74401c', ink: '#ffffff', cx: 51, surfaceY: 13 },
-      { name: 'pink', color: '#ff8fd0', ink: '#000000', cx: 51, surfaceY: 22 },
-      { name: 'dark blue', color: '#1430c4', ink: '#ffffff', cx: 69, surfaceY: 13 },
-      { name: 'orange', color: '#ff8a00', ink: '#000000', cx: 69, surfaceY: 22 },
-      { name: 'white', color: '#ffffff', ink: '#000000', cx: 85, surfaceY: 13 },
-      { name: 'green', color: '#1fe03c', ink: '#000000', cx: 24, surfaceY: 67, high: true },
-      { name: 'purple', color: '#8b22e0', ink: '#ffffff', cx: 42, surfaceY: 72, high: true },
-      { name: 'black', color: '#050505', ink: '#ffffff', cx: 60, surfaceY: 74, high: true },
-      { name: 'dark yellow', color: '#a38600', ink: '#000000', cx: 78, surfaceY: 67, high: true },
+      { name: 'red', color: '#ff1f1f', ink: '#000000', cx: 14, surfaceY: 14 },
+      { name: 'dark green', color: '#0b5a1e', ink: '#ffffff', cx: 8, surfaceY: 46, high: true },
+      { name: 'yellow', color: '#ffee00', ink: '#000000', cx: 28, surfaceY: 27 },
+      { name: 'light blue', color: '#6fdcff', ink: '#000000', cx: 41, surfaceY: 16 },
+      { name: 'brown', color: '#74401c', ink: '#ffffff', cx: 54, surfaceY: 30 },
+      { name: 'pink', color: '#ff8fd0', ink: '#000000', cx: 50, surfaceY: 54, high: true },
+      { name: 'dark blue', color: '#1430c4', ink: '#ffffff', cx: 67, surfaceY: 14 },
+      { name: 'orange', color: '#ff8a00', ink: '#000000', cx: 76, surfaceY: 32 },
+      { name: 'white', color: '#ffffff', ink: '#000000', cx: 86, surfaceY: 20 },
+      { name: 'green', color: '#1fe03c', ink: '#000000', cx: 22, surfaceY: 60, high: true },
+      { name: 'purple', color: '#8b22e0', ink: '#ffffff', cx: 38, surfaceY: 70, high: true },
+      { name: 'black', color: '#050505', ink: '#ffffff', cx: 64, surfaceY: 72, high: true },
+      { name: 'dark yellow', color: '#a38600', ink: '#000000', cx: 88, surfaceY: 56, high: true },
     ];
     const BOUNCE_ORDER_LENGTH = 7;
     const BOUNCE_BOX_W = 13; // % of the room
-    const BOUNCE_BOX_H = 11;
+    const BOUNCE_BOX_H = 13; // same % as the width = 16 : 9
     // Seconds from wall to wall. 5 : 4 makes a path that really hits a corner every 26 s.
     const BOUNCE_TIME_X = 6.5;
     const BOUNCE_TIME_Y = 5.2;
@@ -24689,8 +24688,9 @@
         const pool = BOUNCE_PLATFORMS.map((_, i) => i);
         const order = Array.from({ length: BOUNCE_ORDER_LENGTH }, () => pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
         const high = order.map((i) => Boolean(BOUNCE_PLATFORMS[i].high));
-        // Starts low, needs the rectangle exactly twice, never twice in a row
-        if (!high[0] && high.filter(Boolean).length === 2 && !high.some((h, i) => h && high[i + 1])) return order;
+        // Starts low, needs the rectangle two or three times, never twice in a row
+        const rides = high.filter(Boolean).length;
+        if (!high[0] && (rides === 2 || rides === 3) && !high.some((h, i) => h && high[i + 1])) return order;
       }
     }
 
@@ -24805,7 +24805,7 @@
       if (side || flat) {
         st.step = (st.step + 1) % st.order.length;
         paintBounceBox();
-        // The first color of the order: two beeps and the "!!!" blinks. Nobody tells the player at first.
+        // The first color of the order: two beeps and the "DVD" blinks. Nobody tells the player at first.
         playCircuitBeepSound(st.step === 0 ? 880 : 330, 0.07, 'sine');
         if (st.step === 0) setTimeout(() => bounceState === st && playCircuitBeepSound(1175, 0.1, 'sine'), 110);
         if (side && flat) { // right in the corner!
@@ -26252,8 +26252,8 @@
         suitText: 'Strong, with two guns. Run, jump and shoot!',
         bounceTitle: 'LEVEL 16: THE BOUNCER',
         bounceSubtitle: 'SYSTEM HINT',
-        bounceHint: 'The !!! rectangle changes color every time it bumps into something, always in the same secret order. Find out which color the order starts with, then land on the platforms in that order. Too high? Ride on the rectangle! A wrong color starts the order again.',
-        bounceTip: 'LOOK AT THE !!! WHEN THE ORDER STARTS AGAIN',
+        bounceHint: 'The DVD rectangle changes color every time it bumps into something, always in the same secret order. Find out which color the order starts with, then land on the platforms in that order. Too high? Ride on the rectangle! A wrong color starts the order again.',
+        bounceTip: 'LOOK AT THE DVD WHEN THE ORDER STARTS AGAIN',
         give: 'GIVE',
         take: 'TAKE',
         back: 'BACK',
@@ -26377,8 +26377,8 @@
         suitText: '很强壮，有两门大炮。奔跑、跳跃、射击！',
         bounceTitle: '第 16 关：弹跳方块',
         bounceSubtitle: '系统提示',
-        bounceHint: '!!! 方块每次撞到东西都会变色，顺序永远一样，但是保密。找出顺序从哪种颜色开始，然后按这个顺序落到平台上。太高了？站到方块上！踩错颜色就要从头开始。',
-        bounceTip: '顺序重新开始时，注意看 !!!',
+        bounceHint: 'DVD 方块每次撞到东西都会变色，顺序永远一样，但是保密。找出顺序从哪种颜色开始，然后按这个顺序落到平台上。太高了？站到方块上！踩错颜色就要从头开始。',
+        bounceTip: '顺序重新开始时，注意看 DVD',
         give: '赠送',
         take: '接收',
         back: '返回',
@@ -26502,8 +26502,8 @@
         suitText: 'Fuerte, con dos cañones. ¡Corre, salta y dispara!',
         bounceTitle: 'NIVEL 16: EL REBOTADOR',
         bounceSubtitle: 'PISTA DEL SISTEMA',
-        bounceHint: 'El rectángulo !!! cambia de color cada vez que choca, siempre en el mismo orden secreto. Descubre con qué color empieza el orden y cae en las plataformas en ese orden. ¿Demasiado alto? ¡Súbete al rectángulo! Un color equivocado reinicia el orden.',
-        bounceTip: 'MIRA EL !!! CUANDO EL ORDEN VUELVE A EMPEZAR',
+        bounceHint: 'El rectángulo DVD cambia de color cada vez que choca, siempre en el mismo orden secreto. Descubre con qué color empieza el orden y cae en las plataformas en ese orden. ¿Demasiado alto? ¡Súbete al rectángulo! Un color equivocado reinicia el orden.',
+        bounceTip: 'MIRA EL DVD CUANDO EL ORDEN VUELVE A EMPEZAR',
         give: 'DAR',
         take: 'RECIBIR',
         back: 'ATRÁS',
@@ -26627,8 +26627,8 @@
         suitText: 'Stark, mit zwei Kanonen. Lauf, spring und schieß!',
         bounceTitle: 'LEVEL 16: DER SPRINGER',
         bounceSubtitle: 'SYSTEMHINWEIS',
-        bounceHint: 'Das !!!-Rechteck wechselt bei jedem Aufprall die Farbe, immer in derselben geheimen Reihenfolge. Finde heraus, mit welcher Farbe sie beginnt, und lande in dieser Reihenfolge auf den Plattformen. Zu hoch? Fahr auf dem Rechteck mit! Bei einer falschen Farbe geht es von vorne los.',
-        bounceTip: 'ACHTE AUF DAS !!!, WENN DIE REIHENFOLGE NEU BEGINNT',
+        bounceHint: 'Das DVD-Rechteck wechselt bei jedem Aufprall die Farbe, immer in derselben geheimen Reihenfolge. Finde heraus, mit welcher Farbe sie beginnt, und lande in dieser Reihenfolge auf den Plattformen. Zu hoch? Fahr auf dem Rechteck mit! Bei einer falschen Farbe geht es von vorne los.',
+        bounceTip: 'ACHTE AUF DAS DVD, WENN DIE REIHENFOLGE NEU BEGINNT',
         give: 'GEBEN',
         take: 'NEHMEN',
         back: 'ZURÜCK',
@@ -26752,8 +26752,8 @@
         suitText: 'Silný, se dvěma pistolemi. Běhej, skákej a střílej!',
         bounceTitle: 'LEVEL 16: SKÁKAJÍCÍ OBDÉLNÍK',
         bounceSubtitle: 'NÁPOVĚDA SYSTÉMU',
-        bounceHint: 'Obdélník !!! změní barvu při každém nárazu, vždy ve stejném tajném pořadí. Zjisti, kterou barvou pořadí začíná, a pak skákej na plošiny v tomto pořadí. Je to moc vysoko? Svez se na obdélníku! Špatná barva znamená začít pořadí znovu.',
-        bounceTip: 'SLEDUJ !!!, KDYŽ POŘADÍ ZAČÍNÁ ZNOVU',
+        bounceHint: 'Obdélník DVD změní barvu při každém nárazu, vždy ve stejném tajném pořadí. Zjisti, kterou barvou pořadí začíná, a pak skákej na plošiny v tomto pořadí. Je to moc vysoko? Svez se na obdélníku! Špatná barva znamená začít pořadí znovu.',
+        bounceTip: 'SLEDUJ DVD, KDYŽ POŘADÍ ZAČÍNÁ ZNOVU',
         give: 'DÁT',
         take: 'VZÍT',
         back: 'ZPĚT',
