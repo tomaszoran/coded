@@ -4306,7 +4306,7 @@
           <button type="button" data-lang="zh" class="lang-choice-btn font-mono font-black text-[10px] sm:text-xs py-1.5 px-1 bg-[#111318] border-2 border-[#334155] text-slate-200 rounded cursor-pointer">中文</button>
           <button type="button" data-lang="es" class="lang-choice-btn font-mono font-black text-[10px] sm:text-xs py-1.5 px-1 bg-[#111318] border-2 border-[#334155] text-slate-200 rounded cursor-pointer">Español</button>
           <button type="button" data-lang="de" class="lang-choice-btn font-mono font-black text-[10px] sm:text-xs py-1.5 px-1 bg-[#111318] border-2 border-[#334155] text-slate-200 rounded cursor-pointer">Deutsch</button>
-          <button type="button" data-lang="cs" class="lang-choice-btn font-mono font-black text-[10px] sm:text-xs py-1.5 px-1 bg-[#111318] border-2 border-[#334155] text-slate-200 rounded cursor-pointer">Čeština</button>
+          <button type="button" data-lang="cs" class="lang-choice-btn font-mono font-black text-[10px] sm:text-xs py-1.5 px-1 bg-[#111318] border-2 border-[#334155] text-slate-200 rounded cursor-pointer">Czech</button>
         </div>
       </div>
 
@@ -23687,7 +23687,8 @@
     let machineChoice = 'pod'; // the highlighted card
 
     // Both machines: (0,0) = middle of the feet, drawn with flat shapes so they can be reused in any size.
-    // .pilot is filled with the player's current skin when he gets in, .boost = flames, .muzzle = shots.
+    // .pilot is filled with the player's current skin when he gets in (ship: he sits under the glass; suit: it has no
+    // head of its own, his head sticks out on top), .boost = the ship's flames, .muzzle = the suit's shots.
     const HANGAR_PILOT = (px, py, w) =>
       `<svg class="pilot" x="${px - w / 2}" y="${py}" width="${w}" height="${(w * 8) / 7}" viewBox="0 0 140 160"></svg>`;
     const MACHINE_ART = {
@@ -23715,10 +23716,6 @@
         <path d="M -50 -128 H 50 M -34 -112 H 34" stroke="#0d1311" stroke-width="7" stroke-linecap="round"/>
         <text x="0" y="-46" text-anchor="middle" font-family="monospace" font-weight="900" font-size="26" letter-spacing="8" fill="#00ff41">0110</text>`,
       suit: `
-        <g class="boost" visibility="hidden">
-          <path d="M -86 -6 L -34 -6 L -60 74 Z M 24 -6 L 76 -6 L 50 74 Z" fill="#00d5ff"/>
-          <path d="M -74 -6 L -46 -6 L -60 38 Z M 36 -6 L 64 -6 L 50 38 Z" fill="#ffffff"/>
-        </g>
         <g class="muzzle" visibility="hidden">
           <path d="M 200 -186 l 62 -28 l -26 28 l 44 6 l -44 8 l 24 28 Z M 200 -120 l 62 -28 l -26 28 l 44 6 l -44 8 l 24 28 Z" fill="#ffe14a"/>
         </g>
@@ -23734,14 +23731,13 @@
             <path d="M -82 0 L -78 -30 L -16 -30 L 8 0 Z" fill="#0b0f16"/>
           </g>
           <path d="M -72 -120 L 76 -120 L 62 -84 L -58 -84 Z" fill="#0b0f16"/>
-          <path d="M -24 -262 L -16 -292 L 38 -292 L 46 -262 Z" fill="#1f5fe0"/>
-          <rect x="4" y="-283" width="40" height="11" rx="5" fill="#7fd0ff"/>
           <path d="M -88 -262 L 88 -262 L 102 -196 L 78 -112 L -74 -112 L -102 -196 Z" fill="#1f5fe0"/>
           <path d="M -102 -196 L -88 -262 L -56 -262 L -62 -112 L -74 -112 Z" fill="#0b0f16"/>
-          <rect x="-40" y="-248" width="116" height="84" rx="16" fill="#d6ecff"/>
+          <path d="M -30 -240 L 70 -240 L 78 -198 L 66 -166 L -24 -166 Z" fill="#0b0f16"/>
+          <path d="M -8 -222 H 50 M -8 -204 H 30 M -8 -186 H 42" stroke="#7fd0ff"/>
+          <ellipse cx="4" cy="-262" rx="50" ry="9" fill="#0b0f16"/>
         </g>
-        ${HANGAR_PILOT(18, -240, 68)}
-        <path d="M -26 -208 L -26 -232 L -2 -232" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <svg class="pilot" style="filter: drop-shadow(0 0 1.5px #bfe6ff) drop-shadow(0 0 1.5px #bfe6ff);" x="-45" y="-358" width="98" height="101.5" viewBox="14 -14 112 116"></svg>
         <g stroke="#5aa2ff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
           <circle cx="-62" cy="-176" r="34" fill="#1546b8"/>
           <path d="M -62 -150 L 92 -150 L 104 -114 L 92 -86 L -50 -86 L -78 -118 Z" fill="#0b0f16"/>
@@ -23749,6 +23745,11 @@
         </g>
         <text x="14" y="-108" text-anchor="middle" font-family="monospace" font-weight="900" font-size="28" letter-spacing="7" fill="#7fd0ff">1001</text>`,
     };
+
+    function fillMachinePilot(machineEl, kind) {
+      machineEl.querySelector('.pilot').innerHTML =
+        kind === 'suit' ? figureSvg.querySelector('defs').outerHTML + head.outerHTML : figureSvg.innerHTML;
+    }
 
     const hangarEl = (id) => document.getElementById(id);
     const hangarSvg = hangarEl('hangarSvg');
@@ -23859,13 +23860,12 @@
       }
       if (phase === 'show') {
         figure.classList.add('hidden');
-        const pilot = hangarEl('hangarMachine').querySelector('.pilot');
-        pilot.innerHTML = figureSvg.innerHTML;
+        fillMachinePilot(hangarEl('hangarMachine'), chosenMachine);
         GameAudio.sfx('plug');
       }
       if (phase === 'leave') {
-        hangarEl('hangarMachine').querySelector('.boost').setAttribute('visibility', 'visible');
-        GameAudio.sfx('tunnel');
+        if (chosenMachine === 'pod') hangarEl('hangarMachine').querySelector('.boost').setAttribute('visibility', 'visible');
+        GameAudio.sfx(chosenMachine === 'pod' ? 'tunnel' : 'rumble');
       }
       if (phase === 'done') triggerPortalAndNextLevel(); // Level 15, in the picked machine
     }
@@ -23961,10 +23961,16 @@
         if (st.t >= 1.9) setHangarPhase('leave');
       } else if (st.phase === 'leave') {
         const u = st.t / 1.5;
-        machineY += 40 * Math.sin(Math.min(1, u * 3) * Math.PI) - 1150 * Math.max(0, u - 0.2) ** 2 * 1.6;
         if (chosenMachine === 'pod') {
+          machineY += 40 * Math.sin(Math.min(1, u * 3) * Math.PI) - 1150 * Math.max(0, u - 0.2) ** 2 * 1.6;
           st.machineX -= 420 * dt * u;
           tilt = -14 * Math.min(1, u * 2);
+        } else { // runs off to the right
+          st.machineX += 900 * dt * Math.min(1, u * 2);
+          const swing = Math.sin(st.t * 13) * 30;
+          machine.querySelector('.leg-a').setAttribute('transform', `rotate(${swing.toFixed(1)} -50 -104)`);
+          machine.querySelector('.leg-b').setAttribute('transform', `rotate(${(-swing).toFixed(1)} 46 -104)`);
+          tilt = 4;
         }
         if (u >= 1) setHangarPhase('done');
       }
@@ -24109,7 +24115,7 @@
 
     // =====================================================================
     // LEVEL 15: VIRUS SWARM (v1.15). A course that keeps moving to the left, played in the machine picked in Level 14.
-    // 'pod' flies and dodges (no guns), 'suit' runs, jumps on jets and shoots to the right.
+    // 'pod' flies and dodges (no guns), 'suit' runs, jumps, falls slowly and shoots to the right.
     // Hitting a wall or a monster: the machine falls and stays there, the course moves on and the red digits on the
     // left swallow it. That costs a life and restarts the part he crashed in.
     // Units: 1600 x 900 = one screen, y grows down. Course things use course X, `scroll` = course X of the left edge.
@@ -24124,7 +24130,7 @@
     // Machine sizes: half width, top and bottom of the solid part above the feet
     const SWARM_BODY = {
       pod: { w: 60, top: 116, bottom: 14, scale: 0.55 },
-      suit: { w: 44, top: 142, bottom: 0, scale: 0.52 },
+      suit: { w: 44, top: 150, bottom: 0, scale: 0.5 },
     };
     const SWARM_STEP = 34; // an edge overlapping by less than this only pushes the machine, no crash
     const SWARM_EAT_X = 130; // screen X where the red digits swallow
@@ -24138,105 +24144,93 @@
     let swarmState = null;
     let swarmBgCopy = null; // mirrored copy of #pcInteriorBg, so the scrolling background never ends
 
-    // The whole course: walls, monsters and the points where a new try starts.
+    // The whole course: walls, monsters and the points where a new try starts. It is the same for both machines, so
+    // everything must be passable for the suit's jump (about 250 high) and for the flying ship.
     // Which way of a fork is the wrong one changes with every new visit of the level.
-    function buildSwarmCourse(kind, easy) {
+    function buildSwarmCourse(easy) {
       const walls = [];
       const monsters = [];
       const starts = [];
+      const onFloor = HANGAR_FLOOR - 52;
       let cx = 1900;
+      let count = 0;
       const part = (length, build) => {
         starts.push(cx);
         build(cx);
         cx += length;
       };
       const wall = (wx, w, y1, y2) => walls.push({ x1: wx, x2: wx + w, y1, y2 });
-      const monster = (type, mx, my, extra) => {
-        if (easy && monsters.length % 3 === 2) monsters.push(null); // every third one stays home in Sister Mode
-        else monsters.push({ kind: type, x: mx, y: my, ...extra });
+      const block = (wx, w, h) => wall(wx, w, HANGAR_FLOOR - h, HANGAR_FLOOR);
+      const monster = (kind, mx, my = onFloor, sway = 0) => {
+        count += 1;
+        if (!easy || count % 3) monsters.push({ kind, x: mx, y: my, sway }); // every third one stays home in Sister Mode
       };
-      const pod = kind === 'pod';
-      // Gate for the ship: a gap in a wall
-      const gate = (wx, middle, gap) => {
-        wall(wx, 70, 0, middle - gap / 2);
-        wall(wx, 70, middle + gap / 2, HANGAR_FLOOR);
+      // A gap in a wall: over a block on the floor, under a wall from the ceiling
+      const gate = (wx, blockH, topEnd) => {
+        block(wx, 70, blockH);
+        wall(wx, 70, 0, topEnd);
       };
-      // The path splits into 2 or 3 ways, only one of them is open at the other end
-      const fork = (wx, ways, length) => {
-        const tops = pod ? (ways === 2 ? [0, 478, 810] : [0, 344, 578, 810]) : ways === 2 ? [0, 576, 810] : [0, 410, 620, 810];
-        const thick = pod ? 36 : 30;
-        const open = Math.floor(Math.random() * ways);
-        for (let i = 0; i < ways; i++) {
-          const laneBottom = i === ways - 1 ? HANGAR_FLOOR : tops[i + 1] - thick;
-          if (i < ways - 1) wall(wx, length, laneBottom, tops[i + 1]);
-          if (i !== open) wall(wx + length - 60, 60, tops[i], laneBottom + 4);
-        }
+      // The path splits into 2 ways (floor / upper) ...
+      const fork2 = (wx, length) => {
+        wall(wx, length, 600, 630);
+        const wrongUp = Math.random() < 0.5;
+        wall(wx + length - 60, 60, wrongUp ? 0 : 630, wrongUp ? 602 : HANGAR_FLOOR);
+      };
+      // ... or 3 (floor / middle, and from the middle further up). Only one is open at the other end.
+      const fork3 = (wx, length) => {
+        const end = wx + length;
+        wall(wx, length, 600, 630);
+        wall(wx + 460, length - 460, 390, 420);
+        const open = Math.floor(Math.random() * 3);
+        if (open !== 0) wall(end - 60, 60, 0, 392);
+        if (open !== 1) wall(end - 60, 60, 420, 602);
+        if (open !== 2) wall(end - 60, 60, 630, HANGAR_FLOOR);
       };
 
-      if (pod) {
-        part(2500, (s) => [300, 620, 430, 660, 280].forEach((my, i) => monster('ball', s + i * 430, my)));
-        part(2500, (s) => [320, 620, 420].forEach((m, i) => gate(s + i * 800, m, 340)));
-        part(1500, (s) => fork(s, 2, 640));
-        part(2700, (s) => {
-          [330, 600, 420, 620].forEach((my, i) => monster('square', s + i * 520, my, { sway: 130 }));
-          monster('triangle', s + 2150, 300);
-        });
-        part(1500, (s) => fork(s, 3, 560));
-        part(2900, (s) => [560, 300, 610, 360].forEach((m, i) => {
-          gate(s + i * 700, m, 310);
-          if (i < 3) monster('ball', s + 385 + i * 700, [690, 210, 700][i], { still: true });
-        }));
-        part(2500, (s) => [250, 600, 350, 640, 420].forEach((my, i) => monster(i % 2 ? 'ball' : 'triangle', s + i * 440, my)));
-        part(2700, (s) => {
-          fork(s, 3, 520);
-          fork(s + 1300, 2, 520);
-        });
-        part(2600, (s) => {
-          gate(s, 300, 320);
-          monster('square', s + 500, 460, { sway: 200 });
-          gate(s + 950, 600, 310);
-          monster('triangle', s + 1500, 400);
-          gate(s + 1900, 420, 300);
-        });
-      } else {
-        const block = (wx, w, h) => wall(wx, w, HANGAR_FLOOR - h, HANGAR_FLOOR);
-        const onFloor = HANGAR_FLOOR - 52;
-        part(2300, (s) => [0, 1, 2, 3, 4].forEach((i) => monster('ball', s + i * 400, onFloor)));
-        part(2500, (s) => [90, 120, 100].forEach((h, i) => {
-          block(s + i * 720, 90, h);
-          if (i < 2) monster('ball', s + 420 + i * 720, onFloor, { still: true });
-        }));
-        part(1600, (s) => fork(s, 2, 620));
-        part(2500, (s) => {
-          [0, 1, 2].forEach((i) => monster('square', s + i * 620, onFloor));
-          [0, 1].forEach((i) => monster('triangle', s + 500 + i * 900, 330));
-        });
-        part(2200, (s) => {
-          block(s, 100, 230);
-          block(s + 750, 90, 120);
-          block(s + 1350, 220, 250);
-        });
-        part(1700, (s) => fork(s, 3, 340));
-        part(2600, (s) => {
-          wall(s, 420, 0, 600); // run under it
-          monster('square', s + 700, onFloor);
-          block(s + 1250, 90, 130);
-          monster('triangle', s + 1500, 330);
-          wall(s + 1900, 260, 0, 610);
-        });
-        part(2700, (s) => {
-          fork(s, 2, 540);
-          fork(s + 1350, 2, 500);
-        });
-        part(2600, (s) => {
-          [0, 1, 2].forEach((i) => monster('ball', s + i * 260, onFloor));
-          monster('triangle', s + 900, 300);
-          monster('square', s + 1200, onFloor);
-          block(s + 1650, 100, 180);
-          monster('square', s + 2150, onFloor);
-        });
-      }
-      return { walls, monsters: monsters.filter(Boolean), starts, goal: cx + 500 };
+      part(3000, (s) => {
+        monster('ball', s);
+        monster('ball', s + 560, 470, 50);
+        monster('ball', s + 1120);
+        monster('ball', s + 1680, 330, 50);
+        monster('ball', s + 2240);
+      });
+      part(2700, (s) => {
+        gate(s, 110, 330);
+        gate(s + 850, 150, 300);
+        gate(s + 1700, 90, 390);
+      });
+      part(1700, (s) => fork2(s, 700));
+      part(3000, (s) => {
+        monster('square', s);
+        monster('square', s + 700, 440, 90);
+        monster('triangle', s + 1150, 330);
+        monster('square', s + 1500);
+        monster('triangle', s + 2200, 330);
+      });
+      part(2100, (s) => fork3(s, 760));
+      part(3000, (s) => {
+        block(s, 100, 160);
+        wall(s + 850, 320, 0, 600); // under it
+        block(s + 1750, 240, 170);
+      });
+      part(2900, (s) => {
+        monster('triangle', s, 330);
+        monster('ball', s + 700);
+        monster('triangle', s + 1000, 330);
+        monster('ball', s + 1700, 420, 50);
+        monster('triangle', s + 2050, 330);
+      });
+      part(3300, (s) => {
+        fork3(s, 760);
+        fork2(s + 1750, 620);
+      });
+      part(3000, (s) => {
+        gate(s, 120, 330);
+        monster('square', s + 900);
+        gate(s + 1600, 150, 310);
+        wall(s + 2400, 260, 0, 610);
+      });
+      return { walls, monsters, starts, goal: cx + 400 };
     }
 
     function spawnLevel15SwarmWorld() {
@@ -24253,10 +24247,10 @@
 
       const kind = chosenMachine || 'pod'; // no pick when you came by a level code
       swarmMachine.innerHTML = MACHINE_ART[kind];
-      swarmMachine.querySelector('.pilot').innerHTML = figureSvg.innerHTML;
-      swarmMachine.querySelector('.boost').setAttribute('visibility', 'inherit');
+      fillMachinePilot(swarmMachine, kind);
+      if (kind === 'pod') swarmMachine.querySelector('.boost').setAttribute('visibility', 'inherit');
       const tune = sisterModeEnabled ? SWARM_TUNING_EASY : SWARM_TUNING_NORMAL;
-      const course = buildSwarmCourse(kind, tune.easy);
+      const course = buildSwarmCourse(tune.easy);
       swarmState = { kind, tune, course, body: SWARM_BODY[kind], clock: 0, bestStart: 0, bursts: [], shots: [], monsters: [], digitCols: [] };
 
       swarmCourse.innerHTML = course.walls
@@ -24313,11 +24307,11 @@
         vx: 0,
         vy: 0,
         spin: 0,
-        fuel: 1,
         reload: 0,
         shots: [],
         monsters: st.course.monsters.filter((m) => m.x >= from).map((m) => ({ ...m, y0: m.y, hp: SWARM_MONSTERS[m.kind].hp, t: 0, wait: 0, mode: 'come' })),
       });
+      st.ammo = st.monsters.reduce((sum, m) => sum + m.hp, 5);
       updateSwarmBar();
     }
 
@@ -24384,7 +24378,6 @@
       st.t = 0;
       st.vy = -420;
       swarmBurst(st.scroll + st.x + st.body.w, st.y - 70, '#ff2d2d', 1.8);
-      swarmMachine.querySelector('.boost').style.display = 'none';
       lvl13ShakeTimer = 0.35;
       GameAudio.sfx('slam');
     }
@@ -24408,6 +24401,8 @@
 
     function fireSwarmGuns() {
       const st = swarmState;
+      if (st.ammo <= 0) return;
+      st.ammo -= 1;
       GameAudio.sfx('blaster');
       st.reload = 0.2;
       st.muzzle = 0.06;
@@ -24423,7 +24418,7 @@
       st.shots.push({ el, x: gx, y: gy, vx: 1700 * Math.cos(a), vy: 1700 * Math.sin(a) });
     }
 
-    // Falling, flying, standing on walls. Returns true when he ran into a wall.
+    // Flying, jumping, falling, standing on walls. Returns true when he ran into a wall.
     function moveSwarmMachine(dt, crashed) {
       const st = swarmState;
       const { w, top, bottom } = st.body;
@@ -24436,22 +24431,17 @@
         st.vx += (dirX * 420 - st.vx) * slide;
         st.x = Math.max(260, Math.min(1000, st.x + st.vx * dt));
       }
-      st.jets = false;
       if (crashed) {
         st.vy += 2300 * dt;
       } else if (st.kind === 'pod') {
         st.vy += (((down ? 1 : 0) - (up ? 1 : 0)) * 600 - st.vy) * slide;
       } else if (st.grounded && up) {
-        st.vy = -900;
-        st.fuel = 1;
+        st.vy = -1080;
         GameAudio.sfx('jump');
-      } else if (!st.grounded && up && st.fuel > 0 && st.vy > -370) {
-        // Holding W in the air lifts him on his jets until the fuel is gone
-        st.jets = true;
-        st.fuel -= dt / 1.2;
-        st.vy += (-360 - st.vy) * Math.min(1, dt * 12);
+      } else if (st.vy < 0) {
+        st.vy += (up ? 2300 : 5200) * dt; // letting go of W makes a small jump
       } else {
-        st.vy += 2300 * dt;
+        st.vy = Math.min(down ? 1000 : 420, st.vy + (down ? 4000 : 1100) * dt); // comes down slowly, faster with S
       }
 
       const oldY = st.y;
@@ -24487,10 +24477,10 @@
       const sx = m.x - st.scroll;
       m.t += mdt;
       if (m.kind === 'ball') {
-        if (!m.still) m.x -= 130 * mdt;
-        m.y = pod ? m.y0 + Math.sin(m.t * 2.7) * 50 : m.y0 - (m.still ? 0 : Math.abs(Math.sin(m.t * 4)) * 70);
+        m.x -= 130 * mdt;
+        m.y = m.sway ? m.y0 + Math.sin(m.t * 2.7) * m.sway : m.y0 - Math.abs(Math.sin(m.t * 4)) * 60; // floating / hopping
       } else if (m.kind === 'square') {
-        m.y = m.y0 + Math.sin(m.t * 1.8) * (m.sway || 0);
+        m.y = m.y0 + Math.sin(m.t * 1.8) * m.sway;
       } else if (m.mode === 'come') {
         if (sx < 1430) m.mode = 'aim';
       } else if (m.mode === 'aim') {
@@ -24586,7 +24576,7 @@
         const shake = m.mode === 'aim' ? Math.sin(st.clock * 70) * 5 : 0;
         m.el.style.transform = `translate(${((sx + shake - 59) * k).toFixed(1)}px, ${((m.y - 59) * k).toFixed(1)}px)`;
         m.el.style.filter = m.flash > 0 ? 'brightness(2.4)' : '';
-        const spin = m.kind === 'ball' ? -m.t * (m.still ? 60 : 260) : m.kind === 'triangle' ? (m.mode === 'dart' ? m.t * 900 : 0) : Math.sin(m.t * 2) * 8;
+        const spin = m.kind === 'ball' ? -m.t * 260 : m.kind === 'triangle' ? (m.mode === 'dart' ? m.t * 900 : 0) : Math.sin(m.t * 2) * 8;
         m.spinEl.setAttribute('transform', `rotate(${spin.toFixed(1)} ${m.kind === 'triangle' ? '80 85' : '80 80'})`);
       });
 
@@ -24622,8 +24612,9 @@
       swarmMachine.setAttribute('visibility', st.phase === 'eaten' ? 'hidden' : 'visible');
       swarmMachine.setAttribute('transform',
         `translate(${st.x.toFixed(1)} ${(st.y + bob).toFixed(1)}) rotate(${tilt.toFixed(1)} 0 ${st.phase === 'crash' ? -30 : -70}) scale(${scale})`);
-      if (flying) swarmMachine.querySelector('.boost').style.display = pod || st.jets || st.phase === 'win' ? '' : 'none';
-      if (!pod) {
+      if (pod) {
+        swarmMachine.querySelector('.boost').style.display = flying ? '' : 'none';
+      } else {
         swarmMachine.querySelector('.muzzle').setAttribute('visibility', st.muzzle > 0 && flying ? 'inherit' : 'hidden');
         const swing = !flying ? 0 : st.grounded ? Math.sin(st.clock * 13) * 30 : 14;
         swarmMachine.querySelector('.leg-a').setAttribute('transform', `rotate(${swing.toFixed(1)} -50 -104)`);
@@ -26247,7 +26238,7 @@
         machineTitle: 'CHOOSE YOUR MACHINE',
         swarmTitle: 'VIRUS SWARM',
         swarmPodHint: 'W A S D = FLY · DODGE THE WALLS AND THE MONSTERS',
-        swarmSuitHint: 'W = JUMP, HOLD = JETS · HOLD MOUSE OR SPACE = SHOOT',
+        swarmSuitHint: 'W = JUMP · S = FALL FASTER · MOUSE OR SPACE = SHOOT',
         machineHint: 'A / D = CHOOSE · SPACE = TAKE IT',
         podName: 'BUBBLE SHIP',
         podText: 'Small, round and no wings. Fly and dodge!',
@@ -26374,7 +26365,7 @@
         machineTitle: '选择你的机器',
         swarmTitle: '病毒大军',
         swarmPodHint: 'W A S D = 飞行 · 躲开墙壁和怪物',
-        swarmSuitHint: 'W = 跳，按住 = 喷气 · 按住鼠标或空格 = 射击',
+        swarmSuitHint: 'W = 跳 · S = 快速下落 · 鼠标或空格 = 射击',
         machineHint: 'A / D = 选择 · 空格 = 拿走',
         podName: '泡泡飞船',
         podText: '又小又圆，没有翅膀。飞行并躲避！',
@@ -26501,7 +26492,7 @@
         machineTitle: 'ELIGE TU MÁQUINA',
         swarmTitle: 'ENJAMBRE DE VIRUS',
         swarmPodHint: 'W A S D = VOLAR · ESQUIVA LAS PAREDES Y LOS MONSTRUOS',
-        swarmSuitHint: 'W = SALTAR, MANTENER = PROPULSORES · MANTÉN RATÓN O ESPACIO = DISPARAR',
+        swarmSuitHint: 'W = SALTAR · S = CAER MÁS RÁPIDO · RATÓN O ESPACIO = DISPARAR',
         machineHint: 'A / D = ELEGIR · ESPACIO = TOMAR',
         podName: 'NAVE BURBUJA',
         podText: 'Pequeña, redonda y sin alas. ¡Vuela y esquiva!',
@@ -26628,7 +26619,7 @@
         machineTitle: 'WÄHLE DEINE MASCHINE',
         swarmTitle: 'VIRENSCHWARM',
         swarmPodHint: 'W A S D = FLIEGEN · WEICH WÄNDEN UND MONSTERN AUS',
-        swarmSuitHint: 'W = SPRINGEN, HALTEN = DÜSEN · MAUS ODER LEERTASTE HALTEN = SCHIESSEN',
+        swarmSuitHint: 'W = SPRINGEN · S = SCHNELLER FALLEN · MAUS ODER LEERTASTE = SCHIESSEN',
         machineHint: 'A / D = WÄHLEN · LEERTASTE = NEHMEN',
         podName: 'BLASENSCHIFF',
         podText: 'Klein, rund und ohne Flügel. Flieg und weich aus!',
@@ -26755,7 +26746,7 @@
         machineTitle: 'VYBER SI STROJ',
         swarmTitle: 'HEJNO VIRŮ',
         swarmPodHint: 'W A S D = LETÍŠ · VYHÝBEJ SE ZDEM A PŘÍŠERÁM',
-        swarmSuitHint: 'W = SKOK, DRŽ = TRYSKY · DRŽ MYŠ NEBO MEZERNÍK = STŘÍLÍŠ',
+        swarmSuitHint: 'W = SKOK · S = RYCHLEJI DOLŮ · MYŠ NEBO MEZERNÍK = STŘÍLÍŠ',
         machineHint: 'A / D = VÝBĚR · MEZERNÍK = BERU',
         podName: 'BUBLINOLET',
         podText: 'Malý, kulatý a bez křídel. Leť a vyhýbej se!',
@@ -26915,6 +26906,12 @@
         LEVEL_HINTS[13].subtitle = t.lvl13Subtitle;
         LEVEL_HINTS[13].body = t.lvl13Body;
       }
+      // A hint or label that is already on the screen changes too
+      const hintNow = LEVEL_HINTS[currentLevel];
+      setTxt('levelHintTitle', hintNow ? hintNow.title : '');
+      setTxt('levelHintSubtitle', hintNow ? hintNow.subtitle : '');
+      setTxt('levelHintBody', hintNow ? hintNow.body : '');
+      dragonExitLabel.textContent = t.jumpIn;
       applyHangarLanguage();
       applySwarmLanguage();
 
@@ -26935,6 +26932,8 @@
       if (chestTitleEl && t.chestTitle) chestTitleEl.textContent = t.chestTitle;
 
       document.querySelectorAll('.lang-choice-btn').forEach((btn) => {
+        // Czech words only show up when the game is in Czech
+        if (btn.dataset.lang === 'cs') btn.textContent = langCode === 'cs' ? 'Čeština' : 'Czech';
         const active = btn.dataset.lang === langCode;
         btn.style.borderColor = active ? (isChristmasMode ? '#ffffff' : '#00ff41') : '#334155';
         btn.style.backgroundColor = active ? (isChristmasMode ? '#ffffff' : '#00ff41') : '#111318';
@@ -27396,7 +27395,7 @@
     // version the browser is showing (helps rule out an old cached copy).
     // Update GAME_VERSION with every release / test build.
     // =====================================================================
-    const GAME_VERSION = 'v1.19 · build 2027-01-02';
+    const GAME_VERSION = 'v1.20 · build 2027-01-02';
     (() => {
       const host = document.getElementById('place') || document.body;
       const el = document.createElement('div');
