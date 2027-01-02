@@ -1793,7 +1793,7 @@
             <rect x="716" y="520" width="168" height="114" rx="8" fill="#00ff41" fill-opacity="0.14" stroke="#00ff41" stroke-width="4" />
             <rect x="716" y="520" width="168" height="114" rx="8" fill="url(#holoLines)" />
             <path d="M 726 548 V 530 H 744 M 874 548 V 530 H 856 M 726 606 V 624 H 744 M 874 606 V 624 H 856" fill="none" stroke="#b8ffca" stroke-width="4" />
-            <g id="holoRing" transform="translate(800 577)"><circle r="31" fill="none" stroke="#04210c" stroke-width="21"/><circle r="31" fill="none" stroke="#00ff41" stroke-width="15"/><path d="M -29.1 -10.5 A 31 31 0 0 1 -5.3 -30.4 M 29.1 10.5 A 31 31 0 0 1 5.3 30.4" fill="none" stroke="#d6ffe0" stroke-width="5.4" stroke-linecap="round"/></g>
+            <g id="holoRing" transform="translate(800 577)"><circle r="31" fill="none" stroke="#04210c" stroke-width="21"/><circle r="31" fill="none" style="stroke: var(--boomerang, #00ff41)" stroke-width="15"/><path d="M -29.1 -10.5 A 31 31 0 0 1 -5.3 -30.4 M 29.1 10.5 A 31 31 0 0 1 5.3 30.4" fill="none" stroke="#d6ffe0" stroke-width="5.4" stroke-linecap="round"/></g>
           </g>
           <g id="holoKey" class="hidden">
             <rect x="778" y="462" width="44" height="44" rx="8" fill="#04210c" stroke="#00ff41" stroke-width="4" />
@@ -3325,7 +3325,7 @@
                 </g>
 
                 <!-- Held Boomerang (Z) -->
-                <g id="heldBoomerang" class="hidden" transform="translate(124, 100) scale(0.72)"><circle r="27" fill="none" stroke="#04210c" stroke-width="19"/><circle r="27" fill="none" stroke="#00ff41" stroke-width="13"/><path d="M -25.4 -9.2 A 27 27 0 0 1 -4.6 -26.5 M 25.4 9.2 A 27 27 0 0 1 4.6 26.5" fill="none" stroke="#d6ffe0" stroke-width="4.7" stroke-linecap="round"/></g>
+                <g id="heldBoomerang" class="hidden" transform="translate(124, 100) scale(0.72)"><circle r="27" fill="none" stroke="#04210c" stroke-width="19"/><circle r="27" fill="none" style="stroke: var(--boomerang, #00ff41)" stroke-width="13"/><path d="M -25.4 -9.2 A 27 27 0 0 1 -4.6 -26.5 M 25.4 9.2 A 27 27 0 0 1 4.6 26.5" fill="none" stroke="#d6ffe0" stroke-width="4.7" stroke-linecap="round"/></g>
 
                 <!-- Held 8-Bit Bomb (R) (Normal) / Detailed 32x32 Christmas Ball Ornament (Christmas Mode) -->
                 <g id="heldBomb" class="hidden" transform="translate(108, 84) scale(1.7)" shape-rendering="crispEdges">
@@ -4344,6 +4344,21 @@
             class="pixel-btn-yellow px-3 py-1.5 text-xs uppercase shrink-0 cursor-pointer"
           >
             30 COINS
+          </button>
+        </div>
+
+        <!-- Golden Boomerang - 42 Coins -->
+        <div class="p-2.5 bg-[#0d1117] border-2 border-[#ffc21a] rounded flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2 font-mono font-black text-xs sm:text-sm text-[#ffc21a] uppercase">
+            <svg viewBox="-20 -20 40 40" width="22" height="22"><circle r="13" fill="none" stroke="#ffc21a" stroke-width="7" /></svg>
+            <span id="shopGoldenBoomerangName">Golden Boomerang</span>
+          </div>
+          <button
+            id="shopBuyGoldenBoomerangBtn"
+            type="button"
+            class="pixel-btn-yellow px-3 py-1.5 text-xs uppercase shrink-0 cursor-pointer"
+          >
+            42 COINS
           </button>
         </div>
 
@@ -6835,6 +6850,7 @@
     const skinBuyConfirmText = document.getElementById('skinBuyConfirmText');
     const skinBuyConfirmYesBtn = document.getElementById('skinBuyConfirmYesBtn');
     const skinBuyConfirmNoBtn = document.getElementById('skinBuyConfirmNoBtn');
+    const shopBuyGoldenBoomerangBtn = document.getElementById('shopBuyGoldenBoomerangBtn');
     const shopBuySwappSkinBtn = document.getElementById('shopBuySwappSkinBtn');
     const shopBuyHackingBoardBtn = document.getElementById('shopBuyHackingBoardBtn');
     const iciclesContainer = document.getElementById('iciclesContainer');
@@ -7510,7 +7526,7 @@
     </svg>`;
 
     // Silvester / New Year's Eve Icons (31.12.2026 / 31.12.2027)
-    const BOOMERANG_SVG = `<svg viewBox="-38 -38 76 76" class="w-full h-full"><circle r="27" fill="none" stroke="#04210c" stroke-width="19"/><circle r="27" fill="none" stroke="#00ff41" stroke-width="13"/><path d="M -25.4 -9.2 A 27 27 0 0 1 -4.6 -26.5 M 25.4 9.2 A 27 27 0 0 1 4.6 26.5" fill="none" stroke="#d6ffe0" stroke-width="4.7" stroke-linecap="round"/></svg>`;
+    const BOOMERANG_SVG = `<svg viewBox="-38 -38 76 76" class="w-full h-full"><circle r="27" fill="none" stroke="#04210c" stroke-width="19"/><circle r="27" fill="none" style="stroke: var(--boomerang, #00ff41)" stroke-width="13"/><path d="M -25.4 -9.2 A 27 27 0 0 1 -4.6 -26.5 M 25.4 9.2 A 27 27 0 0 1 4.6 26.5" fill="none" stroke="#d6ffe0" stroke-width="4.7" stroke-linecap="round"/></svg>`;
     const SWORD_SILVESTER_SVG = `<svg viewBox="0 0 16 16" class="w-full h-full" shape-rendering="crispEdges">
       <rect x="2" y="12" width="2" height="2" fill="#94a3b8" />
       <rect x="3" y="11" width="2" height="2" fill="#cbd5e1" />
@@ -9961,6 +9977,7 @@
     let purchasedDigitColors = []; // Array of { hex, name, colorKey, isRare, isGlitter } bought for 7 coins
     let customSkinOverride = null; // { body, digit, stroke, strokeWidth, isGlitter, isGold }
     let swappSkinOwned = false;
+    let goldenBoomerangOwned = false;
     let isSwappSkinActive = false;
     let hackingBoardOwned = false;
     let hackingBoardOpen = false;
@@ -10228,6 +10245,10 @@
       });
 
       // Update Shop buttons (Swapp Skin: 30 coins, ????? / Hacking Board: 100 coins)
+      shopBuyGoldenBoomerangBtn.disabled = goldenBoomerangOwned || coins < GOLDEN_BOOMERANG_PRICE;
+      shopBuyGoldenBoomerangBtn.innerHTML = goldenBoomerangOwned
+        ? `<span class="font-mono font-black text-xs text-[#00ff41]">OWNED</span>`
+        : `${GOLDEN_BOOMERANG_PRICE} COINS`;
       if (shopBuySwappSkinBtn) {
         if (swappSkinOwned) {
           shopBuySwappSkinBtn.disabled = true;
@@ -11172,6 +11193,15 @@
         'Swapp Skin',
         `<span class="w-5 h-5 rounded border border-white bg-[#00ff41] text-black font-mono font-black text-xs flex items-center justify-center">1</span>`
       );
+      updateCoinsUI();
+    });
+
+    // Golden Boomerang — 42 Coins
+    shopBuyGoldenBoomerangBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (goldenBoomerangOwned || coins < GOLDEN_BOOMERANG_PRICE) return;
+      coins -= GOLDEN_BOOMERANG_PRICE;
+      getGoldenBoomerang();
       updateCoinsUI();
     });
 
@@ -25166,6 +25196,14 @@
     const BOOMERANG_SPEED = 1500;
     const BOOMERANG_BRAKE = 1600; // speed² / (2 · brake) = about 44 % of the screen
     const BOOMERANG_BACK_SPEED = 950; // slow enough to react: about a second to catch it
+    // Golden Boomerang (42 -> Shop): hologram viruses give 3 coins, other monsters take double damage
+    const GOLDEN_BOOMERANG_COLOR = '#ffc21a';
+    const GOLDEN_BOOMERANG_PRICE = 42;
+    function getGoldenBoomerang() {
+      goldenBoomerangOwned = true;
+      document.documentElement.style.setProperty('--boomerang', GOLDEN_BOOMERANG_COLOR);
+      showGotRewardBanner(boomerangText().goldenBoomerang, `<span class="w-6 h-6 inline-block">${BOOMERANG_SVG}</span>`);
+    }
     let inputHint = 'keys'; // what the player uses now: 'keys' | 'pad' | 'nintendo' | 'touch' (for button names in tips)
     let touchLabels = {}; // texts of the phone buttons, filled by the touch script
     let zTapStart = 0;
@@ -25333,16 +25371,23 @@
       const flat = 0.62 + 0.3 * Math.sin(f.clock * 17);
       boomerangEl('boomerangFly').setAttribute('transform', `translate(${f.px.toFixed(1)} ${f.py.toFixed(1)}) rotate(${(-14 * f.dir).toFixed(0)}) scale(1 ${flat.toFixed(2)}) rotate(${spin.toFixed(0)})`);
       const warn = f.back && !f.caught;
-      boomerangEl('boomerangFlyColor').setAttribute('stroke', warn ? '#ffe600' : '#00ff41');
+      const warnColor = goldenBoomerangOwned ? '#ff4d4d' : '#ffe600'; // gold is too close to yellow
+      boomerangEl('boomerangFlyColor').setAttribute('stroke', warn ? warnColor : goldenBoomerangOwned ? GOLDEN_BOOMERANG_COLOR : '#00ff41');
       const call = boomerangEl('boomerangCall');
       call.classList.toggle('hidden', !warn);
       if (warn) {
+        call.setAttribute('fill', warnColor);
         call.textContent = `${boomerangButton('catch')}!`;
         call.setAttribute('x', f.px.toFixed(1));
         call.setAttribute('y', (f.py - 48).toFixed(1));
       }
       if (boomerangLevel) hitHoloViruses();
-      else if (dt > 0) checkSwordHits(boomerangEl('boomerangFly').getBoundingClientRect());
+      else if (dt > 0) {
+        const normalDamage = swordDamage;
+        if (goldenBoomerangOwned) swordDamage *= 2;
+        checkSwordHits(boomerangEl('boomerangFly').getBoundingClientRect());
+        swordDamage = normalDamage;
+      }
     }
 
     function spawnHoloViruses() {
@@ -25399,7 +25444,7 @@
         v.el.remove();
         holoBurst(v.px, v.py);
         GameAudio.sfx('killBall');
-        awardCoins(1, v.px / 16, Math.max(4, (810 - v.py) / 9));
+        awardCoins(goldenBoomerangOwned ? 3 : 1, v.px / 16, Math.max(4, (810 - v.py) / 9));
       }
     }
 
@@ -26833,7 +26878,7 @@
         bounceHint: 'The DVD rectangle changes color every time it bumps into something, always in the same secret order. Find out which color the order starts with, then land on the platforms in that order. Too high? Ride on the rectangle! A wrong color starts the order again.',
         bounceTip: 'LOOK AT THE DVD WHEN THE ORDER STARTS AGAIN',
         boomerangTitle: 'LEVEL 17: THE BOOMERANG',
-        boomerangHint: 'Take the green boomerang above the PC Chest, hold it and throw it at the 3 hologram viruses. It always comes back. When it turns yellow, press the same button you threw it with to catch it. If you do not catch it, it takes one life!',
+        boomerangHint: 'Take the green boomerang above the PC Chest, hold it and throw it at the 3 hologram viruses. It always comes back. When it changes color, press the same button you threw it with to catch it. If you do not catch it, it takes one life!',
         leftClick: 'LEFT CLICK',
         coachGo: 'GO TO THE GREEN HOLOGRAM',
         coachTake: 'TAKE THE BOOMERANG',
@@ -26843,6 +26888,7 @@
         coachCatch: 'CATCH IT!',
         coachCaught: 'GOOD CATCH!',
         boomerangMissed: 'NOT CAUGHT! IT TOOK ONE LIFE',
+        goldenBoomerang: 'GOLDEN BOOMERANG',
         boomerangTap: 'TAP THE BOOMERANG AT THE TOP RIGHT',
         boomerangOnly: 'ONLY THE BOOMERANG CAN HIT HOLOGRAMS',
         give: 'GIVE',
@@ -26973,7 +27019,7 @@
         bounceHint: 'DVD 方块每次撞到东西都会变色，顺序永远一样，但是保密。找出顺序从哪种颜色开始，然后按这个顺序落到平台上。太高了？站到方块上！踩错颜色就要从头开始。',
         bounceTip: '顺序重新开始时，注意看 DVD',
         boomerangTitle: '第 17 关：回旋镖',
-        boomerangHint: '拿走电脑宝箱上方的绿色回旋镖，握在手里，扔向 3 个全息病毒。它总会飞回来。它变成黄色时，再按一次投掷的按键接住它。接不住就会失去一条命！',
+        boomerangHint: '拿走电脑宝箱上方的绿色回旋镖，握在手里，扔向 3 个全息病毒。它总会飞回来。它变色时，再按一次投掷的按键接住它。接不住就会失去一条命！',
         leftClick: '鼠标左键',
         coachGo: '走到绿色全息屏旁',
         coachTake: '拿取回旋镖',
@@ -26983,6 +27029,7 @@
         coachCatch: '接住它！',
         coachCaught: '接得好！',
         boomerangMissed: '没接住！失去一条命',
+        goldenBoomerang: '金色回旋镖',
         boomerangTap: '点右上角的回旋镖',
         boomerangOnly: '只有回旋镖能打中全息病毒',
         give: '赠送',
@@ -27113,7 +27160,7 @@
         bounceHint: 'El rectángulo DVD cambia de color cada vez que choca, siempre en el mismo orden secreto. Descubre con qué color empieza el orden y cae en las plataformas en ese orden. ¿Demasiado alto? ¡Súbete al rectángulo! Un color equivocado reinicia el orden.',
         bounceTip: 'MIRA EL DVD CUANDO EL ORDEN VUELVE A EMPEZAR',
         boomerangTitle: 'NIVEL 17: EL BUMERÁN',
-        boomerangHint: 'Toma el bumerán verde que está sobre el cofre PC, llévalo en la mano y lánzalo a los 3 virus holográficos. Siempre vuelve. Cuando se ponga amarillo, pulsa el mismo botón con el que lo lanzaste para atraparlo. ¡Si no lo atrapas, te quita una vida!',
+        boomerangHint: 'Toma el bumerán verde que está sobre el cofre PC, llévalo en la mano y lánzalo a los 3 virus holográficos. Siempre vuelve. Cuando cambie de color, pulsa el mismo botón con el que lo lanzaste para atraparlo. ¡Si no lo atrapas, te quita una vida!',
         leftClick: 'CLIC IZQUIERDO',
         coachGo: 'VE AL HOLOGRAMA VERDE',
         coachTake: 'TOMAR EL BUMERÁN',
@@ -27123,6 +27170,7 @@
         coachCatch: '¡ATRÁPALO!',
         coachCaught: '¡BIEN ATRAPADO!',
         boomerangMissed: '¡SE ESCAPÓ! TE QUITÓ UNA VIDA',
+        goldenBoomerang: 'BUMERÁN DORADO',
         boomerangTap: 'TOCA EL BUMERÁN ARRIBA A LA DERECHA',
         boomerangOnly: 'SOLO EL BUMERÁN GOLPEA LOS HOLOGRAMAS',
         give: 'DAR',
@@ -27253,7 +27301,7 @@
         bounceHint: 'Das DVD-Rechteck wechselt bei jedem Aufprall die Farbe, immer in derselben geheimen Reihenfolge. Finde heraus, mit welcher Farbe sie beginnt, und lande in dieser Reihenfolge auf den Plattformen. Zu hoch? Fahr auf dem Rechteck mit! Bei einer falschen Farbe geht es von vorne los.',
         bounceTip: 'ACHTE AUF DAS DVD, WENN DIE REIHENFOLGE NEU BEGINNT',
         boomerangTitle: 'LEVEL 17: DER BUMERANG',
-        boomerangHint: 'Nimm den grünen Bumerang über der PC-Truhe, halte ihn in der Hand und wirf ihn auf die 3 Hologramm-Viren. Er kommt immer zurück. Wenn er gelb wird, drücke dieselbe Taste wie beim Werfen, um ihn zu fangen. Fängst du ihn nicht, kostet das ein Leben!',
+        boomerangHint: 'Nimm den grünen Bumerang über der PC-Truhe, halte ihn in der Hand und wirf ihn auf die 3 Hologramm-Viren. Er kommt immer zurück. Wenn er die Farbe wechselt, drücke dieselbe Taste wie beim Werfen, um ihn zu fangen. Fängst du ihn nicht, kostet das ein Leben!',
         leftClick: 'LINKSKLICK',
         coachGo: 'GEH ZUM GRÜNEN HOLOGRAMM',
         coachTake: 'BUMERANG NEHMEN',
@@ -27263,6 +27311,7 @@
         coachCatch: 'FANG IHN!',
         coachCaught: 'GUT GEFANGEN!',
         boomerangMissed: 'NICHT GEFANGEN! EIN LEBEN WEG',
+        goldenBoomerang: 'GOLDENER BUMERANG',
         boomerangTap: 'TIPPE OBEN RECHTS AUF DEN BUMERANG',
         boomerangOnly: 'NUR DER BUMERANG TRIFFT HOLOGRAMME',
         give: 'GEBEN',
@@ -27393,7 +27442,7 @@
         bounceHint: 'Obdélník DVD změní barvu při každém nárazu, vždy ve stejném tajném pořadí. Zjisti, kterou barvou pořadí začíná, a pak skákej na plošiny v tomto pořadí. Je to moc vysoko? Svez se na obdélníku! Špatná barva znamená začít pořadí znovu.',
         bounceTip: 'SLEDUJ DVD, KDYŽ POŘADÍ ZAČÍNÁ ZNOVU',
         boomerangTitle: 'LEVEL 17: BUMERANG',
-        boomerangHint: 'Vezmi si zelený bumerang nad PC truhlou, dej si ho do ruky a hoď ho po 3 hologramových virech. Vždycky se vrátí. Až zežloutne, zmáčkni stejné tlačítko, kterým jsi ho hodil, a chytíš ho. Když ho nechytíš, vezme ti jeden život!',
+        boomerangHint: 'Vezmi si zelený bumerang nad PC truhlou, dej si ho do ruky a hoď ho po 3 hologramových virech. Vždycky se vrátí. Až změní barvu, zmáčkni stejné tlačítko, kterým jsi ho hodil, a chytíš ho. Když ho nechytíš, vezme ti jeden život!',
         leftClick: 'LEVÉ TLAČÍTKO MYŠI',
         coachGo: 'JDI K ZELENÉMU HOLOGRAMU',
         coachTake: 'VZÍT BUMERANG',
@@ -27403,6 +27452,7 @@
         coachCatch: 'CHYŤ HO!',
         coachCaught: 'DOBRÝ CHYT!',
         boomerangMissed: 'BUMERANG TI UTEKL! PŘIŠEL JSI O ŽIVOT',
+        goldenBoomerang: 'ZLATÝ BUMERANG',
         boomerangTap: 'KLEPNI NA BUMERANG VPRAVO NAHOŘE',
         boomerangOnly: 'HOLOGRAMY ZASÁHNE JENOM BUMERANG',
         give: 'DÁT',
@@ -27492,6 +27542,7 @@
       setTxt('guideTabItemsBtn', t.aboutItems);
       setTxt('tabQuestsBtn', t.quests);
       setTxt('tabShopBtn', t.shop);
+      setTxt('shopGoldenBoomerangName', t.goldenBoomerang);
       setTxt('tabSkinBtn', t.skins);
       setTxt('skinSubTabSkinsBtn', t.skinTabSkins);
       setTxt('skinSubTabBodyBtn', t.skinTabBody);

@@ -115,6 +115,6 @@ Authoritative record of all gameplay rules, 17 levels, cosmetics, seasonal modes
 ## 6. Quests, Shop, Skins (`42`) & Hacking Board (`HACK`)
 
 - **Quests:** Light up green when done and wait for click to collect (no `"REWARD:"` prefix; shows reward banner): 7 quests (beat level, kill V3 no-hit, beat on 6 FPS, kill 10 cubes, kill 5 triangles, die 5×, let all cubes live until level 5).
-- **Shop:** Clean layout (no descriptions/parentheses): **Swapp Skin (`30 COINS`)** and **`?????` Hacking Board (`100 COINS`)**.
+- **Shop:** Clean layout (no descriptions/parentheses): **Swapp Skin (`30 COINS`)**, **Golden Boomerang (`42 COINS`, v1.23: the boomerang is gold, hologram viruses give 3 coins, other monsters take double damage; it comes back red instead of yellow)** and **`?????` Hacking Board (`100 COINS`)**.
 - **Skin Tab:** 3-column large previews with bookmarks **SKINS / BODY / HEAD**, purchase confirmation modal in front of skins. Includes Classic, Skin 02, Skin 03, quest skins, Christmas Event skins (`EVENT` tape), Santa's Suit, Christmas Hat, Reindeer Headdress, Silvester gear, and the hidden `SPECIAL` **Santa Skin** (`1/200` from gifts: 4 lives, yellow digits/outline, Big Red Bag in back hand / Bag Slam as Sword, blue leg flames on landing, Kamikaze `Z`, Hold-`Z` 3s → Fast Mode seated in **Santa's Sleigh** with yellow body flames).
 - **Hacking Board (`HACK`):** Black terminal with green text. Mandatory phrase **`make it happen`**, anti-win guard, typo tolerance, key/jump/click/timer triggers, compound clauses, entity & physics manipulation.
