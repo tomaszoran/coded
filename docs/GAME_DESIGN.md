@@ -48,6 +48,10 @@ Authoritative record of all gameplay rules, 17 levels, cosmetics, seasonal modes
   - Item slots are tapped (`E` / `R` / `T`); USBs, the HDMI head and the Revive Pi are dragged with a finger, also straight out of the Pocket.
   - Held upright, a phone shows "TURN YOUR PHONE SIDEWAYS" and the game pauses. It also pauses when the player leaves the browser. PLAY goes fullscreen where the browser allows it (not on iPhones, where the FULLSCREEN buttons are hidden).
   - Hints and Guide -> How to Control have their own touch wording in all 5 languages.
+- **Coach tips (v1.24):** Small green holograms say what to do right now and with which button, for the input in use (keyboard + mouse, Xbox / Nintendo controller, touch). One sits above the guy (how: walk, jump, take the sword, hit, double jump, shield, crouch), one at the next thing (where: USB-C, PC, portal, dropped items, the next monster).
+  - Levels 1-3 are the training and show every step. From Level 4 on, a step the player knows comes back only after 12 s without progress; new mechanics are always shown. Level 17 has its own texts.
+  - Never shown in a speedrun. They must not give away the right hole in Level 11, anything about the first color in Level 16, or other secrets.
+  - Hint monitors, the machine choice and the Level 15 text name controller buttons when a controller is used (`PAD_TEXT`).
 
 ---
 

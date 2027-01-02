@@ -14917,7 +14917,7 @@
       // On Levels 12 & 27: Rectangle can ALWAYS be damaged right away!
       if (currentLevel === 10 && triangleAlive && !hackState.rectDamageableWhileTriAlive) {
         GameAudio.sfx('blocked');
-        showWorldFloatingToast('KILL TRIANGLE FIRST!', '#ffe600', rectX, rectY + 18);
+        showWorldFloatingToast(coachText('triFirst'), '#ffe600', rectX, rectY + 18);
         return false;
       }
       rectHp = Math.max(0, rectHp - dmg);
@@ -14987,7 +14987,7 @@
         hdmiSvg.classList.add('glitching');
         setTimeout(() => hdmiSvg.classList.remove('glitching'), 180);
         GameAudio.sfx('blocked');
-        showWorldFloatingToast('KILL OTHER VIRUSES FIRST!', '#00ff41', 78, hdmiY + 10);
+        showWorldFloatingToast(coachText('othersFirst'), '#00ff41', 78, hdmiY + 10);
         return;
       }
       hdmiAlive = false;
@@ -20191,7 +20191,7 @@
                       bossCurrentLaserPartIdx += 1;
                       setBossPartDigitsColor(partName, '#ff1a1a', '#ff1a1a');
                       const rightHandCoords = getBossPartWorldCoords('rightHand');
-                      if (bossCurrentLaserPartIdx === 1) {
+                      if (bossCurrentLaserPartIdx === 1 && speedrunActive) { // otherwise a coach tip says it
                         const t = GAME_TRANSLATIONS[currentLanguage] || GAME_TRANSLATIONS.en;
                         showWorldFloatingToast(t.bossLaserHint, '#ffe600', 34, 34, 2);
                       }
@@ -22420,6 +22420,7 @@
       if (levelHintTitle) levelHintTitle.textContent = title;
       if (levelHintSubtitle) levelHintSubtitle.textContent = subtitle;
       if (levelHintBody) levelHintBody.textContent = body;
+      if (closeLevelHintBtn) closeLevelHintBtn.textContent = inputText('gotIt');
       if (levelHintBezel) {
         levelHintBezel.style.borderColor = isChristmasMode ? '#ffffff' : '#00ff41';
       }
@@ -22458,7 +22459,7 @@
       if (!hint || speedrunActive) return;
       if (shownHintLevels.has(currentLevel)) return;
       shownHintLevels.add(currentLevel);
-      showLevelHintMonitor(hint.title, hint.subtitle, hint.body);
+      showLevelHintMonitor(hint.title, hint.subtitle, currentLevel === 12 ? inputText('lvl12Body') : hint.body);
     }
 
     if (closeLevelHintBtn) {
@@ -24032,7 +24033,7 @@
       const t = GAME_TRANSLATIONS[currentLanguage] || GAME_TRANSLATIONS.en;
       hangarEl('machineChooserTitle').textContent = t.machineTitle;
       hangarEl('hangarScreenTitle').textContent = t.machineTitle;
-      hangarEl('machineChooserHint').textContent = t.machineHint;
+      hangarEl('machineChooserHint').textContent = inputText('machineHint');
       machineCards.forEach((card) => {
         card.querySelector('.machine-name').textContent = t[`${card.dataset.machine}Name`];
         card.querySelector('.machine-text').textContent = t[`${card.dataset.machine}Text`];
@@ -24078,6 +24079,7 @@
     }
     function openMachineChooser() {
       clearHeldKeys();
+      applyHangarLanguage(); // the buttons in the text follow the input
       highlightMachine('pod');
       machineChooserOpen = true;
       machineChooser.classList.remove('hidden');
@@ -24588,7 +24590,7 @@
       if (!swarmState) return;
       const t = GAME_TRANSLATIONS[currentLanguage] || GAME_TRANSLATIONS.en;
       document.getElementById('swarmTitle').textContent = t.swarmTitle;
-      document.getElementById('swarmHint').textContent = swarmState.kind === 'pod' ? t.swarmPodHint : t.swarmSuitHint;
+      document.getElementById('swarmHint').textContent = inputText(swarmState.kind === 'pod' ? 'swarmPodHint' : 'swarmSuitHint');
     }
     function updateSwarmBar() {
       const st = swarmState;
@@ -25165,6 +25167,81 @@
     let inputHint = 'keys'; // what the player uses now: 'keys' | 'pad' | 'nintendo' | 'touch' (for button names in tips)
     let zTapStart = 0;
     window.addEventListener('keydown', (e) => e.isTrusted && (inputHint = 'keys'), true);
+    let coachText = null; // text of a coach tip without the buttons (set by COACH TIPS)
+    let touchLabel = null; // name of a touch button (set by TOUCH SUPPORT)
+    const MOUSE_ICON = '<svg viewBox="0 0 20 26"><rect x="1.5" y="1.5" width="17" height="23" rx="8" fill="#eafff0" stroke="#03160c" stroke-width="2.5"/><path d="M10 2 V11 H2 V9 Q2 2 10 2 Z" fill="#ff2a2a" stroke="#03160c" stroke-width="2"/></svg>';
+    const STICK_ICON = '<svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="11.5" fill="none" stroke="#03160c" stroke-width="2.5"/><circle cx="13" cy="13" r="6" fill="#03160c"/></svg>';
+    const INPUT_KEYS = {
+      keys: { move: ['A', 'D'], all: ['W', 'A', 'S', 'D'], jump: ['W'], crouch: ['S'], grab: [MOUSE_ICON], hit: [MOUSE_ICON], open: ['SPACE'], shield: ['F'], sword: ['E'], bomb: ['R'], pizza: ['T'] },
+      pad: { jump: ['A'], grab: ['X'], hit: ['X'], open: ['Y'], shield: ['B'], sword: ['RB'], away: ['RT'], hud: ['BACK'], ok: ['A'], drag: ['LT'], cursor: ['R' + STICK_ICON] },
+      nintendo: { jump: ['B'], grab: ['Y'], hit: ['Y'], open: ['X'], shield: ['A'], sword: ['R'], away: ['ZR'], hud: ['−'], ok: ['A'], drag: ['ZL'], cursor: ['R' + STICK_ICON] },
+    };
+    // The buttons for an action on the input the player uses now, as a list of labels
+    function inputKey(name) {
+      if (inputHint === 'touch') {
+        if (['move', 'all'].includes(name)) return [STICK_ICON];
+        if (name === 'crouch') return [STICK_ICON + '↓'];
+        if (['sword', 'bomb', 'pizza', 'away'].includes(name)) return [`${touchLabel('tap')} ↗`]; // the items are at the top right
+        return [touchLabel(name)];
+      }
+      if (inputHint === 'keys') {
+        if (name === 'away') return [{ sword: 'E', bomb: 'R', pizza: 'T', boomerang: 'Z' }[equippedItem] || 'E'];
+        return INPUT_KEYS.keys[name];
+      }
+      if (['move', 'all'].includes(name)) return [STICK_ICON];
+      if (name === 'crouch') return [STICK_ICON + '↓'];
+      return INPUT_KEYS[inputHint][['bomb', 'pizza'].includes(name) ? 'sword' : name]; // one button goes through the items
+    }
+
+    // Texts that name keys, for players with a controller (phones have TOUCH_TEXT)
+    const PAD_TEXT = {
+      en: {
+        gotIt: 'GOT IT [A]',
+        lvl12Body: 'Move freely in all 8 directions with the left stick and defend the campfire in the middle! 20 monsters approach from the sides — stop them before they burn out the fire!',
+        level4HintBody: 'The USB-C hangs too high for one jump. Hold the SWORD ({sword}), jump ({jump}), and slash ({hit}) in mid-air to jump again (double jump)! Then press {grab} at the USB-C to rip it off.',
+        swarmPodHint: 'STICK = FLY · DODGE THE WALLS AND THE MONSTERS',
+        swarmSuitHint: '{jump} = JUMP · STICK DOWN = FALL FASTER · HOLD {hit} = SHOOT',
+        machineHint: 'STICK = CHOOSE · {ok} = TAKE IT',
+      },
+      zh: {
+        gotIt: '知道了 [A]',
+        lvl12Body: '用左摇杆向 8 个方向自由移动，保护中间的篝火！20 只怪物会从两边过来，在它们扑灭篝火之前拦住它们！',
+        level4HintBody: 'USB-C 挂得太高，跳一次够不到。手持宝剑（{sword}）跳起（{jump}），在空中挥剑（{hit}）就能再跳一次（二段跳）！然后在 USB-C 旁边按 {grab} 把它扯下来。',
+        swarmPodHint: '摇杆 = 飞行 · 躲开墙壁和怪物',
+        swarmSuitHint: '{jump} = 跳 · 摇杆向下 = 快速下落 · 按住 {hit} = 射击',
+        machineHint: '摇杆 = 选择 · {ok} = 拿走',
+      },
+      es: {
+        gotIt: 'ENTENDIDO [A]',
+        lvl12Body: '¡Muévete en las 8 direcciones con el stick izquierdo y defiende la hoguera del centro! 20 monstruos llegan por los lados: ¡detenlos antes de que apaguen el fuego!',
+        level4HintBody: 'El USB-C cuelga demasiado alto para un solo salto. Lleva la ESPADA ({sword}), salta ({jump}) y ataca ({hit}) en el aire para saltar otra vez (doble salto). Luego pulsa {grab} junto al USB-C para arrancarlo.',
+        swarmPodHint: 'STICK = VOLAR · ESQUIVA LAS PAREDES Y LOS MONSTRUOS',
+        swarmSuitHint: '{jump} = SALTAR · STICK ABAJO = CAER MÁS RÁPIDO · MANTÉN {hit} = DISPARAR',
+        machineHint: 'STICK = ELEGIR · {ok} = TOMAR',
+      },
+      de: {
+        gotIt: 'VERSTANDEN [A]',
+        lvl12Body: 'Beweg dich mit dem linken Stick frei in alle 8 Richtungen und verteidige das Lagerfeuer in der Mitte! 20 Monster kommen von den Seiten. Halte sie auf, bevor sie das Feuer löschen!',
+        level4HintBody: 'Der USB-C hängt zu hoch für einen Sprung. Halte das SCHWERT ({sword}), spring ({jump}) und schlag ({hit}) in der Luft, um noch einmal zu springen (Doppelsprung)! Dann drück {grab} am USB-C, um ihn abzureißen.',
+        swarmPodHint: 'STICK = FLIEGEN · WEICH WÄNDEN UND MONSTERN AUS',
+        swarmSuitHint: '{jump} = SPRINGEN · STICK RUNTER = SCHNELLER FALLEN · {hit} HALTEN = SCHIESSEN',
+        machineHint: 'STICK = WÄHLEN · {ok} = NEHMEN',
+      },
+      cs: {
+        gotIt: 'ROZUMÍM [A]',
+        lvl12Body: 'Pohybuj se levou páčkou všemi 8 směry a braň táborák uprostřed! Ze stran se blíží 20 příšer. Zastav je dřív, než oheň uhasí!',
+        level4HintBody: 'USB-C visí moc vysoko na jeden skok. Vezmi do ruky MEČ ({sword}), skoč ({jump}) a ve vzduchu sekni ({hit}), tím skočíš ještě jednou (dvojskok)! Pak u USB-C zmáčkni {grab} a utrhni ho.',
+        swarmPodHint: 'PÁČKA = LETÍŠ · VYHÝBEJ SE ZDEM A PŘÍŠERÁM',
+        swarmSuitHint: '{jump} = SKOK · PÁČKA DOLŮ = RYCHLEJI DOLŮ · DRŽ {hit} = STŘÍLÍŠ',
+        machineHint: 'PÁČKA = VÝBĚR · {ok} = BERU',
+      },
+    };
+    // Game text with the right buttons for the input used now
+    function inputText(key) {
+      const pad = (inputHint === 'pad' || inputHint === 'nintendo') && (PAD_TEXT[currentLanguage] || PAD_TEXT.en)[key];
+      if (pad) return pad.replace(/\{(\w+)\}/g, (_, name) => inputKey(name)[0]);
+      return (GAME_TRANSLATIONS[currentLanguage] || GAME_TRANSLATIONS.en)[key];
+    }
     const boomerangEl = (id) => document.getElementById(id);
     const boomerangText = () => GAME_TRANSLATIONS[currentLanguage] || GAME_TRANSLATIONS.en;
 
@@ -27965,7 +28042,7 @@
     // version the browser is showing (helps rule out an old cached copy).
     // Update GAME_VERSION with every release / test build.
     // =====================================================================
-    const GAME_VERSION = 'v1.23 · build 2027-01-02';
+    const GAME_VERSION = 'v1.24 · build 2027-01-02';
     (() => {
       const host = document.getElementById('place') || document.body;
       const el = document.createElement('div');
@@ -28255,9 +28332,349 @@
         playSeconds += dt;
         if (!speedrunActive && !hintShownThisVisit && playSeconds >= HINT_AFTER_SECONDS) {
           hintShownThisVisit = true;
-          showLevelHintMonitor(tr('level4HintTitle'), 'SYSTEM HINT', tr('level4HintBody'));
+          showLevelHintMonitor(tr('level4HintTitle'), tr('bounceSubtitle'), inputText('level4HintBody'));
         }
       }, 250);
+    })();
+  </script>
+  <script>
+    // =====================================================================
+    // COACH TIPS (v1.24): small green holograms that say what to do right now and
+    // with which button, for the input the player uses (inputHint: keyboard, pad, touch).
+    // - Two tips at most: one above the guy (controls), one at the thing to use next.
+    // - Levels 1-3 are the training: every step is shown. Later a step the player knows
+    //   comes back only after STUCK_SECONDS without progress; new things are always shown.
+    // - Never shown in a speedrun. Read-only: this code never changes the game.
+    // - Secrets stay secret: no tip for the right Level 11 hole or the
+    //   first color of Level 16.
+    // {words in brackets} in the texts become key pictures, see inputKey().
+    // =====================================================================
+    (() => {
+      const STUCK_SECONDS = 12;
+      const TRAINING_LEVELS = 3;
+      const TIP_TEXT = {
+        en: {
+          move: '{move} WALK', jump: '{jump} JUMP', over: '{jump} JUMP OVER THE BALL',
+          rip: '{jump} JUMP UP, THEN {grab} RIP THIS OFF', ripTouch: '{jump} JUMP UP AND TOUCH THIS',
+          ripQuick: "DON'T HOLD IT. PRESS {grab} QUICKLY", rip4: 'PRESS {grab} QUICKLY 4 TIMES',
+          ripWait: 'WAIT UNTIL IT COMES DOWN, THEN {jump} AND {grab}',
+          go: 'GO HERE', open: '{open} OPEN THIS', away: '{away} PUT THIS AWAY FIRST', portal: '{jump} JUMP INTO THE LIGHT',
+          sword: '{sword} TAKE THE SWORD', bomb: '{bomb} TAKE THE BOMB', pizza: '{pizza} TAKE THE PIZZA',
+          hit: '{hit} HIT THE MONSTER', throw: '{hit} THROW THE BOMB', eat: '{hit} EAT IT: +1 LIFE',
+          double: '{jump} JUMP, THEN {hit} IN THE AIR: DOUBLE JUMP',
+          pit: "DON'T FALL IN! GO OVER THE PLATFORMS", othersFirst: 'HIT THE OTHER MONSTERS FIRST', hdmi: 'NOW HIT THIS ONE',
+          pick: 'WALK HERE AND TAKE IT', plug: 'DRAG THE USB FROM THE TOP RIGHT INTO THIS PORT: YOU GET A SHIELD',
+          plugPad: '{hud} THEN {ok}: PUT THE USB INTO THIS PORT AND YOU GET A SHIELD', shield: '{shield} SHIELD',
+          crouch: 'LASER! {crouch} CROUCH CLOSE TO THE BOSS', charge: 'HE IS COMING! {hit} HIT HIM!', redCubes: 'HIT ALL THE RED CUBES',
+          triFirst: 'HIT THE TRIANGLE FIRST', rect: 'NOW HIT THE RECTANGLE', zip: '{jump} JUMP TO THE WIRE, THEN {grab} RIDE',
+          zipOff: '{jump} JUMP OFF', cable: '{jump} JUMP AND {hit} HIT THE WIRE', head: 'CLICK HDMI AT THE TOP RIGHT, THEN DRAG IT INTO A HOLE',
+          headPad: '{cursor} CURSOR, {drag}: CLICK HDMI AT THE TOP RIGHT, THEN DRAG IT INTO A HOLE', all: '{all} WALK IN ALL DIRECTIONS',
+          fire: '{jump} JUMP ON A TRIANGLE!', dive: '{jump} JUMP OVER HIM!', dragon: '{hit} HIT HIS HEAD NOW!', box: 'GO TO THE BIG BOX',
+        },
+        zh: {
+          move: '{move} 走路', jump: '{jump} 跳', over: '{jump} 跳过球',
+          rip: '{jump} 跳起来，再按 {grab} 把它扯下来', ripTouch: '{jump} 跳起来碰它',
+          ripQuick: '不要按住，快速按一下 {grab}', rip4: '快速按 {grab} 4 次',
+          ripWait: '等它下来，再按 {jump} 和 {grab}',
+          go: '到这里来', open: '{open} 打开它', away: '{away} 先把手里的东西收起来', portal: '{jump} 跳进光里',
+          sword: '{sword} 拿出宝剑', bomb: '{bomb} 拿出炸弹', pizza: '{pizza} 拿出披萨',
+          hit: '{hit} 攻击怪物', throw: '{hit} 扔炸弹', eat: '{hit} 吃掉它：+1 条命',
+          double: '{jump} 跳，再在空中按 {hit}：二段跳',
+          pit: '别掉下去！从平台上走', othersFirst: '先打其他怪物', hdmi: '现在打这个',
+          pick: '走过来拿走它', plug: '把右上角的 USB 拖进这个接口：你会得到护盾',
+          plugPad: '{hud} 再按 {ok}：把 USB 插进这个接口，你会得到护盾', shield: '{shield} 护盾',
+          crouch: '激光！{crouch} 靠近首领蹲下', charge: '他冲过来了！{hit} 打他！', redCubes: '打掉所有红色方块',
+          triFirst: '先打三角形', rect: '现在打长方形', zip: '{jump} 跳到电线上，再按 {grab} 滑行',
+          zipOff: '{jump} 跳下来', cable: '{jump} 跳起来，{hit} 砍电线', head: '点右上角的 HDMI，再把它拖进一个孔里',
+          headPad: '{cursor} 移动光标，{drag}：点右上角的 HDMI，再把它拖进一个孔里', all: '{all} 可以向所有方向走',
+          fire: '{jump} 跳到三角形上！', dive: '{jump} 跳过他！', dragon: '{hit} 快打他的头！', box: '走到大箱子那里',
+        },
+        es: {
+          move: '{move} CAMINA', jump: '{jump} SALTA', over: '{jump} SALTA SOBRE LA BOLA',
+          rip: '{jump} SALTA Y LUEGO {grab} ARRÁNCALO', ripTouch: '{jump} SALTA Y TÓCALO',
+          ripQuick: 'NO LO MANTENGAS. PULSA {grab} RÁPIDO', rip4: 'PULSA {grab} RÁPIDO 4 VECES',
+          ripWait: 'ESPERA A QUE BAJE, LUEGO {jump} Y {grab}',
+          go: 'VEN AQUÍ', open: '{open} ÁBRELO', away: '{away} PRIMERO GUARDA ESTO', portal: '{jump} SALTA A LA LUZ',
+          sword: '{sword} TOMA LA ESPADA', bomb: '{bomb} TOMA LA BOMBA', pizza: '{pizza} TOMA LA PIZZA',
+          hit: '{hit} GOLPEA AL MONSTRUO', throw: '{hit} LANZA LA BOMBA', eat: '{hit} CÓMELA: +1 VIDA',
+          double: '{jump} SALTA Y LUEGO {hit} EN EL AIRE: DOBLE SALTO',
+          pit: '¡NO TE CAIGAS! VE POR LAS PLATAFORMAS', othersFirst: 'PRIMERO GOLPEA A LOS OTROS MONSTRUOS', hdmi: 'AHORA GOLPEA A ESTE',
+          pick: 'CAMINA HASTA AQUÍ Y TÓMALO', plug: 'ARRASTRA EL USB DE ARRIBA A LA DERECHA A ESTE PUERTO: TENDRÁS UN ESCUDO',
+          plugPad: '{hud} Y LUEGO {ok}: METE EL USB EN ESTE PUERTO Y TENDRÁS UN ESCUDO', shield: '{shield} ESCUDO',
+          crouch: '¡LÁSER! {crouch} AGÁCHATE CERCA DEL JEFE', charge: '¡YA VIENE! {hit} ¡GOLPÉALO!', redCubes: 'GOLPEA TODOS LOS CUBOS ROJOS',
+          triFirst: 'PRIMERO GOLPEA AL TRIÁNGULO', rect: 'AHORA GOLPEA AL RECTÁNGULO', zip: '{jump} SALTA AL CABLE Y LUEGO {grab} DESLÍZATE',
+          zipOff: '{jump} SUÉLTATE SALTANDO', cable: '{jump} SALTA Y {hit} GOLPEA EL CABLE', head: 'PULSA HDMI ARRIBA A LA DERECHA Y ARRÁSTRALO A UN AGUJERO',
+          headPad: '{cursor} CURSOR, {drag}: PULSA HDMI ARRIBA A LA DERECHA Y ARRÁSTRALO A UN AGUJERO', all: '{all} CAMINA EN TODAS DIRECCIONES',
+          fire: '{jump} ¡SALTA A UN TRIÁNGULO!', dive: '{jump} ¡SALTA SOBRE ÉL!', dragon: '{hit} ¡GOLPEA SU CABEZA AHORA!', box: 'VE A LA CAJA GRANDE',
+        },
+        de: {
+          move: '{move} LAUFEN', jump: '{jump} SPRINGEN', over: '{jump} SPRING ÜBER DEN BALL',
+          rip: '{jump} SPRING HOCH, DANN {grab} REISS ES AB', ripTouch: '{jump} SPRING HOCH UND BERÜHR ES',
+          ripQuick: 'NICHT HALTEN. DRÜCK {grab} NUR KURZ', rip4: 'DRÜCK {grab} 4 MAL SCHNELL',
+          ripWait: 'WARTE, BIS ES RUNTERKOMMT, DANN {jump} UND {grab}',
+          go: 'KOMM HIERHER', open: '{open} ÖFFNE DAS', away: '{away} STECK DAS ERST WEG', portal: '{jump} SPRING INS LICHT',
+          sword: '{sword} NIMM DAS SCHWERT', bomb: '{bomb} NIMM DIE BOMBE', pizza: '{pizza} NIMM DIE PIZZA',
+          hit: '{hit} TRIFF DAS MONSTER', throw: '{hit} WIRF DIE BOMBE', eat: '{hit} ISS SIE: +1 LEBEN',
+          double: '{jump} SPRING, DANN {hit} IN DER LUFT: DOPPELSPRUNG',
+          pit: 'FALL NICHT REIN! GEH ÜBER DIE PLATTFORMEN', othersFirst: 'TRIFF ZUERST DIE ANDEREN MONSTER', hdmi: 'JETZT TRIFF DIESES',
+          pick: 'GEH HIERHER UND NIMM ES', plug: 'ZIEH DEN USB VON OBEN RECHTS IN DIESEN ANSCHLUSS: DU BEKOMMST EINEN SCHILD',
+          plugPad: '{hud} DANN {ok}: STECK DEN USB IN DIESEN ANSCHLUSS UND DU BEKOMMST EINEN SCHILD', shield: '{shield} SCHILD',
+          crouch: 'LASER! {crouch} DUCK DICH NAH AM BOSS', charge: 'ER KOMMT! {hit} TRIFF IHN!', redCubes: 'TRIFF ALLE ROTEN WÜRFEL',
+          triFirst: 'TRIFF ZUERST DAS DREIECK', rect: 'JETZT TRIFF DAS RECHTECK', zip: '{jump} SPRING ANS KABEL, DANN {grab} FAHREN',
+          zipOff: '{jump} SPRING AB', cable: '{jump} SPRING UND {hit} TRIFF DAS KABEL', head: 'KLICK OBEN RECHTS AUF HDMI UND ZIEH ES IN EIN LOCH',
+          headPad: '{cursor} CURSOR, {drag}: KLICK OBEN RECHTS AUF HDMI UND ZIEH ES IN EIN LOCH', all: '{all} LAUF IN ALLE RICHTUNGEN',
+          fire: '{jump} SPRING AUF EIN DREIECK!', dive: '{jump} SPRING ÜBER IHN!', dragon: '{hit} TRIFF JETZT SEINEN KOPF!', box: 'GEH ZUR GROSSEN KISTE',
+        },
+        cs: {
+          move: '{move} CHOĎ', jump: '{jump} SKOČ', over: '{jump} PŘESKOČ KOULI',
+          rip: '{jump} VYSKOČ A PAK {grab} UTRHNI TO', ripTouch: '{jump} VYSKOČ A DOTKNI SE TOHO',
+          ripQuick: 'NEDRŽ TO. ZMÁČKNI {grab} JEN KRÁTCE', rip4: 'ZMÁČKNI {grab} RYCHLE 4KRÁT',
+          ripWait: 'POČKEJ, AŽ SJEDE DOLŮ, PAK {jump} A {grab}',
+          go: 'POJĎ SEM', open: '{open} OTEVŘI TO', away: '{away} NEJDŘÍV TOHLE SCHOVEJ', portal: '{jump} SKOČ DO SVĚTLA',
+          sword: '{sword} VEZMI SI MEČ', bomb: '{bomb} VEZMI SI BOMBU', pizza: '{pizza} VEZMI SI PIZZU',
+          hit: '{hit} ZASÁHNI PŘÍŠERU', throw: '{hit} HOĎ BOMBU', eat: '{hit} SNĚZ JI: +1 ŽIVOT',
+          double: '{jump} VYSKOČ A VE VZDUCHU {hit}: DVOJSKOK',
+          pit: 'NESPADNI DOVNITŘ! JDI PO PLOŠINÁCH', othersFirst: 'NEJDŘÍV ZNIČ OSTATNÍ PŘÍŠERY', hdmi: 'TEĎ ZASÁHNI TUHLE',
+          pick: 'POJĎ SEM A VEZMI SI TO', plug: 'PŘETÁHNI USB Z PRAVÉHO HORNÍHO ROHU DO TOHOTO PORTU: DOSTANEŠ ŠTÍT',
+          plugPad: '{hud} A PAK {ok}: DEJ USB DO TOHOTO PORTU A DOSTANEŠ ŠTÍT', shield: '{shield} ŠTÍT',
+          crouch: 'LASER! {crouch} PŘIKRČ SE BLÍZKO BOSSE', charge: 'BĚŽÍ NA TEBE! {hit} ZASÁHNI HO!', redCubes: 'ZNIČ VŠECHNY ČERVENÉ KOSTKY',
+          triFirst: 'NEJDŘÍV ZNIČ TROJÚHELNÍK', rect: 'TEĎ ZASÁHNI OBDÉLNÍK', zip: '{jump} VYSKOČ K DRÁTU A PAK {grab} JEĎ',
+          zipOff: '{jump} SESKOČ', cable: '{jump} VYSKOČ A {hit} SEKNI DO KABELU', head: 'KLIKNI NA HDMI VPRAVO NAHOŘE A PAK HO PŘETÁHNI DO DÍRY',
+          headPad: '{cursor} KURZOR, {drag}: KLIKNI NA HDMI VPRAVO NAHOŘE A PAK HO PŘETÁHNI DO DÍRY', all: '{all} CHOĎ VŠEMI SMĚRY',
+          fire: '{jump} SKOČ NA TROJÚHELNÍK!', dive: '{jump} PŘESKOČ HO!', dragon: '{hit} TEĎ HO PRAŠTI DO HLAVY!', box: 'JDI K VELKÉ KRABICI',
+        },
+      };
+
+      // ---- The two holograms ----
+      const style = document.createElement('style');
+      style.textContent = `
+        .coach-tip { position:absolute; left:0; bottom:0; width:max-content; max-width:250px; padding:3px 7px; border:1.5px solid #00ff41; border-radius:5px;
+          background:repeating-linear-gradient(0deg, rgba(0,255,65,0.10) 0 1px, transparent 1px 3px), rgba(3,22,12,0.82); box-shadow:0 0 9px rgba(0,255,65,0.45);
+          color:#d6ffe0; font:900 10px/1.55 monospace; letter-spacing:0.3px; text-align:center; pointer-events:none; opacity:0; transition:opacity 0.2s; }
+        .coach-tip.on { opacity:1; }
+        .coach-tip::after { content:''; position:absolute; left:var(--arrow, 50%); margin-left:-5px; border:5px solid transparent; }
+        .coach-tip.down::after { top:100%; border-top-color:#00ff41; }
+        .coach-tip.up::after { bottom:100%; border-bottom-color:#00ff41; }
+        .coach-tip kbd { display:inline-block; min-width:15px; margin:0 2px; padding:0 4px; border-radius:3px; background:#00ff41; color:#03160c; font:900 10px/14px monospace; vertical-align:baseline; }
+        .coach-tip kbd svg { display:inline-block; height:11px; width:auto; vertical-align:-1.5px; }`;
+      document.head.appendChild(style);
+      const makeTip = (id, z) => {
+        const el = document.createElement('div');
+        el.id = id;
+        el.className = 'coach-tip';
+        el.style.zIndex = z;
+        document.getElementById('world').appendChild(el);
+        return { el, html: null, cls: null, half: 0, w: 0, h: 0 };
+      };
+      const guyTip = makeTip('coachGuyTip', 26);
+      const spotTip = makeTip('coachSpotTip', 19); // behind the guy
+
+      const text = () => TIP_TEXT[currentLanguage] || TIP_TEXT.en;
+      const tipHtml = (key) => (text()[key] || TIP_TEXT.en[key]).replace(/\{(\w+)\}/g, (_, name) => inputKey(name).map((k) => `<kbd>${k}</kbd>`).join(''));
+
+      function drawTip(tip, want) {
+        const shown = Boolean(want);
+        if (tip.shown !== shown) {
+          tip.shown = shown;
+          tip.el.classList.toggle('on', shown);
+        }
+        if (!shown) return;
+        const html = tipHtml(want.key);
+        if (html !== tip.html) {
+          tip.html = html;
+          tip.el.innerHTML = html;
+          tip.w = (tip.el.offsetWidth / world.clientWidth) * 100;
+          tip.h = (tip.el.offsetHeight / world.clientHeight) * 100;
+        }
+        const left = Math.max(1, Math.min(99 - tip.w, want.x - tip.w / 2));
+        // `up` = the tip hangs under the spot and its arrow points up
+        const bottom = 10 + want.y - (want.up ? tip.h : 0);
+        tip.el.style.left = `${left.toFixed(2)}%`;
+        tip.el.style.bottom = `${Math.max(1, Math.min(82 - tip.h, bottom)).toFixed(2)}%`;
+        tip.el.style.setProperty('--arrow', `${Math.max(8, Math.min(92, ((want.x - left) / tip.w) * 100)).toFixed(0)}%`);
+        const cls = want.up ? 'up' : want.plain ? '' : 'down';
+        if (cls !== tip.cls) {
+          tip.cls = cls;
+          tip.el.classList.toggle('up', cls === 'up');
+          tip.el.classList.toggle('down', cls === 'down');
+        }
+      }
+      const overlap = (a, b) => {
+        const box = (t) => ({ l: parseFloat(t.el.style.left), b: parseFloat(t.el.style.bottom), w: t.w, h: t.h });
+        const p = box(a), q = box(b);
+        return p.l < q.l + q.w && q.l < p.l + p.w && p.b < q.b + q.h + 2 && q.b < p.b + p.h + 2;
+      };
+
+      // ---- What the player already knows (until the page is closed) ----
+      const known = new Set();
+      let visit = { level: 0, startX: 0, startY: 0, seconds: {}, stepKey: '', stepSeconds: 0 };
+      function watchPlayer() {
+        if (Math.abs(x - visit.startX) > 5) known.add('move');
+        if (Math.abs(y - visit.startY) > 5 && currentLevel === 12) known.add('all');
+        if (vy > 60 && !isRidingZipline) known.add('jump');
+        if (isSlashing) known.add('sword').add('hit');
+        if (activeBomb) known.add('bomb').add('throw');
+        if (isEating) known.add('pizza').add('eat');
+        if (hasDoubleJumped) known.add('double');
+        if (shieldTimer > 0) known.add('shield');
+        if (superpowerActiveLevel === currentLevel) known.add('plug');
+        if (isRidingZipline) known.add('zip');
+        if (currentLevel === 9 && isCrouching && bossLaserState) known.add('crouch');
+        if (currentLevel === 8 && x > 62) known.add('pit');
+      }
+
+      // ---- The tip above the guy: how to do it ----
+      const hasWeapon = () => inventory.sword > 0 || inventory.bomb > 0;
+      // Take a weapon in the hand, then use it
+      function weaponStep(useKey) {
+        if (equippedItem === 'sword' && inventory.sword > 0) return useKey || 'hit';
+        if (equippedItem === 'bomb' && inventory.bomb > 0) return useKey || 'throw';
+        return inventory.sword > 0 ? 'sword' : inventory.bomb > 0 ? 'bomb' : null;
+      }
+      function guyStep() {
+        const lvl = currentLevel;
+        if (lvl === 15 || lvl === 14 || lvl === 17) return null; // they have their own texts
+        // Something dangerous right now
+        if (lvl === 9 && bossActive) {
+          if (bossChargingPlayer) return weaponStep('charge');
+          if (bossLaserState && !known.has('crouch')) return 'crouch';
+        }
+        if (lvl === 13 && dragonState) {
+          const { phase, hp } = dragonState;
+          if (phase === 'stuck') return hp === DRAGON_MAX_HP ? weaponStep('dragon') : null;
+          if (hp >= DRAGON_MAX_HP - 2) {
+            if (phase === 'charge' || phase === 'burn') return y < DRAGON_FIRE_TOP ? 'fire' : null;
+            if (phase === 'diveWarn' || phase === 'dive') return 'dive';
+          }
+        }
+        if (isHoldingUsbc && !holdingRippedWire && usbcGrabHoldTime > 0.25) return 'ripQuick';
+        if (isRidingZipline) return ziplineProgress > 0.3 && !usbcRipped ? 'zipOff' : null;
+        // The first steps
+        if (lvl === 12 && !known.has('all')) return 'all';
+        if (!known.has('move')) return 'move';
+        if (!known.has('jump') && lvl !== 12) return 'jump';
+        if (lvl === 1 && ballAlive && !hasWeapon() && Math.abs(parseFloat(ball.style.left) - x) < 24) return 'over';
+        if (superpowerActiveLevel === lvl && !known.has('shield')) return equippedItem ? 'away' : 'shield';
+        if (hitsTaken > 0 && inventory.pizza > 0 && !known.has('eat')) return equippedItem === 'pizza' ? 'eat' : 'pizza';
+        if ((lvl === 4 && !usbcRipped || lvl === 16) && inventory.sword > 0 && !known.has('double')) return equippedItem === 'sword' ? 'double' : 'sword';
+        // In the hand already, or a monster is here: show how to fight, once for each weapon
+        const monster = ballAlive || squareAlive || triangleAlive || rectAlive || lvl === 11 || lvl === 12 || lvl === 13;
+        if (monster && !hasUsbc && hasWeapon()) {
+          const step = weaponStep();
+          if (step && !known.has(step) && !(lvl === 11 && step === 'hit')) return step; // Level 11: the cable has its own tip
+        }
+        return null;
+      }
+
+      // ---- The tip at the next thing: where to go ----
+      const at = (key, sx, sy, more) => ({ key, x: sx, y: sy, ...more });
+      // Above a thing, or under it when there is no room above
+      const over = (key, sx, sy, height, more) => (sy + height > 64 ? at(key, sx, sy - 5, { up: true, ...more }) : at(key, sx, sy + height, more));
+      function spotStep() {
+        const lvl = currentLevel;
+        if (lvl === 14) return hangarState && hangarState.phase === 'walk' ? at('box', 82, 60, { always: true }) : null;
+        if (lvl > 11) return null;
+        const pc = getPcPos();
+        const pcHere = !pcChest.classList.contains('hidden');
+        if (portalActive) return pcHere && portalRaiseProgress >= 1 ? over('portal', pc.x, pc.baseY, 27) : null;
+
+        if (lvl === 11) {
+          const st = lvl13State;
+          if (!st) return null;
+          if (hdmiHeadInPocket) return at(inputHint === 'pad' || inputHint === 'nintendo' ? 'headPad' : 'head', 62, 66, { plain: true, always: true });
+          if (st.fallenHeadActive) return over('pick', st.fallenX, 90 - st.fallenY, 9, { always: true });
+          if (st.wireSlices < 3 && (st.state === 'idle' || st.state === 'moving_in' || st.state === 'moving_out')) return at('cable', st.headX, 90 - st.headYTop - 8, { up: true, always: st.wireSlices === 0 });
+        }
+        if (droppedUsbActive) return over('pick', droppedUsbX, droppedUsbY, 11, { always: true });
+        if (droppedZiplineHolderActive) return over('pick', droppedZiplineHolderX, droppedZiplineHolderY, 11, { always: true });
+
+        // The USB-C (or what the level asks for) is in the hand: to the PC
+        if (pcHere && !chestUnlocked && (hasUsbc || (lvl === 11 && lvl13ChestReady))) {
+          const near = Math.abs(x + FIG_W * 0.5 - pc.x) < 9.5 && Math.abs(y - pc.baseY) < 13.5;
+          const handFull = hasUsbc && equippedItem !== null && inputHint !== 'touch'; // OPEN on phones does this itself
+          return over(!near ? 'go' : handFull ? 'away' : 'open', pc.x, pc.baseY, 15, { step: 'open', always: near || lvl === 5 || lvl === 6 });
+        }
+
+        if (lvl === 7) {
+          const others = ballAlive || squareAlive || triangleAlive;
+          if (hdmiAlive) return over(others ? 'othersFirst' : 'hdmi', 80, hdmiY, 16, { always: !others, hold: 15 });
+        }
+        if (lvl === 8 && !known.has('pit')) return at('pit', 50, 22, { always: true, hold: 15 });
+        if (lvl === 9) {
+          if (bossDyingPhase === 'post_death_cubes') return at('redCubes', 50, 40, { plain: true, always: true });
+          if (bossDyingPhase !== 'done') return null;
+        }
+        if (lvl === 10) {
+          if (triangleAlive) return at('triFirst', triX, triY + 20, { always: true, hold: 10 });
+          if (rectAlive) return at('rect', rectX, rectY + 24, { always: true, hold: 10 });
+          if (hasZiplineHolder && !isRidingZipline && !usbcRipped) return equippedItem ? at('away', x + FIG_W * 0.5, y + 16, { always: true }) : at('zip', 48, 66, { up: true, always: true });
+        }
+
+        // The hanging USB-C
+        const ripHere = lvl !== 5 && lvl !== 11 && !usbcRipped && (lvl !== 7 || level7UsbcGlidedPct >= 0.85);
+        if (ripHere) {
+          const usb = getUsbcPos();
+          const key = sisterModeEnabled ? 'ripTouch' : lvl === 10 ? 'rip4' : lvl === 8 ? 'ripWait' : 'rip';
+          return at(key, usb.x, (lvl === 8 ? 57 : usb.y) - 8, { up: true, step: 'rip', always: (lvl === 8 || lvl === 10 || (lvl === 4 && hasDoubleJumped)) });
+        }
+        return null;
+      }
+      // Extra: a USB in the pocket can be plugged in for a shield
+      function plugStep() {
+        if (!(whiteUsbInInventory || blueUsbInInventory) || known.has('plug') || currentLevel > 13 || currentLevel === 11) return null;
+        return at(inputHint === 'pad' || inputHint === 'nintendo' ? 'plugPad' : 'plug', 15, 72, { up: true, always: true, hold: 12 });
+      }
+
+      function isCoaching() {
+        return !(
+          isOnHomeScreen || speedrunActive || speedrunMenuOpen || speedrunResultOpen || pauseMenuOpen || guideModalOpen || questShopModalOpen ||
+          hackingBoardOpen || giveTakeModalOpen || christmasMonitorOpen || machineChooserOpen || levelHintMonitorOpen || usbPocketOpen ||
+          dragonWarpActive || bossTossPhase !== null || !canOpenSettings()
+        );
+      }
+      // Counts how long a tip has been shown in this level and hides it after `hold` seconds
+      function within(id, seconds, dt) {
+        const t = visit.seconds[id] || 0;
+        if (t >= seconds) return false;
+        visit.seconds[id] = t + dt;
+        return true;
+      }
+
+      let last = performance.now();
+      function tick(now) {
+        requestAnimationFrame(tick);
+        const dt = Math.min(0.1, (now - last) / 1000);
+        last = now;
+        if (!isCoaching()) {
+          drawTip(guyTip, null);
+          drawTip(spotTip, null);
+          return;
+        }
+        if (visit.level !== currentLevel) visit = { level: currentLevel, startX: x, startY: y, seconds: {}, stepKey: '', stepSeconds: 0 };
+        watchPlayer();
+
+        const guyKey = guyStep();
+        const guy = guyKey && within(guyKey, 20, dt) ? at(guyKey, x + FIG_W * 0.5, y + FIG_H * roomScale() + 3.5) : null;
+
+        let spot = spotStep();
+        const stepKey = spot ? spot.step || spot.key : '';
+        if (stepKey !== visit.stepKey) {
+          visit.stepKey = stepKey;
+          visit.stepSeconds = 0;
+        }
+        visit.stepSeconds += dt;
+        if (spot && currentLevel > TRAINING_LEVELS && !spot.always && visit.stepSeconds < STUCK_SECONDS) spot = null;
+        if (spot && spot.hold && !within(spot.key, spot.hold, dt)) spot = null;
+        if (!spot) {
+          const plug = plugStep();
+          if (plug && within('plug', plug.hold, dt)) spot = plug;
+        }
+        drawTip(spotTip, spot);
+        drawTip(guyTip, guy);
+        if (spot && guy && overlap(guyTip, spotTip)) drawTip(spotTip, null); // the guy's own tip matters more
+      }
+      requestAnimationFrame(tick);
+      coachText = (key) => text()[key].replace(/\{\w+\} ?/g, '');
     })();
   </script>
   <script>
@@ -29442,6 +29859,7 @@
             moveCursor(curve(rx) * CURSOR_SPEED * dt, curve(ry) * CURSOR_SPEED * dt);
           }
 
+          if (lx || ly || pressed.some((v, i) => justDown(i))) inputHint = nintendo ? 'nintendo' : 'pad';
           if (levelHintMonitorOpen) {
             // Level hint monitor: A / B / Y / START close it (same as SPACE)
             if (justDown(BTN.A) || justDown(BTN.B) || justDown(BTN.Y) || justDown(BTN.START)) tapKey(' ', 'Space');
@@ -29479,7 +29897,6 @@
             if (justDown(BTN.START)) pressStart();
           } else {
             // ----- Playing -----
-            if (pressed.some((v, i) => justDown(i))) inputHint = nintendo ? 'nintendo' : 'pad';
             if (typeof introCutscenePhase !== 'undefined' && introCutscenePhase !== null && pressed.some((v, i) => justDown(i))) {
               skipIntroCutscene();
             }
@@ -29574,6 +29991,7 @@
 
       const TOUCH_TEXT = {
         en: {
+          tap: 'TAP',
           jump: 'JUMP', grab: 'GRAB', hit: 'HIT', bomb: 'BOMB', eat: 'EAT', shoot: 'SHOOT', open: 'OPEN', throw: 'THROW', take: 'TAKE', shield: 'SHIELD', power: 'POWER',
           rotate: 'TURN YOUR PHONE SIDEWAYS',
           game: {
@@ -29596,6 +30014,7 @@
           },
         },
         zh: {
+          tap: '点',
           jump: '跳跃', grab: '抓取', hit: '攻击', bomb: '炸弹', eat: '吃', shoot: '射击', open: '打开', throw: '投掷', take: '拿取', shield: '护盾', power: '技能',
           rotate: '请把手机横过来',
           game: {
@@ -29618,6 +30037,7 @@
           },
         },
         es: {
+          tap: 'TOCA',
           jump: 'SALTAR', grab: 'COGER', hit: 'GOLPE', bomb: 'BOMBA', eat: 'COMER', shoot: 'DISPARO', open: 'ABRIR', throw: 'LANZAR', take: 'TOMAR', shield: 'ESCUDO', power: 'PODER',
           rotate: 'GIRA EL TELÉFONO',
           game: {
@@ -29640,6 +30060,7 @@
           },
         },
         de: {
+          tap: 'TIPP',
           jump: 'SPRUNG', grab: 'GREIFEN', hit: 'SCHLAG', bomb: 'BOMBE', eat: 'ESSEN', shoot: 'SCHUSS', open: 'ÖFFNEN', throw: 'WURF', take: 'NEHMEN', shield: 'SCHILD', power: 'KRAFT',
           rotate: 'DREH DEIN HANDY QUER',
           game: {
@@ -29662,6 +30083,7 @@
           },
         },
         cs: {
+          tap: 'KLEPNI',
           jump: 'SKOK', grab: 'CHYTIT', hit: 'ÚDER', bomb: 'BOMBA', eat: 'SNÍST', shoot: 'STŘELBA', open: 'OTEVŘÍT', throw: 'HODIT', take: 'VZÍT', shield: 'ŠTÍT', power: 'SÍLA',
           rotate: 'OTOČ TELEFON NA ŠÍŘKU',
           game: {
@@ -29694,6 +30116,7 @@
         shoot: '<circle cx="12" cy="12" r="3"/><path d="M12 1 V7 M12 17 V23 M1 12 H7 M17 12 H23" stroke="currentColor" stroke-width="2.600"/><circle cx="12" cy="12" r="7.500" fill="none" stroke="currentColor" stroke-width="2"/>',
       };
       const tt = () => TOUCH_TEXT[currentLanguage] || TOUCH_TEXT.en;
+      touchLabel = (name) => tt()[name] || '';
 
       // ---------- Elements ----------
       const ui = document.createElement('div');
