@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     @keyframes glitch-anim {
@@ -630,6 +633,167 @@
       border-radius: 0 !important;
       scale: var(--pwf-fs-scale, 1);
       transform-origin: center center;
+    }
+
+    /* PHONES & TABLETS (v1.21, see TOUCH SUPPORT): the game always fills the window, the thumb controls lie over it */
+    html.pwf-touch,
+    html.pwf-touch body {
+      width: 100%;
+      height: 100%;
+      background: #000000 !important;
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html.pwf-touch body {
+      position: fixed;
+      inset: 0;
+      padding: 0 !important;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+    html.pwf-touch #place {
+      flex: 0 0 auto;
+      max-width: none !important;
+      width: 640px !important;
+      margin: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      scale: var(--pwf-fs-scale, 1);
+      transform-origin: top center;
+      touch-action: none;
+    }
+    html.pwf-touch #place .overflow-y-auto { touch-action: pan-y; }
+    html.pwf-touch input { -webkit-user-select: text; user-select: text; }
+    html.pwf-no-fullscreen #homeFullscreenBtn,
+    html.pwf-no-fullscreen #pauseFullscreenBtn,
+    html.pwf-touch #homePadHelpBtn { display: none !important; }
+    /* Key letters on the item slots mean nothing on a phone */
+    html.pwf-touch #invSlot0 > div > span:first-child,
+    html.pwf-touch #invSlot1 > div > span:first-child,
+    html.pwf-touch #invSlot2 > div > span:first-child { display: none; }
+
+    #touchControls {
+      --u: clamp(0.8px, 0.256vmin, 1.5px);
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      visibility: hidden;
+      pointer-events: none;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      font-family: "Courier New", Courier, monospace;
+    }
+    #touchControls.touch-on { visibility: visible; }
+    #touchControls.touch-on #touchStickZone,
+    #touchControls.touch-on .touch-btn:not(.touch-off) { pointer-events: auto; }
+    #touchStickZone {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 34%;
+      height: 66%;
+      touch-action: none;
+    }
+    #touchStickBase {
+      position: fixed;
+      left: calc(86 * var(--u));
+      top: auto;
+      bottom: calc(28 * var(--u));
+      width: calc(116 * var(--u));
+      height: calc(116 * var(--u));
+      margin-left: calc(-58 * var(--u));
+      border: calc(2.5 * var(--u)) solid rgba(0, 255, 65, 0.6);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 255, 65, 0.02) 40%, rgba(0, 255, 65, 0.2) 100%), rgba(4, 12, 8, 0.35);
+      box-shadow: 0 0 calc(14 * var(--u)) rgba(0, 255, 65, 0.3), inset 0 0 calc(12 * var(--u)) rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0.6;
+      transition: opacity 0.15s;
+    }
+    #touchStickBase > svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: #00ff41; opacity: 0.7; }
+    #touchStickBase.touch-held { margin-top: calc(-58 * var(--u)); opacity: 1; }
+    #touchStickKnob {
+      width: 44%;
+      height: 44%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 36% 28%, #c9ffd6 0%, #2bff63 28%, #00a82b 72%, #006b1b 100%);
+      box-shadow: 0 calc(4 * var(--u)) calc(8 * var(--u)) rgba(0, 0, 0, 0.6), 0 0 calc(12 * var(--u)) rgba(0, 255, 65, 0.45);
+    }
+    /* Arcade buttons: dark glass, a glowing ring in the button's own colour (--c), a shine on top */
+    .touch-btn {
+      --c: 0, 255, 65;
+      position: absolute;
+      width: calc(66 * var(--u));
+      height: calc(66 * var(--u));
+      border: calc(2.5 * var(--u)) solid rgb(var(--c));
+      border-radius: 50%;
+      color: rgb(var(--c));
+      background:
+        radial-gradient(ellipse 62% 34% at 50% 14%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 100%),
+        radial-gradient(circle at 50% 40%, rgba(var(--c), 0.34), rgba(var(--c), 0.1) 75%),
+        rgba(6, 11, 14, 0.62);
+      box-shadow:
+        0 0 calc(13 * var(--u)) rgba(var(--c), 0.45),
+        0 calc(4 * var(--u)) 0 rgba(0, 0, 0, 0.5),
+        inset 0 0 0 calc(3 * var(--u)) rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: calc(1 * var(--u));
+      opacity: 0.9;
+      touch-action: none;
+      transition: transform 0.07s, opacity 0.1s;
+    }
+    .touch-btn::before { content: ""; position: absolute; inset: calc(-8 * var(--u)); border-radius: 50%; }
+    .touch-btn svg { width: 44%; height: 44%; fill: currentColor; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.8)); }
+    .touch-btn span {
+      font-weight: 900;
+      font-size: calc(10 * var(--u));
+      line-height: 1.1;
+      color: #ffffff;
+      text-shadow: 0 1px 2px #000000, 0 0 3px #000000;
+      pointer-events: none;
+    }
+    .touch-btn.touch-held {
+      transform: translateY(calc(3 * var(--u))) scale(0.95);
+      opacity: 1;
+      color: #06110a;
+      background: radial-gradient(circle at 50% 35%, #ffffff 0%, rgb(var(--c)) 55%);
+      box-shadow: 0 0 calc(22 * var(--u)) rgba(var(--c), 0.85);
+    }
+    .touch-btn.touch-held svg { filter: none; }
+    .touch-btn.touch-held span { color: #06110a; text-shadow: none; }
+    .touch-btn.touch-off { display: none; }
+    /* The buttons lie on an arc around the resting thumb: JUMP right under it, the rest one short move away */
+    .touch-btn[data-act="jump"] { right: calc(24 * var(--u)); bottom: calc(32 * var(--u)); width: calc(84 * var(--u)); height: calc(84 * var(--u)); }
+    .touch-btn[data-act="action"] { --c: 255, 214, 0; right: calc(94 * var(--u)); bottom: calc(108 * var(--u)); width: calc(70 * var(--u)); height: calc(70 * var(--u)); }
+    .touch-btn[data-act="shield"] { --c: 56, 189, 248; right: calc(20 * var(--u)); bottom: calc(146 * var(--u)); width: calc(58 * var(--u)); height: calc(58 * var(--u)); }
+    .touch-btn[data-act="open"] { --c: 255, 255, 255; right: calc(98 * var(--u)); bottom: calc(194 * var(--u)); width: calc(62 * var(--u)); height: calc(62 * var(--u)); }
+    .touch-btn[data-act="power"] { --c: 249, 115, 22; right: calc(26 * var(--u)); bottom: calc(220 * var(--u)); width: calc(54 * var(--u)); height: calc(54 * var(--u)); }
+    #touchRotate {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 2147483000;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      padding: 24px;
+      background: #000000;
+      color: #00ff41;
+      font: 900 20px "Courier New", Courier, monospace;
+      text-align: center;
     }
 
     /* Level 14: the two machine cards */
@@ -4306,7 +4470,7 @@
           <button type="button" data-lang="zh" class="lang-choice-btn font-mono font-black text-[10px] sm:text-xs py-1.5 px-1 bg-[#111318] border-2 border-[#334155] text-slate-200 rounded cursor-pointer">中文</button>
           <button type="button" data-lang="es" class="lang-choice-btn font-mono font-black text-[10px] sm:text-xs py-1.5 px-1 bg-[#111318] border-2 border-[#334155] text-slate-200 rounded cursor-pointer">Español</button>
           <button type="button" data-lang="de" class="lang-choice-btn font-mono font-black text-[10px] sm:text-xs py-1.5 px-1 bg-[#111318] border-2 border-[#334155] text-slate-200 rounded cursor-pointer">Deutsch</button>
-          <button type="button" data-lang="cs" class="lang-choice-btn font-mono font-black text-[10px] sm:text-xs py-1.5 px-1 bg-[#111318] border-2 border-[#334155] text-slate-200 rounded cursor-pointer">Čeština</button>
+          <button type="button" data-lang="cs" class="lang-choice-btn font-mono font-black text-[10px] sm:text-xs py-1.5 px-1 bg-[#111318] border-2 border-[#334155] text-slate-200 rounded cursor-pointer">Czech</button>
         </div>
       </div>
 
@@ -6114,7 +6278,7 @@
             const d = noiseBuf.getChannelData(0);
             for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
           }
-          if (ctx.state === 'suspended' && !document.hidden) ctx.resume().catch(() => {});
+          if (ctx.state !== 'running' && ctx.state !== 'closed' && !document.hidden) ctx.resume().catch(() => {});
         } catch (_) {}
         return ctx;
       }
@@ -6438,7 +6602,8 @@
       }
 
       // Browsers only allow sound after a click or key press
-      ['pointerdown', 'keydown'].forEach((ev) => window.addEventListener(ev, ensureContext, true));
+      // (a finger counts only once it is lifted, so phones need pointerup / click too)
+      ['pointerdown', 'pointerup', 'click', 'keydown'].forEach((ev) => window.addEventListener(ev, ensureContext, true));
       // Silence when the player switches to another tab
       document.addEventListener('visibilitychange', () => {
         if (!ctx) return;
@@ -12711,7 +12876,8 @@
     }
     function updateFullscreenUi() {
       const on = isGameFullscreen();
-      document.documentElement.classList.toggle('pwf-fullscreen', on);
+      // Phones and tablets have their own full-window layout (TOUCH SUPPORT)
+      document.documentElement.classList.toggle('pwf-fullscreen', on && !document.documentElement.classList.contains('pwf-touch'));
       updateFullscreenScale();
       const t = (typeof GAME_TRANSLATIONS !== 'undefined' && typeof currentLanguage !== 'undefined' && GAME_TRANSLATIONS[currentLanguage])
         ? GAME_TRANSLATIONS[currentLanguage]
@@ -12724,12 +12890,24 @@
     // Scale factor that makes the 640 x 360 game fill the screen (keeps 16:9)
     function updateFullscreenScale() {
       const root = document.documentElement;
+      if (root.classList.contains('pwf-touch')) {
+        root.style.setProperty('--pwf-fs-scale', String(touchGameScale()));
+        return;
+      }
       if (!root.classList.contains('pwf-fullscreen')) {
         root.style.removeProperty('--pwf-fs-scale');
         return;
       }
       const s = Math.min(window.innerWidth / 640, window.innerHeight / 360);
       root.style.setProperty('--pwf-fs-scale', String(Math.max(0.1, s)));
+    }
+    // Phones: leave room for the thumbs left and right of the picture, but never shrink it by more than 15 %
+    function touchGameScale() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const full = Math.min(w / 640, h / 360);
+      if (h > w) return Math.max(0.1, full);
+      return Math.max(0.1, full * 0.85, Math.min(full, (w - 192) / 640));
     }
     window.addEventListener('resize', updateFullscreenScale);
     function toggleGameFullscreen(e) {
@@ -13504,6 +13682,9 @@
           : isChristmasMode
           ? 'EAT THE BIG GINGERBREAD HOUSE BY DOUBLE CLICKING'
           : 'EAT THE WHOLE PIZZA BY DOUBLE CLICKING';
+        if (document.documentElement.classList.contains('pwf-touch')) {
+          eatWholePizzaPrompt.textContent = eatWholePizzaPrompt.textContent.replace('CLICKING', 'TAPPING');
+        }
       }
       flyingPizzaSliceEl.style.left = '93%';
       flyingPizzaSliceEl.style.top = '7%';
@@ -17695,6 +17876,7 @@
         applyGuySkinAndDigits();
         playLoseLifeSound();
       }
+      if (endSpeedrunOnLostLife()) return;
 
       // If this hit loses your last life (hitsTaken >= maxLives):
       if (hitsTaken >= maxLives) {
@@ -23686,7 +23868,8 @@
     let machineChoice = 'pod'; // the highlighted card
 
     // Both machines: (0,0) = middle of the feet, drawn with flat shapes so they can be reused in any size.
-    // .pilot is filled with the player's current skin when he gets in, .boost = flames, .muzzle = shots.
+    // .pilot is filled with the player's current skin when he gets in (ship: he sits under the glass; suit: it has no
+    // head of its own, his head sticks out on top), .boost = the ship's flames, .muzzle = the suit's shots.
     const HANGAR_PILOT = (px, py, w) =>
       `<svg class="pilot" x="${px - w / 2}" y="${py}" width="${w}" height="${(w * 8) / 7}" viewBox="0 0 140 160"></svg>`;
     const MACHINE_ART = {
@@ -23714,10 +23897,6 @@
         <path d="M -50 -128 H 50 M -34 -112 H 34" stroke="#0d1311" stroke-width="7" stroke-linecap="round"/>
         <text x="0" y="-46" text-anchor="middle" font-family="monospace" font-weight="900" font-size="26" letter-spacing="8" fill="#00ff41">0110</text>`,
       suit: `
-        <g class="boost" visibility="hidden">
-          <path d="M -86 -6 L -34 -6 L -60 74 Z M 24 -6 L 76 -6 L 50 74 Z" fill="#00d5ff"/>
-          <path d="M -74 -6 L -46 -6 L -60 38 Z M 36 -6 L 64 -6 L 50 38 Z" fill="#ffffff"/>
-        </g>
         <g class="muzzle" visibility="hidden">
           <path d="M 200 -186 l 62 -28 l -26 28 l 44 6 l -44 8 l 24 28 Z M 200 -120 l 62 -28 l -26 28 l 44 6 l -44 8 l 24 28 Z" fill="#ffe14a"/>
         </g>
@@ -23733,14 +23912,13 @@
             <path d="M -82 0 L -78 -30 L -16 -30 L 8 0 Z" fill="#0b0f16"/>
           </g>
           <path d="M -72 -120 L 76 -120 L 62 -84 L -58 -84 Z" fill="#0b0f16"/>
-          <path d="M -24 -262 L -16 -292 L 38 -292 L 46 -262 Z" fill="#1f5fe0"/>
-          <rect x="4" y="-283" width="40" height="11" rx="5" fill="#7fd0ff"/>
           <path d="M -88 -262 L 88 -262 L 102 -196 L 78 -112 L -74 -112 L -102 -196 Z" fill="#1f5fe0"/>
           <path d="M -102 -196 L -88 -262 L -56 -262 L -62 -112 L -74 -112 Z" fill="#0b0f16"/>
-          <rect x="-40" y="-248" width="116" height="84" rx="16" fill="#d6ecff"/>
+          <path d="M -30 -240 L 70 -240 L 78 -198 L 66 -166 L -24 -166 Z" fill="#0b0f16"/>
+          <path d="M -8 -222 H 50 M -8 -204 H 30 M -8 -186 H 42" stroke="#7fd0ff"/>
+          <ellipse cx="4" cy="-262" rx="50" ry="9" fill="#0b0f16"/>
         </g>
-        ${HANGAR_PILOT(18, -240, 68)}
-        <path d="M -26 -208 L -26 -232 L -2 -232" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        <svg class="pilot" style="filter: drop-shadow(0 0 1.5px #bfe6ff) drop-shadow(0 0 1.5px #bfe6ff);" x="-45" y="-358" width="98" height="101.5" viewBox="14 -14 112 116"></svg>
         <g stroke="#5aa2ff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
           <circle cx="-62" cy="-176" r="34" fill="#1546b8"/>
           <path d="M -62 -150 L 92 -150 L 104 -114 L 92 -86 L -50 -86 L -78 -118 Z" fill="#0b0f16"/>
@@ -23748,6 +23926,11 @@
         </g>
         <text x="14" y="-108" text-anchor="middle" font-family="monospace" font-weight="900" font-size="28" letter-spacing="7" fill="#7fd0ff">1001</text>`,
     };
+
+    function fillMachinePilot(machineEl, kind) {
+      machineEl.querySelector('.pilot').innerHTML =
+        kind === 'suit' ? figureSvg.querySelector('defs').outerHTML + head.outerHTML : figureSvg.innerHTML;
+    }
 
     const hangarEl = (id) => document.getElementById(id);
     const hangarSvg = hangarEl('hangarSvg');
@@ -23858,13 +24041,12 @@
       }
       if (phase === 'show') {
         figure.classList.add('hidden');
-        const pilot = hangarEl('hangarMachine').querySelector('.pilot');
-        pilot.innerHTML = figureSvg.innerHTML;
+        fillMachinePilot(hangarEl('hangarMachine'), chosenMachine);
         GameAudio.sfx('plug');
       }
       if (phase === 'leave') {
-        hangarEl('hangarMachine').querySelector('.boost').setAttribute('visibility', 'visible');
-        GameAudio.sfx('tunnel');
+        if (chosenMachine === 'pod') hangarEl('hangarMachine').querySelector('.boost').setAttribute('visibility', 'visible');
+        GameAudio.sfx(chosenMachine === 'pod' ? 'tunnel' : 'rumble');
       }
       if (phase === 'done') triggerPortalAndNextLevel(); // Level 15, in the picked machine
     }
@@ -23960,10 +24142,16 @@
         if (st.t >= 1.9) setHangarPhase('leave');
       } else if (st.phase === 'leave') {
         const u = st.t / 1.5;
-        machineY += 40 * Math.sin(Math.min(1, u * 3) * Math.PI) - 1150 * Math.max(0, u - 0.2) ** 2 * 1.6;
         if (chosenMachine === 'pod') {
+          machineY += 40 * Math.sin(Math.min(1, u * 3) * Math.PI) - 1150 * Math.max(0, u - 0.2) ** 2 * 1.6;
           st.machineX -= 420 * dt * u;
           tilt = -14 * Math.min(1, u * 2);
+        } else { // runs off to the right
+          st.machineX += 900 * dt * Math.min(1, u * 2);
+          const swing = Math.sin(st.t * 13) * 30;
+          machine.querySelector('.leg-a').setAttribute('transform', `rotate(${swing.toFixed(1)} -50 -104)`);
+          machine.querySelector('.leg-b').setAttribute('transform', `rotate(${(-swing).toFixed(1)} 46 -104)`);
+          tilt = 4;
         }
         if (u >= 1) setHangarPhase('done');
       }
@@ -24108,7 +24296,7 @@
 
     // =====================================================================
     // LEVEL 15: VIRUS SWARM (v1.15). A course that keeps moving to the left, played in the machine picked in Level 14.
-    // 'pod' flies and dodges (no guns), 'suit' runs, jumps on jets and shoots to the right.
+    // 'pod' flies and dodges (no guns), 'suit' runs, jumps, falls slowly and shoots to the right.
     // Hitting a wall or a monster: the machine falls and stays there, the course moves on and the red digits on the
     // left swallow it. That costs a life and restarts the part he crashed in.
     // Units: 1600 x 900 = one screen, y grows down. Course things use course X, `scroll` = course X of the left edge.
@@ -24123,7 +24311,7 @@
     // Machine sizes: half width, top and bottom of the solid part above the feet
     const SWARM_BODY = {
       pod: { w: 60, top: 116, bottom: 14, scale: 0.55 },
-      suit: { w: 44, top: 142, bottom: 0, scale: 0.52 },
+      suit: { w: 44, top: 150, bottom: 0, scale: 0.5 },
     };
     const SWARM_STEP = 34; // an edge overlapping by less than this only pushes the machine, no crash
     const SWARM_EAT_X = 130; // screen X where the red digits swallow
@@ -24137,105 +24325,93 @@
     let swarmState = null;
     let swarmBgCopy = null; // mirrored copy of #pcInteriorBg, so the scrolling background never ends
 
-    // The whole course: walls, monsters and the points where a new try starts.
+    // The whole course: walls, monsters and the points where a new try starts. It is the same for both machines, so
+    // everything must be passable for the suit's jump (about 250 high) and for the flying ship.
     // Which way of a fork is the wrong one changes with every new visit of the level.
-    function buildSwarmCourse(kind, easy) {
+    function buildSwarmCourse(easy) {
       const walls = [];
       const monsters = [];
       const starts = [];
+      const onFloor = HANGAR_FLOOR - 52;
       let cx = 1900;
+      let count = 0;
       const part = (length, build) => {
         starts.push(cx);
         build(cx);
         cx += length;
       };
       const wall = (wx, w, y1, y2) => walls.push({ x1: wx, x2: wx + w, y1, y2 });
-      const monster = (type, mx, my, extra) => {
-        if (easy && monsters.length % 3 === 2) monsters.push(null); // every third one stays home in Sister Mode
-        else monsters.push({ kind: type, x: mx, y: my, ...extra });
+      const block = (wx, w, h) => wall(wx, w, HANGAR_FLOOR - h, HANGAR_FLOOR);
+      const monster = (kind, mx, my = onFloor, sway = 0) => {
+        count += 1;
+        if (!easy || count % 3) monsters.push({ kind, x: mx, y: my, sway }); // every third one stays home in Sister Mode
       };
-      const pod = kind === 'pod';
-      // Gate for the ship: a gap in a wall
-      const gate = (wx, middle, gap) => {
-        wall(wx, 70, 0, middle - gap / 2);
-        wall(wx, 70, middle + gap / 2, HANGAR_FLOOR);
+      // A gap in a wall: over a block on the floor, under a wall from the ceiling
+      const gate = (wx, blockH, topEnd) => {
+        block(wx, 70, blockH);
+        wall(wx, 70, 0, topEnd);
       };
-      // The path splits into 2 or 3 ways, only one of them is open at the other end
-      const fork = (wx, ways, length) => {
-        const tops = pod ? (ways === 2 ? [0, 478, 810] : [0, 344, 578, 810]) : ways === 2 ? [0, 576, 810] : [0, 410, 620, 810];
-        const thick = pod ? 36 : 30;
-        const open = Math.floor(Math.random() * ways);
-        for (let i = 0; i < ways; i++) {
-          const laneBottom = i === ways - 1 ? HANGAR_FLOOR : tops[i + 1] - thick;
-          if (i < ways - 1) wall(wx, length, laneBottom, tops[i + 1]);
-          if (i !== open) wall(wx + length - 60, 60, tops[i], laneBottom + 4);
-        }
+      // The path splits into 2 ways (floor / upper) ...
+      const fork2 = (wx, length) => {
+        wall(wx, length, 600, 630);
+        const wrongUp = Math.random() < 0.5;
+        wall(wx + length - 60, 60, wrongUp ? 0 : 630, wrongUp ? 602 : HANGAR_FLOOR);
+      };
+      // ... or 3 (floor / middle, and from the middle further up). Only one is open at the other end.
+      const fork3 = (wx, length) => {
+        const end = wx + length;
+        wall(wx, length, 600, 630);
+        wall(wx + 460, length - 460, 390, 420);
+        const open = Math.floor(Math.random() * 3);
+        if (open !== 0) wall(end - 60, 60, 0, 392);
+        if (open !== 1) wall(end - 60, 60, 420, 602);
+        if (open !== 2) wall(end - 60, 60, 630, HANGAR_FLOOR);
       };
 
-      if (pod) {
-        part(2500, (s) => [300, 620, 430, 660, 280].forEach((my, i) => monster('ball', s + i * 430, my)));
-        part(2500, (s) => [320, 620, 420].forEach((m, i) => gate(s + i * 800, m, 340)));
-        part(1500, (s) => fork(s, 2, 640));
-        part(2700, (s) => {
-          [330, 600, 420, 620].forEach((my, i) => monster('square', s + i * 520, my, { sway: 130 }));
-          monster('triangle', s + 2150, 300);
-        });
-        part(1500, (s) => fork(s, 3, 560));
-        part(2900, (s) => [560, 300, 610, 360].forEach((m, i) => {
-          gate(s + i * 700, m, 310);
-          if (i < 3) monster('ball', s + 385 + i * 700, [690, 210, 700][i], { still: true });
-        }));
-        part(2500, (s) => [250, 600, 350, 640, 420].forEach((my, i) => monster(i % 2 ? 'ball' : 'triangle', s + i * 440, my)));
-        part(2700, (s) => {
-          fork(s, 3, 520);
-          fork(s + 1300, 2, 520);
-        });
-        part(2600, (s) => {
-          gate(s, 300, 320);
-          monster('square', s + 500, 460, { sway: 200 });
-          gate(s + 950, 600, 310);
-          monster('triangle', s + 1500, 400);
-          gate(s + 1900, 420, 300);
-        });
-      } else {
-        const block = (wx, w, h) => wall(wx, w, HANGAR_FLOOR - h, HANGAR_FLOOR);
-        const onFloor = HANGAR_FLOOR - 52;
-        part(2300, (s) => [0, 1, 2, 3, 4].forEach((i) => monster('ball', s + i * 400, onFloor)));
-        part(2500, (s) => [90, 120, 100].forEach((h, i) => {
-          block(s + i * 720, 90, h);
-          if (i < 2) monster('ball', s + 420 + i * 720, onFloor, { still: true });
-        }));
-        part(1600, (s) => fork(s, 2, 620));
-        part(2500, (s) => {
-          [0, 1, 2].forEach((i) => monster('square', s + i * 620, onFloor));
-          [0, 1].forEach((i) => monster('triangle', s + 500 + i * 900, 330));
-        });
-        part(2200, (s) => {
-          block(s, 100, 230);
-          block(s + 750, 90, 120);
-          block(s + 1350, 220, 250);
-        });
-        part(1700, (s) => fork(s, 3, 340));
-        part(2600, (s) => {
-          wall(s, 420, 0, 600); // run under it
-          monster('square', s + 700, onFloor);
-          block(s + 1250, 90, 130);
-          monster('triangle', s + 1500, 330);
-          wall(s + 1900, 260, 0, 610);
-        });
-        part(2700, (s) => {
-          fork(s, 2, 540);
-          fork(s + 1350, 2, 500);
-        });
-        part(2600, (s) => {
-          [0, 1, 2].forEach((i) => monster('ball', s + i * 260, onFloor));
-          monster('triangle', s + 900, 300);
-          monster('square', s + 1200, onFloor);
-          block(s + 1650, 100, 180);
-          monster('square', s + 2150, onFloor);
-        });
-      }
-      return { walls, monsters: monsters.filter(Boolean), starts, goal: cx + 500 };
+      part(3000, (s) => {
+        monster('ball', s);
+        monster('ball', s + 560, 470, 50);
+        monster('ball', s + 1120);
+        monster('ball', s + 1680, 330, 50);
+        monster('ball', s + 2240);
+      });
+      part(2700, (s) => {
+        gate(s, 110, 330);
+        gate(s + 850, 150, 300);
+        gate(s + 1700, 90, 390);
+      });
+      part(1700, (s) => fork2(s, 700));
+      part(3000, (s) => {
+        monster('square', s);
+        monster('square', s + 700, 440, 90);
+        monster('triangle', s + 1150, 330);
+        monster('square', s + 1500);
+        monster('triangle', s + 2200, 330);
+      });
+      part(2100, (s) => fork3(s, 760));
+      part(3000, (s) => {
+        block(s, 100, 160);
+        wall(s + 850, 320, 0, 600); // under it
+        block(s + 1750, 240, 170);
+      });
+      part(2900, (s) => {
+        monster('triangle', s, 330);
+        monster('ball', s + 700);
+        monster('triangle', s + 1000, 330);
+        monster('ball', s + 1700, 420, 50);
+        monster('triangle', s + 2050, 330);
+      });
+      part(3300, (s) => {
+        fork3(s, 760);
+        fork2(s + 1750, 620);
+      });
+      part(3000, (s) => {
+        gate(s, 120, 330);
+        monster('square', s + 900);
+        gate(s + 1600, 150, 310);
+        wall(s + 2400, 260, 0, 610);
+      });
+      return { walls, monsters, starts, goal: cx + 400 };
     }
 
     function spawnLevel15SwarmWorld() {
@@ -24252,10 +24428,10 @@
 
       const kind = chosenMachine || 'pod'; // no pick when you came by a level code
       swarmMachine.innerHTML = MACHINE_ART[kind];
-      swarmMachine.querySelector('.pilot').innerHTML = figureSvg.innerHTML;
-      swarmMachine.querySelector('.boost').setAttribute('visibility', 'inherit');
+      fillMachinePilot(swarmMachine, kind);
+      if (kind === 'pod') swarmMachine.querySelector('.boost').setAttribute('visibility', 'inherit');
       const tune = sisterModeEnabled ? SWARM_TUNING_EASY : SWARM_TUNING_NORMAL;
-      const course = buildSwarmCourse(kind, tune.easy);
+      const course = buildSwarmCourse(tune.easy);
       swarmState = { kind, tune, course, body: SWARM_BODY[kind], clock: 0, bestStart: 0, bursts: [], shots: [], monsters: [], digitCols: [] };
 
       swarmCourse.innerHTML = course.walls
@@ -24312,11 +24488,11 @@
         vx: 0,
         vy: 0,
         spin: 0,
-        fuel: 1,
         reload: 0,
         shots: [],
         monsters: st.course.monsters.filter((m) => m.x >= from).map((m) => ({ ...m, y0: m.y, hp: SWARM_MONSTERS[m.kind].hp, t: 0, wait: 0, mode: 'come' })),
       });
+      st.ammo = st.monsters.reduce((sum, m) => sum + m.hp, 5);
       updateSwarmBar();
     }
 
@@ -24383,7 +24559,6 @@
       st.t = 0;
       st.vy = -420;
       swarmBurst(st.scroll + st.x + st.body.w, st.y - 70, '#ff2d2d', 1.8);
-      swarmMachine.querySelector('.boost').style.display = 'none';
       lvl13ShakeTimer = 0.35;
       GameAudio.sfx('slam');
     }
@@ -24407,6 +24582,8 @@
 
     function fireSwarmGuns() {
       const st = swarmState;
+      if (st.ammo <= 0) return;
+      st.ammo -= 1;
       GameAudio.sfx('blaster');
       st.reload = 0.2;
       st.muzzle = 0.06;
@@ -24422,7 +24599,7 @@
       st.shots.push({ el, x: gx, y: gy, vx: 1700 * Math.cos(a), vy: 1700 * Math.sin(a) });
     }
 
-    // Falling, flying, standing on walls. Returns true when he ran into a wall.
+    // Flying, jumping, falling, standing on walls. Returns true when he ran into a wall.
     function moveSwarmMachine(dt, crashed) {
       const st = swarmState;
       const { w, top, bottom } = st.body;
@@ -24435,22 +24612,17 @@
         st.vx += (dirX * 420 - st.vx) * slide;
         st.x = Math.max(260, Math.min(1000, st.x + st.vx * dt));
       }
-      st.jets = false;
       if (crashed) {
         st.vy += 2300 * dt;
       } else if (st.kind === 'pod') {
         st.vy += (((down ? 1 : 0) - (up ? 1 : 0)) * 600 - st.vy) * slide;
       } else if (st.grounded && up) {
-        st.vy = -900;
-        st.fuel = 1;
+        st.vy = -1080;
         GameAudio.sfx('jump');
-      } else if (!st.grounded && up && st.fuel > 0 && st.vy > -370) {
-        // Holding W in the air lifts him on his jets until the fuel is gone
-        st.jets = true;
-        st.fuel -= dt / 1.2;
-        st.vy += (-360 - st.vy) * Math.min(1, dt * 12);
+      } else if (st.vy < 0) {
+        st.vy += (up ? 2300 : 5200) * dt; // letting go of W makes a small jump
       } else {
-        st.vy += 2300 * dt;
+        st.vy = Math.min(down ? 1000 : 420, st.vy + (down ? 4000 : 1100) * dt); // comes down slowly, faster with S
       }
 
       const oldY = st.y;
@@ -24486,10 +24658,10 @@
       const sx = m.x - st.scroll;
       m.t += mdt;
       if (m.kind === 'ball') {
-        if (!m.still) m.x -= 130 * mdt;
-        m.y = pod ? m.y0 + Math.sin(m.t * 2.7) * 50 : m.y0 - (m.still ? 0 : Math.abs(Math.sin(m.t * 4)) * 70);
+        m.x -= 130 * mdt;
+        m.y = m.sway ? m.y0 + Math.sin(m.t * 2.7) * m.sway : m.y0 - Math.abs(Math.sin(m.t * 4)) * 60; // floating / hopping
       } else if (m.kind === 'square') {
-        m.y = m.y0 + Math.sin(m.t * 1.8) * (m.sway || 0);
+        m.y = m.y0 + Math.sin(m.t * 1.8) * m.sway;
       } else if (m.mode === 'come') {
         if (sx < 1430) m.mode = 'aim';
       } else if (m.mode === 'aim') {
@@ -24585,7 +24757,7 @@
         const shake = m.mode === 'aim' ? Math.sin(st.clock * 70) * 5 : 0;
         m.el.style.transform = `translate(${((sx + shake - 59) * k).toFixed(1)}px, ${((m.y - 59) * k).toFixed(1)}px)`;
         m.el.style.filter = m.flash > 0 ? 'brightness(2.4)' : '';
-        const spin = m.kind === 'ball' ? -m.t * (m.still ? 60 : 260) : m.kind === 'triangle' ? (m.mode === 'dart' ? m.t * 900 : 0) : Math.sin(m.t * 2) * 8;
+        const spin = m.kind === 'ball' ? -m.t * 260 : m.kind === 'triangle' ? (m.mode === 'dart' ? m.t * 900 : 0) : Math.sin(m.t * 2) * 8;
         m.spinEl.setAttribute('transform', `rotate(${spin.toFixed(1)} ${m.kind === 'triangle' ? '80 85' : '80 80'})`);
       });
 
@@ -24621,8 +24793,9 @@
       swarmMachine.setAttribute('visibility', st.phase === 'eaten' ? 'hidden' : 'visible');
       swarmMachine.setAttribute('transform',
         `translate(${st.x.toFixed(1)} ${(st.y + bob).toFixed(1)}) rotate(${tilt.toFixed(1)} 0 ${st.phase === 'crash' ? -30 : -70}) scale(${scale})`);
-      if (flying) swarmMachine.querySelector('.boost').style.display = pod || st.jets || st.phase === 'win' ? '' : 'none';
-      if (!pod) {
+      if (pod) {
+        swarmMachine.querySelector('.boost').style.display = flying ? '' : 'none';
+      } else {
         swarmMachine.querySelector('.muzzle').setAttribute('visibility', st.muzzle > 0 && flying ? 'inherit' : 'hidden');
         const swing = !flying ? 0 : st.grounded ? Math.sin(st.clock * 13) * 30 : 14;
         swarmMachine.querySelector('.leg-a').setAttribute('transform', `rotate(${swing.toFixed(1)} -50 -104)`);
@@ -26186,6 +26359,7 @@
           start: "START",
           back: "BACK",
           rules: "Finish as fast as you can. No level codes, no cheat keys, no Sister Mode. Lose all your lives and the run is over!",
+          rulesLevel: "Finish this level as fast as you can. Lose one life and the run is over! You start with the items you would have by now.",
           best: "BEST",
           empty: "NO TIMES YET. BE THE FIRST!",
           finished: "FINISHED!",
@@ -26194,6 +26368,7 @@
           newBest: "NEW BEST TIME!",
           place: "PLACE",
           notTop: "NOT IN THE TOP 10 THIS TIME",
+          yourBest: "YOUR BEST",
           nick: "NICKNAME",
           nickHint: "Use a nickname, not your real name.",
           again: "TRY AGAIN",
@@ -26244,7 +26419,7 @@
         machineTitle: 'CHOOSE YOUR MACHINE',
         swarmTitle: 'VIRUS SWARM',
         swarmPodHint: 'W A S D = FLY · DODGE THE WALLS AND THE MONSTERS',
-        swarmSuitHint: 'W = JUMP, HOLD = JETS · HOLD MOUSE OR SPACE = SHOOT',
+        swarmSuitHint: 'W = JUMP · S = FALL FASTER · MOUSE OR SPACE = SHOOT',
         machineHint: 'A / D = CHOOSE · SPACE = TAKE IT',
         podName: 'BUBBLE SHIP',
         podText: 'Small, round and no wings. Fly and dodge!',
@@ -26311,6 +26486,7 @@
           start: "开始",
           back: "返回",
           rules: "用最快的速度通关！不能用关卡密码、作弊键和姐妹模式。失去所有生命，挑战就结束！",
+          rulesLevel: "用最快的速度通过这一关。失去一条生命，挑战就结束！你会带着到这一关时应有的装备开始。",
           best: "最佳",
           empty: "还没有成绩，来当第一名吧！",
           finished: "完成！",
@@ -26319,6 +26495,7 @@
           newBest: "新纪录！",
           place: "名次",
           notTop: "这次没有进入前 10 名",
+          yourBest: "你的最佳成绩",
           nick: "昵称",
           nickHint: "请用昵称，不要用真名。",
           again: "再试一次",
@@ -26369,7 +26546,7 @@
         machineTitle: '选择你的机器',
         swarmTitle: '病毒大军',
         swarmPodHint: 'W A S D = 飞行 · 躲开墙壁和怪物',
-        swarmSuitHint: 'W = 跳，按住 = 喷气 · 按住鼠标或空格 = 射击',
+        swarmSuitHint: 'W = 跳 · S = 快速下落 · 鼠标或空格 = 射击',
         machineHint: 'A / D = 选择 · 空格 = 拿走',
         podName: '泡泡飞船',
         podText: '又小又圆，没有翅膀。飞行并躲避！',
@@ -26436,6 +26613,7 @@
           start: "EMPEZAR",
           back: "VOLVER",
           rules: "Termina lo más rápido posible. Sin códigos de nivel, sin teclas trampa, sin Sister Mode. ¡Si pierdes todas las vidas, se acabó!",
+          rulesLevel: "Termina este nivel lo más rápido posible. ¡Si pierdes una vida, se acabó! Empiezas con los objetos que ya tendrías aquí.",
           best: "MEJOR",
           empty: "AÚN NO HAY TIEMPOS. ¡SÉ EL PRIMERO!",
           finished: "¡TERMINADO!",
@@ -26444,6 +26622,7 @@
           newBest: "¡NUEVO RÉCORD!",
           place: "PUESTO",
           notTop: "ESTA VEZ NO ENTRAS EN EL TOP 10",
+          yourBest: "TU MEJOR TIEMPO",
           nick: "APODO",
           nickHint: "Usa un apodo, no tu nombre real.",
           again: "OTRA VEZ",
@@ -26494,7 +26673,7 @@
         machineTitle: 'ELIGE TU MÁQUINA',
         swarmTitle: 'ENJAMBRE DE VIRUS',
         swarmPodHint: 'W A S D = VOLAR · ESQUIVA LAS PAREDES Y LOS MONSTRUOS',
-        swarmSuitHint: 'W = SALTAR, MANTENER = PROPULSORES · MANTÉN RATÓN O ESPACIO = DISPARAR',
+        swarmSuitHint: 'W = SALTAR · S = CAER MÁS RÁPIDO · RATÓN O ESPACIO = DISPARAR',
         machineHint: 'A / D = ELEGIR · ESPACIO = TOMAR',
         podName: 'NAVE BURBUJA',
         podText: 'Pequeña, redonda y sin alas. ¡Vuela y esquiva!',
@@ -26561,6 +26740,7 @@
           start: "START",
           back: "ZURÜCK",
           rules: "Sei so schnell wie möglich. Keine Level-Codes, keine Cheat-Tasten, kein Sister Mode. Alle Leben weg = Lauf vorbei!",
+          rulesLevel: "Schaffe dieses Level so schnell wie möglich. Ein Leben weg = Lauf vorbei! Du startest mit den Items, die du hier schon hättest.",
           best: "BESTE",
           empty: "NOCH KEINE ZEITEN. SEI DER ERSTE!",
           finished: "GESCHAFFT!",
@@ -26569,6 +26749,7 @@
           newBest: "NEUE BESTZEIT!",
           place: "PLATZ",
           notTop: "DIESMAL NICHT IN DEN TOP 10",
+          yourBest: "DEINE BESTZEIT",
           nick: "SPITZNAME",
           nickHint: "Nimm einen Spitznamen, nicht deinen echten Namen.",
           again: "NOCHMAL",
@@ -26619,7 +26800,7 @@
         machineTitle: 'WÄHLE DEINE MASCHINE',
         swarmTitle: 'VIRENSCHWARM',
         swarmPodHint: 'W A S D = FLIEGEN · WEICH WÄNDEN UND MONSTERN AUS',
-        swarmSuitHint: 'W = SPRINGEN, HALTEN = DÜSEN · MAUS ODER LEERTASTE HALTEN = SCHIESSEN',
+        swarmSuitHint: 'W = SPRINGEN · S = SCHNELLER FALLEN · MAUS ODER LEERTASTE = SCHIESSEN',
         machineHint: 'A / D = WÄHLEN · LEERTASTE = NEHMEN',
         podName: 'BLASENSCHIFF',
         podText: 'Klein, rund und ohne Flügel. Flieg und weich aus!',
@@ -26686,6 +26867,7 @@
           start: "START",
           back: "ZPĚT",
           rules: "Dohraj to co nejrychleji. Bez hesel do levelů, bez cheat kláves, bez Sister Mode. Když ztratíš všechny životy, je konec!",
+          rulesLevel: "Dohraj tenhle level co nejrychleji. Ztratíš jeden život a je konec! Začínáš s věcmi, které bys tu už normálně měl.",
           best: "NEJLEPŠÍ",
           empty: "ZATÍM ŽÁDNÉ ČASY. BUĎ PRVNÍ!",
           finished: "HOTOVO!",
@@ -26694,6 +26876,7 @@
           newBest: "NOVÝ REKORD!",
           place: "MÍSTO",
           notTop: "TENTOKRÁT TO NENÍ V TOP 10",
+          yourBest: "TVŮJ NEJLEPŠÍ ČAS",
           nick: "PŘEZDÍVKA",
           nickHint: "Napiš přezdívku, ne své pravé jméno.",
           again: "ZKUSIT ZNOVU",
@@ -26744,7 +26927,7 @@
         machineTitle: 'VYBER SI STROJ',
         swarmTitle: 'HEJNO VIRŮ',
         swarmPodHint: 'W A S D = LETÍŠ · VYHÝBEJ SE ZDEM A PŘÍŠERÁM',
-        swarmSuitHint: 'W = SKOK, DRŽ = TRYSKY · DRŽ MYŠ NEBO MEZERNÍK = STŘÍLÍŠ',
+        swarmSuitHint: 'W = SKOK · S = RYCHLEJI DOLŮ · MYŠ NEBO MEZERNÍK = STŘÍLÍŠ',
         machineHint: 'A / D = VÝBĚR · MEZERNÍK = BERU',
         podName: 'BUBLINOLET',
         podText: 'Malý, kulatý a bez křídel. Leť a vyhýbej se!',
@@ -26904,6 +27087,12 @@
         LEVEL_HINTS[13].subtitle = t.lvl13Subtitle;
         LEVEL_HINTS[13].body = t.lvl13Body;
       }
+      // A hint or label that is already on the screen changes too
+      const hintNow = LEVEL_HINTS[currentLevel];
+      setTxt('levelHintTitle', hintNow ? hintNow.title : '');
+      setTxt('levelHintSubtitle', hintNow ? hintNow.subtitle : '');
+      setTxt('levelHintBody', hintNow ? hintNow.body : '');
+      dragonExitLabel.textContent = t.jumpIn;
       applyHangarLanguage();
       applySwarmLanguage();
 
@@ -26924,6 +27113,8 @@
       if (chestTitleEl && t.chestTitle) chestTitleEl.textContent = t.chestTitle;
 
       document.querySelectorAll('.lang-choice-btn').forEach((btn) => {
+        // Czech words only show up when the game is in Czech
+        if (btn.dataset.lang === 'cs') btn.textContent = langCode === 'cs' ? 'Čeština' : 'Czech';
         const active = btn.dataset.lang === langCode;
         btn.style.borderColor = active ? (isChristmasMode ? '#ffffff' : '#00ff41') : '#334155';
         btn.style.backgroundColor = active ? (isChristmasMode ? '#ffffff' : '#00ff41') : '#111318';
@@ -26970,7 +27161,7 @@
     let speedrunMs = 0;
     let speedrunLastTick = 0; // 0 = the clock has not started yet (the level is still loading)
     let speedrunSisterBefore = null; // Sister Mode setting to give back after the run
-    let speedrunLastOutcome = null; // { won, level, entry, rank } for the result screen
+    let speedrunLastOutcome = null; // { won, level, entry, before, rank } for the result screen
     let speedrunResultTimer = null;
 
     const SPEEDRUN_TOP = 10;
@@ -27002,7 +27193,7 @@
         Object.keys(saved).forEach((b) => {
           if (Array.isArray(saved[b])) {
             // Full-game times from before Level 13 existed (no `levels`) can't be compared with the longer game
-            speedrunScores[b] = saved[b].filter((s) => s && Number.isFinite(s.ms) && (b !== 'full' || s.levels === SPEEDRUN_LAST_LEVEL));
+            speedrunScores[b] = rankSpeedrunScores(saved[b].filter((s) => s && Number.isFinite(s.ms) && (b !== 'full' || s.levels === SPEEDRUN_LAST_LEVEL)));
           }
         });
       }
@@ -27017,21 +27208,30 @@
     function savedSpeedrunName() {
       try { return cleanSpeedrunName(localStorage.getItem(SPEEDRUN_NAME_KEY)); } catch (_) { return ''; }
     }
-    // Returns { entry, rank } (rank 1..10, or 0 when it didn't make the top 10)
-    function addSpeedrunScore(board, ms) {
-      const entry = {
-        name: savedSpeedrunName() || 'PLAYER',
+    // Every player (nickname) has one row per board: their best time. Top 10 rows.
+    function rankSpeedrunScores(list) {
+      const names = new Set();
+      return [...list]
+        .sort((a, b) => a.ms - b.ms)
+        .filter((score) => !names.has(score.name) && names.add(score.name))
+        .slice(0, SPEEDRUN_TOP);
+    }
+    // Puts the finished run on its board. Always starts from the board as it was before the run, so typing
+    // a nickname letter by letter never removes the time of another player with a similar name.
+    function placeSpeedrunScore() {
+      const { entry, before } = speedrunLastOutcome;
+      speedrunScores[speedrunBoard] = rankSpeedrunScores([...before, entry]);
+      speedrunLastOutcome.rank = speedrunScores[speedrunBoard].indexOf(entry) + 1; // 0 = not on the board
+      saveSpeedrunScores();
+    }
+    function makeSpeedrunEntry(ms) {
+      return {
+        name: savedSpeedrunName().trim() || 'PLAYER',
         ms: Math.round(ms),
-        levels: SPEEDRUN_LAST_LEVEL,
         date: new Date().toISOString().slice(0, 10),
+        levels: SPEEDRUN_LAST_LEVEL,
         version: typeof GAME_VERSION === 'string' ? GAME_VERSION.split(' ')[0] : '',
       };
-      const list = speedrunScores[board] || (speedrunScores[board] = []);
-      list.push(entry);
-      list.sort((a, b) => a.ms - b.ms);
-      list.length = Math.min(list.length, SPEEDRUN_TOP);
-      saveSpeedrunScores();
-      return { entry, rank: list.indexOf(entry) + 1 };
     }
 
     function speedrunBoardName(board) {
@@ -27055,6 +27255,7 @@
         btn.classList.toggle('picked', btn.dataset.board === String(speedrunBoard));
       });
       speedrunEl('speedrunBoardTitle').textContent = `${speedrunBoardName(speedrunBoard)} · TOP ${SPEEDRUN_TOP}`;
+      speedrunEl('speedrunRules').textContent = speedrunBoard === 'full' ? t.rules : t.rulesLevel;
       const rows = speedrunEl('speedrunBoardRows');
       rows.textContent = '';
       const list = speedrunScores[speedrunBoard] || [];
@@ -27098,6 +27299,44 @@
     }
 
     // ---- The run itself ----
+    // What a player has on reaching each level in the full game, if he kills the monsters and opens every
+    // chest on the way: Level 1 gives one of each, and from Level 3 the coins pay for TAKE ALL each time
+    // (Levels 4, 5 and 12 have no chest). Upgrades switch between damage and range; some bombs are used up.
+    // Levels 8+ also have the White USB (shield) that drops in Level 7. No coins, so a run can't farm them.
+    const SPEEDRUN_KITS = {
+      2: { swordDamage: 1, swordRange: 1, bombs: 1, bombDamage: 1, bombRange: 20 },
+      3: { swordDamage: 1.5, swordRange: 1, bombs: 1, bombDamage: 1, bombRange: 20 },
+      4: { swordDamage: 1.5, swordRange: 1.5, bombs: 2, bombDamage: 1, bombRange: 30 },
+      5: { swordDamage: 1.5, swordRange: 1.5, bombs: 2, bombDamage: 1, bombRange: 30 },
+      6: { swordDamage: 1.5, swordRange: 1.5, bombs: 2, bombDamage: 1, bombRange: 30 },
+      7: { swordDamage: 2, swordRange: 1.5, bombs: 3, bombDamage: 1.5, bombRange: 30 },
+      8: { swordDamage: 2, swordRange: 2, bombs: 3, bombDamage: 1.5, bombRange: 40, whiteUsb: true },
+      9: { swordDamage: 2.5, swordRange: 2, bombs: 3, bombDamage: 2, bombRange: 40, whiteUsb: true },
+      10: { swordDamage: 2.5, swordRange: 2.5, bombs: 3, bombDamage: 2, bombRange: 50, whiteUsb: true },
+      11: { swordDamage: 3, swordRange: 2.5, bombs: 4, bombDamage: 2.5, bombRange: 50, whiteUsb: true },
+      12: { swordDamage: 3, swordRange: 3, bombs: 4, bombDamage: 2.5, bombRange: 60, whiteUsb: true },
+      13: { swordDamage: 3, swordRange: 3, bombs: 4, bombDamage: 2.5, bombRange: 60, whiteUsb: true },
+    };
+    function giveSpeedrunKit(level) {
+      const kit = SPEEDRUN_KITS[level];
+      inventory = { sword: 1, bomb: kit.bombs, pizza: 1 };
+      swordDamage = kit.swordDamage;
+      swordRangeMult = kit.swordRange;
+      swordUpgradeCount = (kit.swordDamage - 1 + kit.swordRange - 1) / 0.5;
+      bombDamage = kit.bombDamage;
+      bombRangeX = kit.bombRange;
+      bombUpgradeCount = (kit.bombDamage - 1) / 0.5 + (kit.bombRange - 20) / 10;
+      whiteUsbInInventory = !!kit.whiteUsb;
+      hasEverCollectedWhiteUsb = !!kit.whiteUsb;
+    }
+
+    // Single-level run: one lost life ends it (the full game run has all lives and checkpoints)
+    function endSpeedrunOnLostLife() {
+      if (!speedrunActive || speedrunBoard === 'full' || hitsTaken === 0) return false;
+      triggerScreenShutdown();
+      return true;
+    }
+
     function startSpeedrun() {
       ensureGameAudioContext();
       clearTimeout(speedrunResultTimer);
@@ -27132,8 +27371,7 @@
       clearCheckpoint();
       restartToLevel1();
       if (speedrunBoard !== 'full' && speedrunBoard > 1) {
-        // Same items as after "TAKE ALL" in Level 1, so every level can be beaten
-        inventory = { sword: 1, bomb: 1, pizza: 1 };
+        giveSpeedrunKit(speedrunBoard);
         lastSeenLevelForCheckpoint = speedrunBoard; // no "CHECKPOINT!" on Level 5 and 9
         switchToLevelImmediately(speedrunBoard);
       }
@@ -27150,6 +27388,7 @@
 
     // Called every frame during a run
     function tickSpeedrunClock(now) {
+      if (endSpeedrunOnLostLife()) return;
       if (!speedrunLastTick) {
         if (!isTransitioningLevel) speedrunLastTick = now;
         return;
@@ -27182,7 +27421,14 @@
     function finishSpeedrunIfLastLevel() {
       if (!speedrunActive || (speedrunBoard === 'full' && currentLevel < SPEEDRUN_LAST_LEVEL)) return false;
       tickSpeedrunClock(performance.now());
-      speedrunLastOutcome = { won: true, level: currentLevel, ...addSpeedrunScore(speedrunBoard, speedrunMs) };
+      speedrunLastOutcome = {
+        won: true,
+        level: currentLevel,
+        entry: makeSpeedrunEntry(speedrunMs),
+        before: speedrunScores[speedrunBoard] || [],
+        rank: 0,
+      };
+      placeSpeedrunScore();
       endSpeedrun();
       clearHeldKeys();
       clearTimeout(oneLifeLightningTimer);
@@ -27214,21 +27460,32 @@
       updateTryAgainLabel();
     }
 
-    function showSpeedrunResult() {
+    function renderSpeedrunResultNote() {
       const t = speedrunText();
       const { won, level, rank, entry } = speedrunLastOutcome;
+      let note = '';
+      if (!won) note = speedrunBoard === 'full' ? `${t.reached} ${level}` : '';
+      else if (rank === 1) note = `★ ${t.newBest} ★`;
+      else if (rank) note = `${t.place}: ${rank}`;
+      else {
+        // Slower than this player's own best time (which stays), or not fast enough for the top 10
+        const own = speedrunScores[speedrunBoard].find((score) => score.name === entry.name);
+        note = own ? `${t.yourBest}: ${formatSpeedrunTime(own.ms)}` : t.notTop;
+      }
+      speedrunEl('speedrunResultNote').textContent = note;
+    }
+
+    function showSpeedrunResult() {
+      const t = speedrunText();
+      const { won, entry } = speedrunLastOutcome;
       const title = speedrunEl('speedrunResultTitle');
       title.textContent = won ? t.finished : t.failed;
       title.style.color = won ? '#00ff41' : '#ff1a1a';
       title.style.textShadow = won ? '4px 4px 0 #003b0f' : '4px 4px 0 #3b0000';
       speedrunEl('speedrunResultWhat').textContent = speedrunBoardName(speedrunBoard);
       speedrunEl('speedrunResultTime').textContent = formatSpeedrunTime(entry ? entry.ms : speedrunMs);
-      let note = '';
-      if (!won) note = speedrunBoard === 'full' ? `${t.reached} ${level}` : '';
-      else if (rank === 1) note = `★ ${t.newBest} ★`;
-      else note = rank ? `${t.place}: ${rank}` : t.notTop;
-      speedrunEl('speedrunResultNote').textContent = note;
-      speedrunEl('speedrunNameRow').classList.toggle('hidden', !rank);
+      renderSpeedrunResultNote();
+      speedrunEl('speedrunNameRow').classList.toggle('hidden', !won);
       speedrunEl('speedrunNameInput').value = savedSpeedrunName();
       speedrunEl('speedrunResult').classList.remove('hidden');
     }
@@ -27249,7 +27506,6 @@
         speedrunMenuTitle: t.title,
         speedrunBackBtn: `[X] ${t.back}`,
         speedrunFullBtn: t.full,
-        speedrunRules: t.rules,
         speedrunStartBtn: t.start,
         speedrunNameLabel: t.nick,
         speedrunNameHint: t.nickHint,
@@ -27288,7 +27544,8 @@
       try { localStorage.setItem(SPEEDRUN_NAME_KEY, name); } catch (_) {}
       if (speedrunLastOutcome && speedrunLastOutcome.entry) {
         speedrunLastOutcome.entry.name = name || 'PLAYER';
-        saveSpeedrunScores();
+        placeSpeedrunScore();
+        renderSpeedrunResultNote();
       }
     });
     speedrunNameInput.addEventListener('keydown', (e) => {
@@ -27319,7 +27576,7 @@
     // version the browser is showing (helps rule out an old cached copy).
     // Update GAME_VERSION with every release / test build.
     // =====================================================================
-    const GAME_VERSION = 'v1.18 · build 2027-01-02';
+    const GAME_VERSION = 'v1.21 · build 2027-01-02';
     (() => {
       const host = document.getElementById('place') || document.body;
       const el = document.createElement('div');
@@ -28897,6 +29154,499 @@
         requestAnimationFrame(pollGamepads);
       }
       requestAnimationFrame(pollGamepads);
+    })();
+  </script>
+  <script>
+    // =====================================================================
+    // TOUCH SUPPORT (phones & tablets, v1.21)
+    // Like the controller script above, touches are turned into the SAME keyboard
+    // and pointer events the game already listens to, so no mechanic changes and
+    // keyboard, mouse and controllers keep working.
+    //
+    //  Left thumb  : floating joystick (walking speed only, down = crouch,
+    //                up only on Level 12 and in the Level 15 ship)
+    //  Right thumb : JUMP (W), ACTION (mouse button: hit / bomb / eat / grab USB-C / shoot)
+    //                + buttons that appear only when they can be used:
+    //                OPEN (SPACE, next to the chest), SHIELD (F), POWER (Z)
+    //  Item slots  : tap to hold / put away. USBs are dragged with a finger.
+    //
+    // html.pwf-touch = phone / tablet layout (game fills the window, see touchGameScale()).
+    // A laptop with a touch screen only gets the buttons, once its screen is touched.
+    // =====================================================================
+    (() => {
+      const root = document.documentElement;
+      const smallScreen = Math.min(screen.width, screen.height) <= 600;
+      const isTouchDevice =
+        window.matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && smallScreen);
+
+      const TOUCH_TEXT = {
+        en: {
+          jump: 'JUMP', grab: 'GRAB', hit: 'HIT', bomb: 'BOMB', eat: 'EAT', shoot: 'SHOOT', open: 'OPEN', shield: 'SHIELD', power: 'POWER',
+          rotate: 'TURN YOUR PHONE SIDEWAYS',
+          game: {
+            gotIt: 'GOT IT',
+            swarmPodHint: 'JOYSTICK = FLY · DODGE THE WALLS AND THE MONSTERS',
+            swarmSuitHint: 'JUMP · JOYSTICK DOWN = FALL FASTER · HOLD SHOOT',
+            machineHint: 'TAP THE ONE YOU WANT',
+            lvl12Body: 'Move freely in all 8 directions with the joystick and defend the campfire in the middle! 20 monsters approach from the sides — stop them before they burn out the fire!',
+            level4HintBody: 'The USB-C hangs too high for one jump. Hold the SWORD, jump, and press HIT in mid-air to jump again (double jump)! Then tap the sword to put it away and press GRAB at the USB-C to rip it off.',
+            clickCollect: 'TAP TO COLLECT',
+            ctrlLines: [
+              'JOYSTICK (left thumb): Move. Pull it down to crouch. On Level 12 and in the ship on Level 15 it moves you in all directions.',
+              'JUMP: Jump. Hit with the Sword in mid-air to double-jump!',
+              'GRAB: Jump to the hanging USB-C and press it to rip it off. Hold it to hang on.',
+              'ITEMS (top right): Tap the Sword, Bomb or Pizza to hold it, tap again to put it away. The big button then changes to HIT, BOMB or EAT.',
+              'OPEN: Shows up next to the PC Chest when you have the USB-C. Then jump into the green light portal!',
+              'SHIELD: Drag a USB from the top right into the USB port at the top left. The SHIELD button shows up for that level.',
+              'The 42 button opens Quests, Shop & Skins. Controllers work on a phone too.',
+            ],
+          },
+        },
+        zh: {
+          jump: '跳跃', grab: '抓取', hit: '攻击', bomb: '炸弹', eat: '吃', shoot: '射击', open: '打开', shield: '护盾', power: '技能',
+          rotate: '请把手机横过来',
+          game: {
+            gotIt: '知道了',
+            swarmPodHint: '摇杆 = 飞行 · 躲开墙壁和怪物',
+            swarmSuitHint: '跳跃 · 摇杆向下 = 快速下落 · 按住射击',
+            machineHint: '点一下你想要的',
+            lvl12Body: '用摇杆向 8 个方向自由移动，保护中间的篝火！20 个怪物会从四周靠近，在它们弄灭篝火之前拦住它们！',
+            level4HintBody: 'USB-C 挂得太高，跳一次够不到。拿着剑跳起来，在空中按“攻击”就能再跳一次（二段跳）！然后点一下剑把它收起来，在 USB-C 旁按“抓取”把它扯下来。',
+            clickCollect: '点击领取',
+            ctrlLines: [
+              '摇杆（左手拇指）：移动。向下拉是下蹲。第 12 关和第 15 关的飞船里可以向所有方向移动。',
+              '跳跃：跳。在空中用剑攻击可以二段跳！',
+              '抓取：跳到悬挂的 USB-C 旁按下，把它扯下来。按住可以挂在上面。',
+              '物品（右上角）：点剑、炸弹或披萨拿在手里，再点一次收起。大按钮会变成攻击、炸弹或吃。',
+              '打开：拿着 USB-C 站在电脑宝箱旁时出现。然后跳进绿色传送门！',
+              '护盾：把右上角的 USB 拖到左上角的 USB 接口，这一关就会出现护盾按钮。',
+              '42 按钮打开任务、商店和皮肤。手机也可以连接手柄。',
+            ],
+          },
+        },
+        es: {
+          jump: 'SALTAR', grab: 'COGER', hit: 'GOLPE', bomb: 'BOMBA', eat: 'COMER', shoot: 'DISPARO', open: 'ABRIR', shield: 'ESCUDO', power: 'PODER',
+          rotate: 'GIRA EL TELÉFONO',
+          game: {
+            gotIt: 'ENTENDIDO',
+            swarmPodHint: 'JOYSTICK = VOLAR · ESQUIVA LAS PAREDES Y LOS MONSTRUOS',
+            swarmSuitHint: 'SALTAR · JOYSTICK ABAJO = CAER MÁS RÁPIDO · MANTÉN DISPARO',
+            machineHint: 'TOCA LA QUE QUIERAS',
+            lvl12Body: '¡Muévete en las 8 direcciones con el joystick y defiende la hoguera del centro! 20 monstruos se acercan por los lados: ¡detenlos antes de que apaguen el fuego!',
+            level4HintBody: 'El USB-C cuelga demasiado alto para un solo salto. ¡Lleva la ESPADA, salta y pulsa GOLPE en el aire para volver a saltar (doble salto)! Luego toca la espada para guardarla y pulsa COGER junto al USB-C para arrancarlo.',
+            clickCollect: 'TOCA PARA RECOGER',
+            ctrlLines: [
+              'JOYSTICK (pulgar izquierdo): Moverse. Hacia abajo para agacharte. En el nivel 12 y en la nave del nivel 15 te mueve en todas las direcciones.',
+              'SALTAR: Salta. ¡Golpea con la espada en el aire para hacer un doble salto!',
+              'COGER: Salta hasta el USB-C colgante y púlsalo para arrancarlo. Mantenlo para quedarte colgado.',
+              'OBJETOS (arriba a la derecha): Toca la espada, la bomba o la pizza para llevarla, y otra vez para guardarla. El botón grande cambia a GOLPE, BOMBA o COMER.',
+              'ABRIR: Aparece junto al cofre PC cuando tienes el USB-C. ¡Luego salta al portal de luz verde!',
+              'ESCUDO: Arrastra un USB de arriba a la derecha al puerto USB de arriba a la izquierda. El botón ESCUDO aparece en ese nivel.',
+              'El botón 42 abre misiones, tienda y aspectos. En el teléfono también funcionan los mandos.',
+            ],
+          },
+        },
+        de: {
+          jump: 'SPRUNG', grab: 'GREIFEN', hit: 'SCHLAG', bomb: 'BOMBE', eat: 'ESSEN', shoot: 'SCHUSS', open: 'ÖFFNEN', shield: 'SCHILD', power: 'KRAFT',
+          rotate: 'DREH DEIN HANDY QUER',
+          game: {
+            gotIt: 'VERSTANDEN',
+            swarmPodHint: 'JOYSTICK = FLIEGEN · WEICH WÄNDEN UND MONSTERN AUS',
+            swarmSuitHint: 'SPRUNG · JOYSTICK RUNTER = SCHNELLER FALLEN · SCHUSS HALTEN',
+            machineHint: 'TIPPE AUF DEINE WAHL',
+            lvl12Body: 'Bewege dich mit dem Joystick in alle 8 Richtungen und verteidige das Lagerfeuer in der Mitte! 20 Monster kommen von den Seiten. Halte sie auf, bevor sie das Feuer löschen!',
+            level4HintBody: 'Das USB-C hängt zu hoch für einen Sprung. Nimm das SCHWERT, spring und drücke in der Luft SCHLAG, um noch einmal zu springen (Doppelsprung)! Tippe dann auf das Schwert, um es wegzustecken, und drücke am USB-C GREIFEN, um es abzureißen.',
+            clickCollect: 'ZUM EINSAMMELN TIPPEN',
+            ctrlLines: [
+              'JOYSTICK (linker Daumen): Bewegen. Nach unten zum Ducken. In Level 12 und im Schiff in Level 15 bewegt er dich in alle Richtungen.',
+              'SPRUNG: Springen. Schlag in der Luft mit dem Schwert für einen Doppelsprung!',
+              'GREIFEN: Spring zum hängenden USB-C und drücke, um es abzureißen. Halten, um daran zu hängen.',
+              'ITEMS (oben rechts): Tippe auf Schwert, Bombe oder Pizza, um sie zu nehmen, noch einmal zum Wegstecken. Der große Knopf wird dann zu SCHLAG, BOMBE oder ESSEN.',
+              'ÖFFNEN: Erscheint neben der PC-Truhe, wenn du das USB-C hast. Spring dann ins grüne Lichtportal!',
+              'SCHILD: Zieh einen USB-Stick von oben rechts in den USB-Anschluss oben links. Der Knopf SCHILD erscheint in diesem Level.',
+              'Der Knopf 42 öffnet Quests, Shop und Skins. Controller funktionieren auch am Handy.',
+            ],
+          },
+        },
+        cs: {
+          jump: 'SKOK', grab: 'CHYTIT', hit: 'ÚDER', bomb: 'BOMBA', eat: 'SNÍST', shoot: 'STŘELBA', open: 'OTEVŘÍT', shield: 'ŠTÍT', power: 'SÍLA',
+          rotate: 'OTOČ TELEFON NA ŠÍŘKU',
+          game: {
+            gotIt: 'ROZUMÍM',
+            swarmPodHint: 'JOYSTICK = LETÍŠ · VYHÝBEJ SE ZDEM A PŘÍŠERÁM',
+            swarmSuitHint: 'SKOK · JOYSTICK DOLŮ = RYCHLEJI DOLŮ · DRŽ STŘELBU',
+            machineHint: 'KLEPNI NA TEN, KTERÝ CHCEŠ',
+            lvl12Body: 'Joystickem se pohybuješ do všech 8 směrů. Braň táborák uprostřed! Ze stran se blíží 20 příšer, zastav je dřív, než oheň uhasí!',
+            level4HintBody: 'USB-C visí moc vysoko na jeden skok. Vezmi si MEČ, vyskoč a ve vzduchu zmáčkni ÚDER, tím skočíš ještě jednou (dvojskok)! Pak klepni na meč, ať ho schováš, a u USB-C zmáčkni CHYTIT, tím ho utrhneš.',
+            clickCollect: 'KLEPNI A VEZMI SI',
+            ctrlLines: [
+              'JOYSTICK (levý palec): Pohyb. Dolů se přikrčíš. V levelu 12 a v lodi v levelu 15 tě vede do všech směrů.',
+              'SKOK: Skočíš. Když ve vzduchu udeříš mečem, skočíš podruhé!',
+              'CHYTIT: Vyskoč k visícímu USB-C a zmáčkni, tím ho utrhneš. Když držíš, visíš na něm.',
+              'VĚCI (vpravo nahoře): Klepni na meč, bombu nebo pizzu a vezmeš ji do ruky, dalším klepnutím ji schováš. Velké tlačítko se změní na ÚDER, BOMBA nebo SNÍST.',
+              'OTEVŘÍT: Objeví se u PC truhly, když máš USB-C. Pak skoč do zeleného světla portálu!',
+              'ŠTÍT: Přetáhni USB zprava nahoře do USB portu vlevo nahoře. Tlačítko ŠTÍT se v tom levelu objeví.',
+              'Tlačítko 42 otevře úkoly, obchod a skiny. Na telefonu funguje i ovladač.',
+            ],
+          },
+        },
+      };
+      // Picture on the action button for what it does right now
+      const ACTION_ICON = {
+        grab: '<path d="M6 12 V6.5 a1.5 1.5 0 0 1 3 0 V11 h.6 V4 a1.5 1.5 0 0 1 3 0 V11 h.6 V5 a1.5 1.5 0 0 1 3 0 V12 h.6 V8 a1.5 1.5 0 0 1 3 0 V15 c0 5-3 8-7 8 c-3.6 0-5.300-1.800-6.800-4.500 L2.600 14.300 a1.600 1.600 0 0 1 2.600-1.800 Z"/>',
+        hit: '<path d="M22 2 L21 8 L10.500 17 L7 13.500 L16 3 Z M4.500 12.500 L11.500 19.500 L9.800 21.200 L7.600 19 L4.300 22.300 L1.700 19.700 L5 16.400 L2.800 14.200 Z"/>',
+        bomb: '<circle cx="10.500" cy="14.500" r="8"/><path d="M14 5.500 L18.500 10 L20 8.500 L15.500 4 Z"/><path d="M18 6 Q19 2 22 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+        eat: '<path fill-rule="evenodd" d="M2 6 Q12 0 22 6 L12 23 Z M8 7 a1.800 1.800 0 1 0 .01 0 Z M15 8 a1.800 1.800 0 1 0 .01 0 Z M11.500 13 a1.700 1.700 0 1 0 .01 0 Z"/>',
+        shoot: '<circle cx="12" cy="12" r="3"/><path d="M12 1 V7 M12 17 V23 M1 12 H7 M17 12 H23" stroke="currentColor" stroke-width="2.600"/><circle cx="12" cy="12" r="7.500" fill="none" stroke="currentColor" stroke-width="2"/>',
+      };
+      const tt = () => TOUCH_TEXT[currentLanguage] || TOUCH_TEXT.en;
+
+      // ---------- Elements ----------
+      const ui = document.createElement('div');
+      ui.id = 'touchControls';
+      ui.innerHTML = `
+        <div id="touchStickZone"><div id="touchStickBase"><svg viewBox="0 0 100 100"><path d="M50 6 L56 14 H44 Z M50 94 L44 86 H56 Z M6 50 L14 44 V56 Z M94 50 L86 56 V44 Z"/></svg><div id="touchStickKnob"></div></div></div>
+        <div class="touch-btn" data-act="jump"><svg viewBox="0 0 24 24"><path d="M12 4 L21 14 H15.5 V20 H8.5 V14 H3 Z"/></svg><span></span></div>
+        <div class="touch-btn" data-act="action"><svg viewBox="0 0 24 24"></svg><span></span></div>
+        <div class="touch-btn touch-off" data-act="open"><svg viewBox="0 0 24 24"><path d="M3 11 H21 V21 H3 Z M4 9 L6 3 H18 L20 9 Z"/></svg><span></span></div>
+        <div class="touch-btn touch-off" data-act="shield"><svg viewBox="0 0 24 24"><path d="M12 2 L21 5 V12 C21 17 17 20.5 12 22.5 C7 20.5 3 17 3 12 V5 Z"/></svg><span></span></div>
+        <div class="touch-btn touch-off" data-act="power"><svg viewBox="0 0 24 24"><path d="M14 1 L4 14 H11 L9 23 L20 9 H13 Z"/></svg><span></span></div>`;
+      document.body.appendChild(ui);
+      const rotateEl = document.createElement('div');
+      rotateEl.id = 'touchRotate';
+      rotateEl.innerHTML =
+        '<svg viewBox="0 0 120 90" width="150"><rect x="10" y="12" width="36" height="66" rx="6" fill="none" stroke="#3b7a4c" stroke-width="4"/><rect x="50" y="42" width="66" height="36" rx="6" fill="#071a0c" stroke="#00ff41" stroke-width="4"/><path d="M54 18 Q78 14 84 32 M77 27 L85 34 L91 25" fill="none" stroke="#ffe600" stroke-width="4"/></svg><div></div>';
+      document.body.appendChild(rotateEl);
+      const zone = ui.querySelector('#touchStickZone');
+      const base = ui.querySelector('#touchStickBase');
+      const knob = ui.querySelector('#touchStickKnob');
+      const btn = {};
+      ui.querySelectorAll('.touch-btn').forEach((el) => {
+        btn[el.dataset.act] = { el, label: el.querySelector('span'), pointer: null, text: '', on: null };
+      });
+
+      // ---------- Synthetic keys & the "mouse button" ----------
+      const held = {};
+      const KEYS = { KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd', KeyF: 'f', KeyZ: 'z', Space: ' ' };
+      function setKey(code, down) {
+        if (!!held[code] === down) return;
+        held[code] = down;
+        window.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { key: KEYS[code], code, bubbles: true, cancelable: true }));
+      }
+      function tapKey(key, code) {
+        ['keydown', 'keyup'].forEach((type) => window.dispatchEvent(new KeyboardEvent(type, { key, code, bubbles: true, cancelable: true })));
+      }
+      let actionDown = false;
+      function setAction(down) {
+        if (down === actionDown) return;
+        actionDown = down;
+        const r = place.getBoundingClientRect();
+        (down ? place : window).dispatchEvent(
+          new PointerEvent(down ? 'pointerdown' : 'pointerup', {
+            bubbles: true, cancelable: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2,
+            button: 0, buttons: down ? 1 : 0, pointerId: 98, pointerType: 'mouse', isPrimary: true,
+          })
+        );
+      }
+
+      // ---------- Joystick ----------
+      const stick = { pointer: null, cx: 0, cy: 0, dx: 0, dy: 0 }; // dx, dy: -1..1
+      function stickRadius() {
+        return base.offsetWidth * 0.5;
+      }
+      function drawStick() {
+        const active = stick.pointer !== null;
+        base.classList.toggle('touch-held', active);
+        base.style.left = active ? `${stick.cx}px` : '';
+        base.style.top = active ? `${stick.cy}px` : '';
+        base.style.bottom = active ? 'auto' : '';
+        const r = stickRadius();
+        knob.style.transform = `translate(${stick.dx * r * 0.62}px, ${stick.dy * r * 0.62}px)`;
+      }
+      function moveStick(e) {
+        const r = stickRadius();
+        let dx = e.clientX - stick.cx;
+        let dy = e.clientY - stick.cy;
+        const d = Math.hypot(dx, dy);
+        if (d > r) {
+          // The joystick follows a thumb that slides too far, so turning around is always quick
+          stick.cx += dx * (1 - r / d);
+          stick.cy += dy * (1 - r / d);
+          dx *= r / d;
+          dy *= r / d;
+        }
+        stick.dx = dx / r;
+        stick.dy = dy / r;
+        drawStick();
+      }
+      function endStick() {
+        stick.pointer = null;
+        stick.dx = stick.dy = 0;
+        drawStick();
+      }
+      zone.addEventListener('pointerdown', (e) => {
+        if (stick.pointer !== null) return;
+        zone.setPointerCapture(e.pointerId);
+        stick.pointer = e.pointerId;
+        const r = stickRadius();
+        stick.cx = Math.max(r, e.clientX);
+        stick.cy = Math.min(window.innerHeight - r, e.clientY);
+        moveStick(e);
+      });
+      zone.addEventListener('pointermove', (e) => {
+        if (e.pointerId === stick.pointer) moveStick(e);
+      });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) =>
+        zone.addEventListener(type, (e) => {
+          if (e.pointerId === stick.pointer) endStick();
+        })
+      );
+
+      // ---------- Buttons ----------
+      let openTimer = null;
+      const isSwarm = () => currentLevel === 15;
+      const press = {
+        jump: (down) => setKey('KeyW', down),
+        action: (down) => setAction(down),
+        shield: (down) => {
+          // The shield only works with empty hands
+          if (down) putItemAway();
+          setKey('KeyF', down);
+        },
+        power: (down) => setKey('KeyZ', down),
+        open: (down) => {
+          clearTimeout(openTimer);
+          if (down) {
+            putItemAway();
+            setKey('Space', true);
+          } else {
+            // The game looks at SPACE once per frame (only 10 times a second on the last life),
+            // so a very quick tap is stretched a little
+            openTimer = setTimeout(() => setKey('Space', false), 200);
+          }
+        },
+      };
+      const ITEM_KEY = { sword: ['e', 'KeyE'], bomb: ['r', 'KeyR'], pizza: ['t', 'KeyT'] };
+      function putItemAway() {
+        if (ITEM_KEY[equippedItem]) tapKey(...ITEM_KEY[equippedItem]);
+      }
+      function releaseButton(name) {
+        const b = btn[name];
+        if (b.pointer === null) return;
+        b.pointer = null;
+        b.el.classList.remove('touch-held');
+        press[name](false);
+      }
+      Object.keys(btn).forEach((name) => {
+        const b = btn[name];
+        b.el.addEventListener('pointerdown', (e) => {
+          if (b.pointer !== null) return;
+          b.el.setPointerCapture(e.pointerId);
+          b.pointer = e.pointerId;
+          b.el.classList.add('touch-held');
+          press[name](true);
+        });
+        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) =>
+          b.el.addEventListener(type, (e) => {
+            if (e.pointerId === b.pointer) releaseButton(name);
+          })
+        );
+      });
+      // Thumbs on the controls must not look like mouse moves / mouse-ups to the game:
+      // lifting the joystick thumb would let go of the USB-C held by the other one.
+      ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'click', 'contextmenu'].forEach((type) =>
+        ui.addEventListener(type, (e) => {
+          e.stopPropagation();
+          if (e.cancelable) e.preventDefault();
+        })
+      );
+      function releaseAll() {
+        Object.keys(btn).forEach(releaseButton);
+        Object.keys(KEYS).forEach((code) => setKey(code, false));
+      }
+
+      // ---------- Item slots & USB Pocket: tap / drag with a finger ----------
+      const isFinger = (e) => e.pointerType === 'touch' || e.pointerType === 'pen';
+      [[invSlot0, 'sword'], [invSlot1, 'bomb'], [invSlot2, 'pizza']].forEach(([slot, item]) => {
+        slot.addEventListener('pointerdown', (e) => {
+          if (!isFinger(e)) return;
+          e.stopPropagation(); // not an attack
+          tapKey(...ITEM_KEY[item]);
+        });
+      });
+      [['pocketWhiteItemWrap', 'white'], ['pocketBlueItemWrap', 'blue']].forEach(([id, type]) => {
+        document.getElementById(id).addEventListener('pointerdown', (e) => {
+          if (!isFinger(e) || !(type === 'white' ? whiteUsbInInventory : blueUsbInInventory)) return;
+          usbPocketOpen = false;
+          renderInventoryUI();
+          startDraggingUsbOfType(e, type);
+        });
+      });
+
+      // Phones send no "click" for a second finger, so Pause and 42 would ignore a tap made while running
+      [settingsBtn, questBtn].forEach((el) =>
+        el.addEventListener('pointerup', (e) => {
+          if (isFinger(e) && (stick.pointer !== null || Object.values(btn).some((b) => b.pointer !== null))) el.click();
+        })
+      );
+
+      // ---------- Taps on the game itself ----------
+      let fingerLast = false; // the last real press was a finger, not a mouse
+      let lastTap = 0;
+      let wanted = isTouchDevice; // show the buttons? (hidden while a keyboard or controller is used)
+      window.addEventListener(
+        'pointerdown',
+        (e) => {
+          if (!e.isTrusted) return;
+          fingerLast = isFinger(e);
+          if (!fingerLast) return;
+          wanted = true;
+          // Phones do not always send "dblclick" (the whole-pizza screen needs it)
+          const now = performance.now();
+          if (fullPizzaAnimPhase !== null && now - lastTap < 450) {
+            place.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }));
+          }
+          lastTap = now;
+        },
+        true
+      );
+      // A long press opens the context menu on phones, which the game reads as a right click (shield)
+      window.addEventListener(
+        'contextmenu',
+        (e) => {
+          if (!fingerLast) return;
+          e.preventDefault();
+          e.stopPropagation();
+        },
+        true
+      );
+      // iPhone: no pinch zoom while playing
+      document.addEventListener('gesturestart', (e) => e.preventDefault());
+      window.addEventListener('pointercancel', (e) => {
+        if (isFinger(e)) clearHeldKeys();
+      });
+      window.addEventListener('keydown', (e) => {
+        const typing = e.target && e.target.tagName === 'INPUT';
+        if (e.isTrusted && !typing && KEYS[e.code]) wanted = false;
+      });
+      window.addEventListener('gamepadconnected', () => (wanted = false));
+      window.addEventListener('blur', () => {
+        // The game forgets held keys on blur, so forget them here too
+        Object.keys(held).forEach((code) => (held[code] = false));
+        actionDown = false;
+        endStick();
+        Object.values(btn).forEach((b) => {
+          b.pointer = null;
+          b.el.classList.remove('touch-held');
+        });
+      });
+      // A phone call, a message or the home button pauses the game
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && wanted) openPauseModal();
+      });
+
+      // ---------- Phone / tablet layout, fullscreen, turning the phone ----------
+      if (isTouchDevice) {
+        root.classList.add('pwf-touch');
+        Object.keys(TOUCH_TEXT).forEach((lang) => Object.assign(GAME_TRANSLATIONS[lang], TOUCH_TEXT[lang].game));
+        applyGameLanguage(currentLanguage);
+        levelHintMonitor.querySelectorAll('span, div').forEach((el) => {
+          if (!el.children.length) el.textContent = el.textContent.replace('CLICK OUTSIDE', 'TAP OUTSIDE');
+        });
+        updateFullscreenUi();
+        // iPhones report the old size right after turning
+        window.addEventListener('orientationchange', () => setTimeout(updateFullscreenScale, 350));
+
+        // Starting a game goes fullscreen where the phone allows it (iPhones do not)
+        const canFullscreen = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+        root.classList.toggle('pwf-no-fullscreen', !canFullscreen);
+        const goFullscreen = () => {
+          if (canFullscreen && !isGameFullscreen()) toggleGameFullscreen();
+        };
+        ['homePlayBtn', 'speedrunStartBtn'].forEach((id) => document.getElementById(id).addEventListener('click', goFullscreen));
+        rotateEl.addEventListener('click', goFullscreen); // Android then turns the picture by itself
+        document.addEventListener('fullscreenchange', () => {
+          if (!isGameFullscreen() || !screen.orientation || !screen.orientation.lock) return;
+          screen.orientation.lock('landscape').catch(() => {});
+        });
+      }
+
+      // ---------- Every frame: what is shown, what the joystick holds ----------
+      function isPlaying() {
+        return !(
+          isOnHomeScreen || pauseMenuOpen || guideModalOpen || questShopModalOpen || chestModalOpen || hackingBoardOpen ||
+          giveTakeModalOpen || christmasMonitorOpen || machineChooserOpen || levelHintMonitorOpen || usbPocketOpen ||
+          speedrunMenuOpen || speedrunResultOpen || dragonWarpActive || isGameOver ||
+          introCutscenePhase !== null || fullPizzaAnimPhase !== null
+        );
+      }
+      function canOpenChest() {
+        if (chestUnlocked || pcChest.classList.contains('hidden')) return false;
+        if (!hasUsbc && !(currentLevel === 11 && lvl13ChestReady)) return false;
+        const pc = getPcPos();
+        return Math.abs(x + FIG_W * 0.5 - pc.x) < 9.5 && Math.abs(y - pc.baseY) < 13.5;
+      }
+      function showButton(name, on, text) {
+        const b = btn[name];
+        if (b.on !== on) {
+          b.on = on;
+          b.el.classList.toggle('touch-off', !on);
+          if (!on) releaseButton(name);
+        }
+        if (on && b.text !== text) {
+          b.text = text;
+          b.label.textContent = text;
+        }
+      }
+      let shown = null;
+      let shownAction = null;
+      let portrait = null;
+      let lastText = null;
+      function tick() {
+        const t = tt();
+        if (isTouchDevice) {
+          const nowPortrait = window.innerHeight > window.innerWidth && window.innerWidth < 600;
+          if (nowPortrait !== portrait) {
+            portrait = nowPortrait;
+            rotateEl.style.display = portrait ? 'flex' : 'none';
+            if (portrait) openPauseModal();
+          }
+          if (lastText !== t) {
+            lastText = t;
+            rotateEl.lastElementChild.textContent = t.rotate;
+          }
+        }
+        const on = wanted && !portrait && isPlaying();
+        if (on !== shown) {
+          shown = on;
+          ui.classList.toggle('touch-on', on);
+          if (!on) releaseAll();
+        }
+        if (on) {
+          const pod = isSwarm() && swarmState && swarmState.kind === 'pod';
+          const action = isSwarm() ? 'shoot' : { sword: 'hit', bomb: 'bomb', pizza: 'eat' }[equippedItem] || 'grab';
+          if (action !== shownAction) {
+            shownAction = action;
+            btn.action.el.querySelector('svg').innerHTML = ACTION_ICON[action];
+          }
+          showButton('jump', currentLevel !== 12 && !pod, t.jump);
+          showButton('action', !pod, t[action]);
+          showButton('open', canOpenChest(), t.open);
+          showButton('shield', superpowerActiveLevel === currentLevel, t.shield);
+          showButton('power', isExclusiveSkinActive() && !speedrunActive, t.power);
+
+          const { dx, dy } = stick;
+          const allWays = currentLevel === 12 || pod; // the robot on Level 15 jumps with JUMP
+          const side = Math.abs(dx) > 0.3;
+          setKey('KeyA', side && dx < 0);
+          setKey('KeyD', side && dx > 0);
+          // In the side view only a clear pull down crouches, so running never does it by accident
+          setKey('KeyS', allWays ? dy > 0.38 : dy > 0.6 && dy > Math.abs(dx));
+          setKey('KeyW', btn.jump.pointer !== null || (allWays && dy < -0.38));
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
     })();
   </script>
 </body>
