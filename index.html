@@ -675,7 +675,8 @@
     /* Key letters on the item slots mean nothing on a phone */
     html.pwf-touch #invSlot0 > div > span:first-child,
     html.pwf-touch #invSlot1 > div > span:first-child,
-    html.pwf-touch #invSlot2 > div > span:first-child { display: none; }
+    html.pwf-touch #invSlot2 > div > span:first-child,
+    html.pwf-touch #invSlot3 > div > span:first-child { display: none; }
 
     #touchControls {
       --u: clamp(0.8px, 0.256vmin, 1.5px);
@@ -1776,6 +1777,35 @@
           <text id="bounceBoxText" x="104" y="90" text-anchor="middle" font-family="monospace" font-weight="900" font-size="92">DVD</text>
         </g>
         <g id="bounceFx"></g>
+      </svg>
+
+      <!-- LEVEL 17: THE BOOMERANG, hologram above the PC Chest + hologram viruses (1600 x 900 units = the whole world) -->
+      <svg id="boomerangSvg" viewBox="0 0 1600 900" preserveAspectRatio="none" class="hidden absolute inset-0 w-full h-full pointer-events-none z-[15]" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="holoBeamGrad" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color="#00ff41" stop-opacity="0.6" /><stop offset="1" stop-color="#00ff41" stop-opacity="0.08" />
+          </linearGradient>
+          <pattern id="holoLines" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="3" fill="#00ff41" fill-opacity="0.2" /></pattern>
+        </defs>
+        <g id="holoMonitor">
+          <polygon points="776,716 824,716 880,634 720,634" fill="url(#holoBeamGrad)" />
+          <g id="holoScreen">
+            <rect x="716" y="520" width="168" height="114" rx="8" fill="#00ff41" fill-opacity="0.14" stroke="#00ff41" stroke-width="4" />
+            <rect x="716" y="520" width="168" height="114" rx="8" fill="url(#holoLines)" />
+            <path d="M 726 548 V 530 H 744 M 874 548 V 530 H 856 M 726 606 V 624 H 744 M 874 606 V 624 H 856" fill="none" stroke="#b8ffca" stroke-width="4" />
+            <g id="holoRing" transform="translate(800 577)"><circle r="31" fill="none" stroke="#04210c" stroke-width="21"/><circle r="31" fill="none" stroke="#00ff41" stroke-width="15"/><path d="M -29.1 -10.5 A 31 31 0 0 1 -5.3 -30.4 M 29.1 10.5 A 31 31 0 0 1 5.3 30.4" fill="none" stroke="#d6ffe0" stroke-width="5.4" stroke-linecap="round"/></g>
+          </g>
+          <g id="holoKey" class="hidden">
+            <rect x="778" y="462" width="44" height="44" rx="8" fill="#04210c" stroke="#00ff41" stroke-width="4" />
+            <text id="holoKeyText" x="800" y="494" text-anchor="middle" font-family="monospace" font-weight="900" font-size="31" fill="#ffffff">C</text>
+          </g>
+        </g>
+        <g id="holoViruses"></g>
+        <g id="holoFx"></g>
+      </svg>
+      <!-- The flying boomerang (any level) -->
+      <svg id="boomerangFlySvg" viewBox="0 0 1600 900" preserveAspectRatio="none" class="hidden absolute inset-0 w-full h-full pointer-events-none z-[21]" xmlns="http://www.w3.org/2000/svg">
+        <g id="boomerangFly"><circle r="27" fill="none" stroke="#04210c" stroke-width="19"/><circle r="27" fill="none" stroke="#00ff41" stroke-width="13"/><path d="M -25.4 -9.2 A 27 27 0 0 1 -4.6 -26.5 M 25.4 9.2 A 27 27 0 0 1 4.6 26.5" fill="none" stroke="#d6ffe0" stroke-width="4.7" stroke-linecap="round"/></g>
       </svg>
 
       <!-- LEVEL 13: VIRUS 3.0, the triangle dragon (all drawn by the dragon engine, 1600 x 900 units = the whole world) -->
@@ -3289,6 +3319,9 @@
                   />
                 </g>
 
+                <!-- Held Boomerang (Z) -->
+                <g id="heldBoomerang" class="hidden" transform="translate(124, 100) scale(0.72)"><circle r="27" fill="none" stroke="#04210c" stroke-width="19"/><circle r="27" fill="none" stroke="#00ff41" stroke-width="13"/><path d="M -25.4 -9.2 A 27 27 0 0 1 -4.6 -26.5 M 25.4 9.2 A 27 27 0 0 1 4.6 26.5" fill="none" stroke="#d6ffe0" stroke-width="4.7" stroke-linecap="round"/></g>
+
                 <!-- Held 8-Bit Bomb (R) (Normal) / Detailed 32x32 Christmas Ball Ornament (Christmas Mode) -->
                 <g id="heldBomb" class="hidden" transform="translate(108, 84) scale(1.7)" shape-rendering="crispEdges">
                   <g id="heldBombNormal" transform="scale(2)">
@@ -4014,6 +4047,12 @@
         <div class="w-3 h-1 bg-[#1b1e24] border-x border-[#090a0c]"></div>
         <div class="w-7 h-1 bg-[#252830] border border-[#090a0c] rounded-sm"></div>
       </div>
+      <!-- Boomerang (Z), only shown once you own it -->
+      <div id="invSlot3Wrapper" class="hidden flex flex-col items-center">
+        <div id="invSlot3" class="relative w-12 h-11 bg-[#22262e] border-2 border-[#090a0c] rounded-[4px] shadow-md p-[3px] pb-[7px] flex items-center justify-center"></div>
+        <div class="w-3 h-1 bg-[#1b1e24] border-x border-[#090a0c]"></div>
+        <div class="w-7 h-1 bg-[#252830] border border-[#090a0c] rounded-sm"></div>
+      </div>
     </div>
 
     <!-- Summoned USB on Screen (Appears when pocket is closed and you press 1 or 2; grab and drag it to the top-left USB input!) -->
@@ -4664,7 +4703,7 @@
           <div><span class="text-[#ffe600] font-bold">S</span>: Crouch (your head stays normal size and legs tuck cleanly).</div>
           <div><span class="text-[#ffe600] font-bold">Left Click (in air on USB-C)</span>: Click to rip USB-C into your hand. Hold to hug the USB-C or hold the ripped wire from the side with one visible hand.</div>
           <div><span class="text-[#ffe600] font-bold">SPACE</span>: Unlock PC Chest when holding USB-C. Then <span class="text-[#00ff41] font-bold">jump straight into the green light portal</span> to teleport!</div>
-          <div><span class="text-[#ffe600] font-bold">E / R / T</span>: Equip or unequip Sword, Bomb, or Pizza (0.2s switch cooldown). Change skins in the <span class="text-[#00ff41] font-bold">42 &rarr; SKIN</span> menu!</div>
+          <div><span class="text-[#ffe600] font-bold">E / R / T</span>: Equip or unequip Sword, Bomb, or Pizza (0.2s switch cooldown). Change skins in the <span class="text-[#00ff41] font-bold">42 &rarr; SKIN</span> menu! <span class="text-[#ffe600] font-bold">C</span>: Take the boomerang on Level 17. <span class="text-[#ffe600] font-bold">Z</span>: Hold the boomerang.</div>
           <div><span class="text-[#ffe600] font-bold">CONTROLLER</span>: Left stick / D-pad move, A jump, X attack &amp; grab USB-C, Y open chest, B shield, LB / RB switch item, RT put item away, START pause. Right stick moves a cursor, LT clicks. In menus: stick / D-pad pick a button, A click, B back, right stick scrolls. Nintendo: B jump, Y attack, X chest / rip USB-C, A shield, L pause, R item.</div>
         </div>
 
@@ -7200,6 +7239,9 @@
     const invSlot0 = document.getElementById('invSlot0');
     const invSlot1 = document.getElementById('invSlot1');
     const invSlot2 = document.getElementById('invSlot2');
+    const invSlot3 = document.getElementById('invSlot3');
+    const invSlot3Wrapper = document.getElementById('invSlot3Wrapper');
+    const heldBoomerang = document.getElementById('heldBoomerang');
 
     const COIN_PIXEL_SVG = `<svg viewBox="0 0 16 16" class="w-4 h-4 shrink-0" shape-rendering="crispEdges">
       <rect x="5" y="1" width="6" height="14" fill="#000000" />
@@ -7463,6 +7505,7 @@
     </svg>`;
 
     // Silvester / New Year's Eve Icons (31.12.2026 / 31.12.2027)
+    const BOOMERANG_SVG = `<svg viewBox="-38 -38 76 76" class="w-full h-full"><circle r="27" fill="none" stroke="#04210c" stroke-width="19"/><circle r="27" fill="none" stroke="#00ff41" stroke-width="13"/><path d="M -25.4 -9.2 A 27 27 0 0 1 -4.6 -26.5 M 25.4 9.2 A 27 27 0 0 1 4.6 26.5" fill="none" stroke="#d6ffe0" stroke-width="4.7" stroke-linecap="round"/></svg>`;
     const SWORD_SILVESTER_SVG = `<svg viewBox="0 0 16 16" class="w-full h-full" shape-rendering="crispEdges">
       <rect x="2" y="12" width="2" height="2" fill="#94a3b8" />
       <rect x="3" y="11" width="2" height="2" fill="#cbd5e1" />
@@ -8508,6 +8551,10 @@
           cx: p.cx, topPct: 92 - p.surfaceY, surfaceY: p.surfaceY, halfW: 2.4, digit: String(i % 2), shape: 'circle', indestructible: true, paint: p,
         }));
       }
+      if (lvl === 17) {
+        // Level 17 (The Boomerang): two steps to throw from higher up
+        return [22, 78].map((cx, i) => ({ cx, topPct: 92 - 22, surfaceY: 22, halfW: 2.8, digit: String(i), shape: 'circle', indestructible: true }));
+      }
       return [];
     }
 
@@ -8718,6 +8765,7 @@
         return { x: 20, baseY: 0 };
       }
       if (lvl === 16) return { x: 93, baseY: 0 };
+      if (lvl === 17) return { x: 50, baseY: 0 }; // right in the middle, under the hologram
       return { x: 90, baseY: 0 };
     }
 
@@ -8808,11 +8856,13 @@
       return { x: pos.x, bottomY: pos.y + 8 };
     }
 
-    const MAX_LEVEL = 16;
+    const MAX_LEVEL = 17;
     // Level 16 is a huge room: the guy, his jumps and his speed are smaller there
     const BOUNCE_ROOM_SCALE = 0.62;
     const roomScale = () => (currentLevel === 16 ? BOUNCE_ROOM_SCALE : 1);
     var bounceState = null; // null outside Level 16
+    var boomerangLevel = null; // null outside Level 17
+    var boomerangFlight = null; // the boomerang in the air (any level)
     const SPEEDRUN_LAST_LEVEL = 13; // a run ends when the dragon is beaten
     const UNLIMITED_FPS_SENTINEL = 241;
     let eightBitModeEnabled = false;
@@ -12996,6 +13046,7 @@
       14: { code: 'HANGAR', left: 32, top: 76, rot: 0, size: 2.2, color: '#7d8da0', op: 0.8 }, // painted on the hangar wall (#hangarCode)
       15: { code: 'ROCKET', left: 50, top: 80, rot: 0, size: 2.2, color: '#e2e8f0', op: 0.8 },
       16: { code: 'BOUNCE', left: 50, top: 86, rot: 0, size: 1.9, color: '#e2e8f0', op: 0.8 },
+      17: { code: 'RETURN', left: 34, top: 80, rot: 0, size: 2.2, color: '#e2e8f0', op: 0.8 }, // the PC Chest is in the middle
     };
     var levelSecretCodeEl = document.getElementById('levelSecretCode');
     const levelCodeForm = document.getElementById('levelCodeForm');
@@ -13396,7 +13447,7 @@
     let wobbleAngle = 0;
     let mouseLeftDown = false;
 
-    let inventory = { sword: 0, bomb: 0, pizza: 0 };
+    let inventory = { sword: 0, bomb: 0, pizza: 0, boomerang: 0 };
     let swordRangeMult = 1.0;
     let swordDamage = 1.0;
     let bombRangeX = 20;
@@ -13896,7 +13947,9 @@
             : (silv ? PIZZA_SILVESTER_SVG : (isChristmasMode ? PIZZA_XMAS_SVG : PIZZA_SVG)),
           count: wholePizzaCount > 0 ? wholePizzaCount : inventory.pizza,
         },
+        { el: invSlot3, key: 'Z', item: 'boomerang', svg: BOOMERANG_SVG, count: inventory.boomerang },
       ];
+      invSlot3Wrapper.classList.toggle('hidden', !(inventory.boomerang > 0));
 
       slots.forEach(({ el, key, item, svg, count }) => {
         // Selecting an inventory slot works even when count === 0 (e.g. to hide held USB-C in hand!)
@@ -13968,6 +14021,7 @@
       if (heldSantaBagWeapon) heldSantaBagWeapon.classList.toggle('hidden', !santaBagSlamEquipped);
       if (guySantaBagBack) guySantaBagBack.classList.toggle('hidden', !santaOnNow || santaBagSlamEquipped);
       heldBomb.classList.toggle('hidden', !(equippedItem === 'bomb' && inventory.bomb > 0));
+      heldBoomerang.classList.toggle('hidden', !(equippedItem === 'boomerang' && inventory.boomerang > 0 && !boomerangFlight));
       const showWholePizzaInHand =
         equippedItem === 'pizza' && (wholePizzaCount > 0 || (wholePizzaReady && isEating));
       const showSlicePizzaInHand =
@@ -14504,6 +14558,9 @@
       // - Press Z in air -> Kamikaze dive straight down!
       // - Hold Z -> fills charge bar above his head -> fast screen shake + flames around body + 2.5x speed for 10s!
       if ((k === 'z' || e.code === 'KeyZ') && !e.repeat) {
+        // Z also takes the boomerang in the hand. With the special skin only a short tap on the ground does (see keyup).
+        if (!isExclusiveSkinActive()) toggleBoomerangInHand();
+        zTapStart = performance.now();
         if (
           isExclusiveSkinActive() &&
           !isGameOver &&
@@ -14532,11 +14589,15 @@
             getActivePlatforms().some((p) => Math.abs(fCxZ - p.cx) <= p.halfW + 0.75 && Math.abs(y - p.surfaceY) < 1.3);
           if (!onSurfZ && !kamikazeActive && !isHoldingUsbc && !isRidingZipline) {
             kamikazeActive = true;
+            zTapStart = 0;
             vy = -215;
             playerMovedInCurrentLevel = true;
           }
         }
       }
+
+      // Level 17: C takes the boomerang from the hologram (Space too: that is the chest button on controllers and phones)
+      if ((k === 'c' || e.code === 'KeyC' || e.code === 'Space') && !e.repeat) collectBoomerang();
 
       // Pressing F (or Q) activates the Shield if a USB is plugged in for this level!
       if ((k === 'f' || e.code === 'KeyF' || k === 'q' || e.code === 'KeyQ') && !e.repeat) {
@@ -14614,6 +14675,8 @@
         jumpKeyLatched = false;
       }
       if (k === 'z' || e.code === 'KeyZ') {
+        if (isExclusiveSkinActive() && performance.now() - zTapStart < 250) toggleBoomerangInHand();
+        zTapStart = 0;
         zKeyHeld = false;
         zHoldTime = 0;
         zChargeProgress = 0;
@@ -14690,6 +14753,8 @@
         useBomb();
       } else if (equippedItem === 'pizza' && (wholePizzaReady || (inventory.pizza > 0 && hitsTaken > 0)) && !isEating) {
         usePizza();
+      } else if (equippedItem === 'boomerang' && inventory.boomerang > 0) {
+        throwBoomerang();
       } else {
         // Clicking the mouse when no usable weapon is firing activates the ')' / '(' Shield (only if not holding a non-USBC item)!
         activateShield();
@@ -15226,9 +15291,10 @@
       invulnTimer = 0.85;
     }
 
-    function checkSwordHits() {
-      if (!isSlashing) return;
-      const slashRect = swordSlashOuter.getBoundingClientRect();
+    // The flying boomerang hits with the same rules as the sword: it passes its own rectangle
+    function checkSwordHits(boomerangRect) {
+      if (!isSlashing && !boomerangRect) return;
+      const slashRect = boomerangRect || swordSlashOuter.getBoundingClientRect();
       if (slashRect.width === 0 || slashRect.height === 0) return;
 
       if (!slashHitBall && ballAlive && levelHasBall()) {
@@ -15371,11 +15437,9 @@
 
     let currentSlashId = 0;
 
-    function useSword() {
+    // A new swing (or a new flight of the boomerang): every monster can be hit once again
+    function startNewHitWindow() {
       currentSlashId += 1;
-      isSlashing = true;
-      slashElapsed = 0;
-      swordCooldown = hackState.noSwordCooldown ? 0.05 : 1.0; // 1 second delay between slashing the sword
       slashHitBall = false;
       slashHitSquare = false;
       slashHitTriangle = false;
@@ -15387,6 +15451,13 @@
       for (const c of bossPostDeathCubes) {
         c.hitThisSlash = false;
       }
+    }
+
+    function useSword() {
+      startNewHitWindow();
+      isSlashing = true;
+      slashElapsed = 0;
+      swordCooldown = hackState.noSwordCooldown ? 0.05 : 1.0; // 1 second delay between slashing the sword
 
       // Double jump: if in the air with sword in hand when you slash, jump again!
       if (!isPlayerGrounded() && (!hasDoubleJumped || hackState.infiniteJump)) {
@@ -17053,7 +17124,7 @@
       figure.classList.add('hidden');
 
       const goToNextLevel = () => {
-        // After the last level (Level 16), end the run with victory!
+        // After the last level (MAX_LEVEL), end the run with victory!
         if (currentLevel >= MAX_LEVEL) {
           world.classList.add('hidden');
           world.classList.remove('tv-shutting-down');
@@ -17195,6 +17266,8 @@
           spawnLevel15SwarmWorld();
         } else if (currentLevel === 16) {
           spawnLevel16BounceWorld();
+        } else if (currentLevel === 17) {
+          spawnLevel17BoomerangWorld();
         } else {
           // Level 4 or 5
           ball.classList.add('hidden');
@@ -17420,6 +17493,8 @@
         spawnLevel15SwarmWorld();
       } else if (currentLevel === 16) {
         spawnLevel16BounceWorld();
+      } else if (currentLevel === 17) {
+        spawnLevel17BoomerangWorld();
       } else {
         // Level 4 or 5
         ball.classList.add('hidden');
@@ -17624,7 +17699,7 @@
       wobbleAngle = 0;
       wobbleVel = 0;
 
-      inventory = { sword: 0, bomb: 0, pizza: 0 };
+      inventory = { sword: 0, bomb: 0, pizza: 0, boomerang: 0 };
       swordRangeMult = 1.0;
       swordDamage = 1.0;
       bombRangeX = 20;
@@ -19232,6 +19307,7 @@
         if (swordCooldown > 0) {
           swordCooldown = Math.max(0, swordCooldown - dt);
         }
+        if (boomerangFlight) moveBoomerang(dt);
 
         // White ')' or '(' Shield:
         // Reliable activation (follows the player for its full duration and blocks monsters, wires, projectiles, Boss attacks, and cable lightning!)
@@ -22375,7 +22451,10 @@
 
     function maybeShowLevelHintForCurrentLevel() {
       const t = GAME_TRANSLATIONS[currentLanguage] || GAME_TRANSLATIONS.en;
-      const hint = currentLevel === 16 ? { title: t.bounceTitle, subtitle: t.bounceSubtitle, body: t.bounceHint } : LEVEL_HINTS[currentLevel];
+      const hint = {
+        16: { title: t.bounceTitle, subtitle: t.bounceSubtitle, body: t.bounceHint },
+        17: { title: t.boomerangTitle, subtitle: t.bounceSubtitle, body: t.boomerangHint },
+      }[currentLevel] || LEVEL_HINTS[currentLevel];
       if (!hint || speedrunActive) return;
       if (shownHintLevels.has(currentLevel)) return;
       shownHintLevels.add(currentLevel);
@@ -23050,6 +23129,7 @@
       clearHangarWorld();
       clearSwarmWorld();
       clearBounceWorld();
+      clearBoomerangWorld();
     }
 
     function resetSpeedHazardsOnRespawn() {
@@ -23067,6 +23147,10 @@
     // LEVEL 11 COMBAT HOOKS (Sword Wire Slicing + Dropped Monsters + 8 Shooters!)
     // -------------------------------------------------------------------------
     function checkSwordHitsExpansion(slashRect) {
+      if (currentLevel === 17) {
+        swordTouchesHoloVirus(slashRect);
+        return;
+      }
       if (currentLevel === 13) {
         checkSwordHitsDragon(slashRect);
         return;
@@ -23211,6 +23295,10 @@
       }
       if (currentLevel === 16) {
         updateLevel16BounceWorld();
+        return;
+      }
+      if (currentLevel === 17) {
+        updateLevel17BoomerangWorld(dt, monsterDt, effectiveFigH);
         return;
       }
       if (currentLevel === 12) {
@@ -25055,6 +25143,272 @@
       else st.riding = y > 0 && on(st.top);
     }
 
+    // =====================================================================
+    // LEVEL 17: THE BOOMERANG (v1.23). A hologram above the PC Chest shows a green ring: the boomerang.
+    // - C (or the chest button) near the chest takes it. It gets its own inventory slot; Z takes it in the hand.
+    // - Attack throws it the way the guy looks. It slows down, turns and flies back to wherever he is by then.
+    // - Two waves of hologram viruses: only the boomerang hits them. The second wave has a shield on the side of
+    //   the guy, so the boomerang must fly past and hit from behind on the way back.
+    // - All viruses gone = the PC Chest opens its portal. On other levels the boomerang hits like the sword.
+    // =====================================================================
+    const HOLO_WAVES = [
+      // center x and height above the floor (%), ax / ay = how far it floats
+      [{ cx: 74, cy: 9, ax: 10, ay: 1 }, { cx: 30, cy: 33, ax: 11, ay: 3 }, { cx: 72, cy: 40, ax: 13, ay: 4 }],
+      [{ cx: 76, cy: 10, ax: 9, ay: 1 }, { cx: 26, cy: 13, ax: 7, ay: 2 }, { cx: 50, cy: 44, ax: 17, ay: 3 }].map((v) => ({ ...v, shield: true })),
+    ];
+    // World units: 1600 x 900
+    const HOLO_VIRUS_R = 44;
+    const BOOMERANG_R = 33;
+    const BOOMERANG_SPEED = 1500;
+    const BOOMERANG_BRAKE = 1600; // speed² / (2 · brake) = about 44 % of the screen
+    const BOOMERANG_BACK_SPEED = 1650;
+    let inputHint = 'keys'; // what the player uses now: 'keys' | 'pad' | 'nintendo' | 'touch' (for button names in tips)
+    let zTapStart = 0;
+    window.addEventListener('keydown', (e) => e.isTrusted && (inputHint = 'keys'), true);
+    const boomerangEl = (id) => document.getElementById(id);
+    const boomerangText = () => GAME_TRANSLATIONS[currentLanguage] || GAME_TRANSLATIONS.en;
+
+    function spawnLevel17BoomerangWorld() {
+      currentLevel = 17;
+      refillLives(); // like Levels 13-16
+      clearSpecialEntities();
+      configureUsbcForLevel(17);
+      ballAlive = false;
+      ball.classList.add('hidden');
+      squareAlive = false;
+      squareVirus.classList.add('hidden');
+      inventory.boomerang = 0; // it is waiting on the hologram
+      if (equippedItem === 'boomerang') equippedItem = null;
+      renderInventoryUI();
+      boomerangLevel = { clock: 0, wave: -1, waveTimer: 0, viruses: [], tipTimer: 0, shieldTips: 0, solved: false };
+      boomerangEl('holoMonitor').style.cssText = 'transform-box: fill-box; transform-origin: 50% 100%;';
+      boomerangEl('holoViruses').innerHTML = '';
+      boomerangEl('holoFx').innerHTML = '';
+      boomerangEl('holoMonitor').classList.remove('hidden');
+      boomerangEl('boomerangSvg').classList.remove('hidden');
+    }
+
+    function clearBoomerangWorld() {
+      boomerangFlight = null;
+      boomerangEl('boomerangFlySvg').classList.add('hidden');
+      if (!boomerangLevel) return;
+      boomerangLevel = null;
+      boomerangEl('boomerangSvg').classList.add('hidden');
+      boomerangEl('holoViruses').innerHTML = '';
+      boomerangEl('holoFx').innerHTML = '';
+    }
+
+    function canCollectBoomerang() {
+      return Boolean(boomerangLevel) && inventory.boomerang === 0 && !isGlitching && canOpenSettings() &&
+        Math.abs(x + FIG_W * 0.5 - getPcPos().x) < 10 && y < 36;
+    }
+
+    function collectBoomerang() {
+      if (!canCollectBoomerang()) return;
+      inventory.boomerang = 1;
+      boomerangLevel.waveTimer = 1.6;
+      renderInventoryUI();
+      GameAudio.sfx('reward');
+      // The hologram folds together
+      const holo = boomerangEl('holoMonitor');
+      const st = boomerangLevel;
+      holo.animate([{ transform: 'scale(1, 1)', opacity: 1 }, { transform: 'scale(1.15, 0.08)', opacity: 1, offset: 0.7 }, { transform: 'scale(0, 0.03)', opacity: 0 }],
+        { duration: 420, easing: 'ease-in' }).onfinish = () => st === boomerangLevel && holo.classList.add('hidden');
+      const t = boomerangText();
+      const tip = { keys: `${t.boomerangHold} Z`, pad: `${t.boomerangSwitch} LB / RB`, nintendo: `${t.boomerangSwitch} R`, touch: t.boomerangTap }[inputHint];
+      showWorldFloatingToast(tip, '#00ff41', 50, 30, 3);
+    }
+
+    function toggleBoomerangInHand() {
+      if (!(inventory.boomerang > 0) || currentLevel === 15 || isOnHomeScreen || pauseMenuOpen || !canOpenSettings() || guideModalOpen || questShopModalOpen ||
+        isSlashing || isEating || isHoldingUsbc || itemSwitchCooldown > 0) return;
+      equippedItem = equippedItem === 'boomerang' ? null : 'boomerang';
+      itemSwitchCooldown = 0.2;
+      renderInventoryUI();
+    }
+
+    function throwBoomerang() {
+      if (boomerangFlight) return;
+      boomerangFlight = { px: (x + FIG_W * 0.5 + facing * 3) * 16, py: 810 - (y + FIG_H * 0.5) * 9, dir: facing, speed: BOOMERANG_SPEED, back: false, clock: 0 };
+      startNewHitWindow();
+      GameAudio.sfx('throw');
+      renderInventoryUI(); // the hand is empty now
+      boomerangEl('boomerangFlySvg').classList.remove('hidden');
+      moveBoomerang(0);
+    }
+
+    function turnBoomerangBack() {
+      const f = boomerangFlight;
+      f.back = true;
+      f.speed = 150;
+      startNewHitWindow();
+    }
+
+    function moveBoomerang(dt) {
+      const f = boomerangFlight;
+      f.clock += dt;
+      if (!f.back) {
+        f.px += f.dir * f.speed * dt;
+        f.speed -= BOOMERANG_BRAKE * dt;
+        if (f.speed <= 0 || f.px < BOOMERANG_R || f.px > 1600 - BOOMERANG_R) turnBoomerangBack();
+      } else {
+        f.speed = Math.min(BOOMERANG_BACK_SPEED, f.speed + 2600 * dt);
+        const dx = (x + FIG_W * 0.5) * 16 - f.px;
+        const dy = 810 - (y + FIG_H * 0.5) * 9 - f.py;
+        const d = Math.hypot(dx, dy);
+        if (d < 45) {
+          boomerangFlight = null;
+          boomerangEl('boomerangFlySvg').classList.add('hidden');
+          playCircuitBeepSound(620, 0.06, 'triangle');
+          renderInventoryUI();
+          return;
+        }
+        const go = Math.min(d, f.speed * dt);
+        f.px += (dx / d) * go;
+        f.py += (dy / d) * go;
+      }
+      // Lying flat and turning, so the ring looks like an ellipse that wobbles
+      const spin = f.clock * 900 * f.dir;
+      const flat = 0.62 + 0.3 * Math.sin(f.clock * 17);
+      boomerangEl('boomerangFly').setAttribute('transform', `translate(${f.px.toFixed(1)} ${f.py.toFixed(1)}) rotate(${(-14 * f.dir).toFixed(0)}) scale(1 ${flat.toFixed(2)}) rotate(${spin.toFixed(0)})`);
+      if (boomerangLevel) hitHoloViruses();
+      else if (dt > 0) checkSwordHits(boomerangEl('boomerangFly').getBoundingClientRect());
+    }
+
+    function spawnHoloWave(index) {
+      const st = boomerangLevel;
+      st.wave = index;
+      const calm = sisterModeEnabled ? 0.6 : 1;
+      st.viruses = HOLO_WAVES[index].map((v, i) => {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        const digits = [[-20, -12, 1], [8, -18, 0], [24, 8, 1], [-6, 12, 0], [-26, 22, 1], [12, 34, 0]];
+        el.innerHTML = `
+          <g class="holo-body">
+            <circle r="${HOLO_VIRUS_R}" fill="#00ff41" fill-opacity="0.2" stroke="#00ff41" stroke-width="4"/>
+            <circle r="${HOLO_VIRUS_R}" fill="url(#holoLines)"/>
+            <g class="holo-spin" fill="#b8ffca" font-family="monospace" font-weight="900" font-size="27" text-anchor="middle">
+              <circle r="33" fill="none" stroke="#00ff41" stroke-width="2" stroke-dasharray="9 8" opacity="0.7"/>
+              ${digits.map(([dx, dy, d]) => `<text x="${dx}" y="${dy + 4}">${d}</text>`).join('')}
+            </g>
+          </g>
+          ${v.shield ? '<g class="holo-shield"><path d="M 34 -58 A 67 67 0 0 1 34 58" fill="none" stroke="#04210c" stroke-width="17" stroke-linecap="round"/><path d="M 34 -58 A 67 67 0 0 1 34 58" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round"/></g>' : ''}`;
+        boomerangEl('holoViruses').appendChild(el);
+        return { ...v, el, spin: el.querySelector('.holo-spin'), shieldEl: el.querySelector('.holo-shield'), phase: i * 2.1, calm, age: -i * 0.25, side: 1, px: 0, py: 0, alive: true };
+      });
+      GameAudio.sfx('monitor');
+    }
+
+    function holoBurst(px, py) {
+      for (let i = 0; i < 12; i++) {
+        const el = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        el.textContent = String(i % 2);
+        el.setAttribute('x', String(px));
+        el.setAttribute('y', String(py));
+        el.setAttribute('fill', '#00ff41');
+        el.setAttribute('font-family', 'monospace');
+        el.setAttribute('font-weight', '900');
+        el.setAttribute('font-size', '30');
+        boomerangEl('holoFx').appendChild(el);
+        const a = (i / 12) * Math.PI * 2;
+        el.animate([{ transform: 'translate(0, 0)', opacity: 1 }, { transform: `translate(${Math.cos(a) * 130}px, ${Math.sin(a) * 130}px)`, opacity: 0 }],
+          { duration: 600, easing: 'ease-out' }).onfinish = () => el.remove();
+      }
+    }
+
+    function holoTip(text) {
+      if (boomerangLevel.tipTimer > 0) return;
+      boomerangLevel.tipTimer = 5;
+      showWorldFloatingToast(text, '#ffe600', 50, 52, 2.5);
+    }
+
+    function hitHoloViruses() {
+      const f = boomerangFlight;
+      for (const v of boomerangLevel.viruses) {
+        if (!v.alive || v.age < 0.6) continue;
+        const dx = f.px - v.px;
+        if (Math.hypot(dx, f.py - v.py) > HOLO_VIRUS_R + BOOMERANG_R + (v.shield && !f.back ? 14 : 0)) continue;
+        // The shield is always on the side of the guy, so it stops the boomerang on the way out
+        if (v.shield && !f.back) {
+          GameAudio.sfx('blocked');
+          v.shieldEl.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: 260 });
+          turnBoomerangBack();
+          v.blockedFlight = f; // bouncing off the shield is not a hit from behind
+          boomerangLevel.shieldTips += 1;
+          if (boomerangLevel.shieldTips % 2 === 1) holoTip(boomerangText().boomerangShield);
+          return;
+        }
+        if (v.blockedFlight === f) continue;
+        v.alive = false;
+        v.el.remove();
+        holoBurst(v.px, v.py);
+        GameAudio.sfx('killBall');
+        awardCoins(1, v.px / 16, Math.max(4, (810 - v.py) / 9));
+      }
+    }
+
+    function swordTouchesHoloVirus(slashRect) {
+      if (!boomerangLevel) return;
+      if (boomerangLevel.viruses.some((v) => v.alive && rectsTouch(slashRect, v.el.getBoundingClientRect(), 4, 4))) holoTip(boomerangText().boomerangOnly);
+    }
+
+    function updateLevel17BoomerangWorld(dt, monsterDt, effectiveFigH) {
+      const st = boomerangLevel;
+      if (!st) return;
+      st.clock += dt;
+      st.tipTimer = Math.max(0, st.tipTimer - dt);
+
+      if (inventory.boomerang === 0) {
+        boomerangEl('holoScreen').setAttribute('transform', `translate(0 ${(Math.sin(st.clock * 2.2) * 5).toFixed(1)})`);
+        boomerangEl('holoScreen').setAttribute('opacity', Math.sin(st.clock * 31) * Math.sin(st.clock * 7.3) > 0.93 ? '0.55' : '1');
+        boomerangEl('holoRing').setAttribute('transform', `translate(800 577) rotate(${(st.clock * 40).toFixed(1)}) scale(${(1 + Math.sin(st.clock * 3) * 0.06).toFixed(3)})`);
+        const near = canCollectBoomerang() && inputHint !== 'touch'; // phones get a TAKE button
+        boomerangEl('holoKey').classList.toggle('hidden', !near);
+        if (near) boomerangEl('holoKeyText').textContent = { pad: 'Y', nintendo: 'X' }[inputHint] || 'C';
+        return;
+      }
+
+      if (st.waveTimer > 0) {
+        st.waveTimer -= dt;
+        if (st.waveTimer <= 0) spawnHoloWave(st.wave + 1);
+        return;
+      }
+      if (st.solved) return;
+
+      const gx = (x + FIG_W * 0.5) * 16;
+      const gy = 810 - (y + effectiveFigH * 0.5) * 9;
+      for (const v of st.viruses) {
+        if (!v.alive) continue;
+        v.age += monsterDt;
+        v.phase += monsterDt * v.calm;
+        v.px = (v.cx + Math.sin(v.phase * 0.9) * v.ax) * 16;
+        v.py = 810 - (v.cy + Math.sin(v.phase * 1.7) * v.ay) * 9;
+        const size = Math.max(0, Math.min(1, v.age / 0.6));
+        v.el.setAttribute('transform', `translate(${v.px.toFixed(1)} ${v.py.toFixed(1)}) scale(${size.toFixed(2)})`);
+        v.spin.setAttribute('transform', `rotate(${(v.phase * 50).toFixed(1)})`);
+        if (v.shield) {
+          // A small dead zone, so the shield does not flicker when the guy is right below
+          if (Math.abs(gx - v.px) > 20) v.side = gx > v.px ? 1 : -1;
+          v.shieldEl.setAttribute('transform', `scale(${v.side} 1)`);
+        }
+        // Half see-through while it appears: it can't hurt or be hit yet
+        v.el.setAttribute('opacity', v.age < 1 ? '0.55' : '1');
+        if (v.age > 1 && Math.abs(gx - v.px) < HOLO_VIRUS_R + 26 && Math.abs(gy - v.py) < HOLO_VIRUS_R + effectiveFigH * 4.5 - 12) {
+          if (shieldTimer <= 0) triggerHitSequence();
+        }
+      }
+
+      if (st.viruses.every((v) => !v.alive)) {
+        if (st.wave + 1 < HOLO_WAVES.length) {
+          st.waveTimer = 1.2;
+        } else {
+          st.solved = true;
+          playRiddleSolvedChime();
+          chestUnlocked = true;
+          finishChestAndOpenPortal();
+        }
+      }
+    }
+
     // =========================================================================
     // LEVEL 13: VIRUS 3.0 — THE TRIANGLE DRAGON (last boss, wakes up in the campfire of Level 12)
     // - Repeats: spike rain -> fire breath -> low dive -> dives into the floor and is stuck = hit him
@@ -26429,6 +26783,13 @@
         bounceSubtitle: 'SYSTEM HINT',
         bounceHint: 'The DVD rectangle changes color every time it bumps into something, always in the same secret order. Find out which color the order starts with, then land on the platforms in that order. Too high? Ride on the rectangle! A wrong color starts the order again.',
         bounceTip: 'LOOK AT THE DVD WHEN THE ORDER STARTS AGAIN',
+        boomerangTitle: 'LEVEL 17: THE BOOMERANG',
+        boomerangHint: 'Something green is floating above the PC Chest. Take it! It is a boomerang: it flies away and comes back to you. Only the boomerang can hit the hologram viruses. If one has a shield, throw the boomerang past it and hit it from behind on the way back.',
+        boomerangHold: 'HOLD THE BOOMERANG WITH',
+        boomerangSwitch: 'SWITCH TO THE BOOMERANG WITH',
+        boomerangTap: 'TAP THE BOOMERANG AT THE TOP RIGHT',
+        boomerangOnly: 'ONLY THE BOOMERANG CAN HIT HOLOGRAMS',
+        boomerangShield: 'SHIELD! HIT IT ON THE WAY BACK',
         give: 'GIVE',
         take: 'TAKE',
         back: 'BACK',
@@ -26452,7 +26813,7 @@
           'S: Crouch (or move down on Level 12).',
           'Left Click: Attack with Sword/Bomb, eat Pizza, summon Shield, or grab USB-C in mid-air.',
           'SPACE: Unlock PC Chest when holding USB-C. Jump into the green light portal to teleport!',
-          'E / R / T: Equip Sword, Bomb, or Pizza. Open 42 for Quests, Shop & Skins!',
+          'E / R / T: Equip Sword, Bomb, or Pizza. Open 42 for Quests, Shop & Skins! C: Take the boomerang on Level 17. Z: Hold the boomerang.',
           'CONTROLLER: Left stick / D-pad move, A jump, X attack & grab USB-C, Y open chest, B shield, LB / RB switch item, RT put item away, START pause. Right stick moves a cursor, LT clicks. In menus: stick / D-pad pick a button, A click, B back, right stick scrolls. Nintendo: B jump, Y attack, X chest / rip USB-C, A shield, L pause, R item.',
         ],
         padConnected: '🎮 Controller connected!',
@@ -26556,6 +26917,13 @@
         bounceSubtitle: '系统提示',
         bounceHint: 'DVD 方块每次撞到东西都会变色，顺序永远一样，但是保密。找出顺序从哪种颜色开始，然后按这个顺序落到平台上。太高了？站到方块上！踩错颜色就要从头开始。',
         bounceTip: '顺序重新开始时，注意看 DVD',
+        boomerangTitle: '第 17 关：回旋镖',
+        boomerangHint: '电脑宝箱上方漂浮着一个绿色的东西。拿走它！这是回旋镖：它会飞出去，再飞回你手里。只有回旋镖能打中全息病毒。如果病毒有护盾，就让回旋镖从旁边飞过，在飞回来时从背后打中它。',
+        boomerangHold: '拿起回旋镖：',
+        boomerangSwitch: '切换到回旋镖：',
+        boomerangTap: '点右上角的回旋镖',
+        boomerangOnly: '只有回旋镖能打中全息病毒',
+        boomerangShield: '有护盾！等它飞回来时打中',
         give: '赠送',
         take: '接收',
         back: '返回',
@@ -26579,7 +26947,7 @@
           'S：下蹲（第 12 关为向下移动）。',
           '鼠标左键：挥剑、投掷炸弹、吃披萨、开启护盾或在空中抓取 USB-C。',
           '空格键 (SPACE)：手持 USB-C 时解锁电脑宝箱，跳入绿色传送门进入下一关！',
-          'E / R / T：装备剑、炸弹或披萨。点击 42 打开任务、商店与皮肤！',
+          'E / R / T：装备剑、炸弹或披萨。点击 42 打开任务、商店与皮肤！ C：在第 17 关拿取回旋镖。Z：手持回旋镖。',
           '手柄：左摇杆 / 方向键移动，A 跳跃，X 攻击并抓取 USB-C，Y 打开宝箱，B 护盾，LB / RB 切换物品，RT 收起物品，START 暂停。右摇杆移动光标，LT 点击。菜单中：摇杆 / 方向键选择按钮，A 点击，B 返回，右摇杆滚动。任天堂手柄：B 跳跃，Y 攻击，X 宝箱 / 扯下 USB-C，A 护盾，L 暂停，R 物品。',
         ],
         padConnected: '🎮 手柄已连接！',
@@ -26683,6 +27051,13 @@
         bounceSubtitle: 'PISTA DEL SISTEMA',
         bounceHint: 'El rectángulo DVD cambia de color cada vez que choca, siempre en el mismo orden secreto. Descubre con qué color empieza el orden y cae en las plataformas en ese orden. ¿Demasiado alto? ¡Súbete al rectángulo! Un color equivocado reinicia el orden.',
         bounceTip: 'MIRA EL DVD CUANDO EL ORDEN VUELVE A EMPEZAR',
+        boomerangTitle: 'NIVEL 17: EL BUMERÁN',
+        boomerangHint: 'Algo verde flota sobre el cofre PC. ¡Tómalo! Es un bumerán: se va volando y vuelve a ti. Solo el bumerán puede golpear a los virus holográficos. Si uno tiene escudo, lanza el bumerán por encima y dale por detrás cuando vuelva.',
+        boomerangHold: 'TOMA EL BUMERÁN CON',
+        boomerangSwitch: 'CAMBIA AL BUMERÁN CON',
+        boomerangTap: 'TOCA EL BUMERÁN ARRIBA A LA DERECHA',
+        boomerangOnly: 'SOLO EL BUMERÁN GOLPEA LOS HOLOGRAMAS',
+        boomerangShield: '¡ESCUDO! DALE CUANDO VUELVA',
         give: 'DAR',
         take: 'RECIBIR',
         back: 'ATRÁS',
@@ -26706,7 +27081,7 @@
           'S: Agacharse (o bajar en el Nivel 12).',
           'Clic Izquierdo: Usar Espada/Bomba, comer Pizza, activar Escudo o agarrar USB-C.',
           'ESPACIO: Abrir el cofre PC con USB-C. ¡Salta a la luz verde del portal!',
-          'E / R / T: Equipar Espada, Bomba o Pizza. ¡Abre 42 para Misiones, Tienda y Skins!',
+          'E / R / T: Equipar Espada, Bomba o Pizza. ¡Abre 42 para Misiones, Tienda y Skins! C: Tomar el bumerán en el nivel 17. Z: Llevar el bumerán.',
           'MANDO: Stick izquierdo / cruceta mover, A saltar, X atacar y agarrar USB-C, Y abrir cofre, B escudo, LB / RB cambiar objeto, RT guardar objeto, START pausa. Stick derecho mueve un cursor, LT hace clic. En menús: stick / cruceta eligen botón, A clic, B atrás, stick derecho desplaza. Nintendo: B saltar, Y atacar, X cofre / USB-C, A escudo, L pausa, R objeto.',
         ],
         padConnected: '🎮 ¡Mando conectado!',
@@ -26810,6 +27185,13 @@
         bounceSubtitle: 'SYSTEMHINWEIS',
         bounceHint: 'Das DVD-Rechteck wechselt bei jedem Aufprall die Farbe, immer in derselben geheimen Reihenfolge. Finde heraus, mit welcher Farbe sie beginnt, und lande in dieser Reihenfolge auf den Plattformen. Zu hoch? Fahr auf dem Rechteck mit! Bei einer falschen Farbe geht es von vorne los.',
         bounceTip: 'ACHTE AUF DAS DVD, WENN DIE REIHENFOLGE NEU BEGINNT',
+        boomerangTitle: 'LEVEL 17: DER BUMERANG',
+        boomerangHint: 'Über der PC-Truhe schwebt etwas Grünes. Nimm es! Es ist ein Bumerang: Er fliegt weg und kommt zu dir zurück. Nur der Bumerang kann die Hologramm-Viren treffen. Hat einer einen Schild, wirf den Bumerang an ihm vorbei und triff ihn auf dem Rückweg von hinten.',
+        boomerangHold: 'NIMM DEN BUMERANG MIT',
+        boomerangSwitch: 'WECHSLE ZUM BUMERANG MIT',
+        boomerangTap: 'TIPPE OBEN RECHTS AUF DEN BUMERANG',
+        boomerangOnly: 'NUR DER BUMERANG TRIFFT HOLOGRAMME',
+        boomerangShield: 'SCHILD! TRIFF IHN AUF DEM RÜCKWEG',
         give: 'GEBEN',
         take: 'NEHMEN',
         back: 'ZURÜCK',
@@ -26833,7 +27215,7 @@
           'S: Ducken (oder nach unten in Level 12).',
           'Linksklick: Schwert/Bombe nutzen, Pizza essen, Schild aktivieren oder USB-C greifen.',
           'LEERTASTE: PC-Truhe mit USB-C öffnen. Ins grüne Portal springen!',
-          'E / R / T: Schwert, Bombe oder Pizza ausrüsten. 42 für Quests, Shop & Skins!',
+          'E / R / T: Schwert, Bombe oder Pizza ausrüsten. 42 für Quests, Shop & Skins! C: Den Bumerang in Level 17 nehmen. Z: Bumerang in die Hand.',
           'CONTROLLER: Linker Stick / Steuerkreuz bewegen, A springen, X angreifen & USB-C greifen, Y Truhe öffnen, B Schild, LB / RB Item wechseln, RT Item wegstecken, START Pause. Rechter Stick bewegt einen Cursor, LT klickt. In Menüs: Stick / Steuerkreuz wählen Taste, A klicken, B zurück, rechter Stick scrollt. Nintendo: B springen, Y angreifen, X Truhe / USB-C, A Schild, L Pause, R Item.',
         ],
         padConnected: '🎮 Controller verbunden!',
@@ -26937,6 +27319,13 @@
         bounceSubtitle: 'NÁPOVĚDA SYSTÉMU',
         bounceHint: 'Obdélník DVD změní barvu při každém nárazu, vždy ve stejném tajném pořadí. Zjisti, kterou barvou pořadí začíná, a pak skákej na plošiny v tomto pořadí. Je to moc vysoko? Svez se na obdélníku! Špatná barva znamená začít pořadí znovu.',
         bounceTip: 'SLEDUJ DVD, KDYŽ POŘADÍ ZAČÍNÁ ZNOVU',
+        boomerangTitle: 'LEVEL 17: BUMERANG',
+        boomerangHint: 'Nad PC truhlou se vznáší něco zeleného. Vezmi si to! Je to bumerang: odletí a vrátí se k tobě. Hologramové viry zasáhne jenom bumerang. Když má virus štít, hoď bumerang kolem něj a tref ho zezadu, až se bude vracet.',
+        boomerangHold: 'BUMERANG VEZMEŠ DO RUKY KLÁVESOU',
+        boomerangSwitch: 'NA BUMERANG PŘEPNEŠ TLAČÍTKEM',
+        boomerangTap: 'KLEPNI NA BUMERANG VPRAVO NAHOŘE',
+        boomerangOnly: 'HOLOGRAMY ZASÁHNE JENOM BUMERANG',
+        boomerangShield: 'ŠTÍT! TREF HO, AŽ SE BUMERANG VRACÍ',
         give: 'DÁT',
         take: 'VZÍT',
         back: 'ZPĚT',
@@ -26960,7 +27349,7 @@
           'S: Přikrčení (nebo pohyb dolů v Levelu 12).',
           'Levé tlačítko myši: Útok mečem/bombou, snězení pizzy, štít nebo chycení USB-C.',
           'MEZERNÍK: Otevřít PC truhlu s USB-C. Skoč do zeleného světla portálu!',
-          'E / R / T: Meč, bomba nebo pizza. Tlačítko 42 otevírá Úkoly, Obchod a Skiny!',
+          'E / R / T: Meč, bomba nebo pizza. Tlačítko 42 otevírá Úkoly, Obchod a Skiny! C: Vzít bumerang v levelu 17. Z: Bumerang do ruky.',
           'OVLADAČ: Levá páčka / šipky pohyb, A skok, X útok a chycení USB-C, Y otevřít truhlu, B štít, LB / RB přepnout věc, RT schovat věc, START pauza. Pravá páčka hýbe kurzorem, LT kliká. V menu: páčka / šipky vybírají tlačítko, A klik, B zpět, pravá páčka posouvá. Nintendo: B skok, Y útok, X truhla / utržení USB-C, A štít, L pauza, R věc.',
         ],
         padConnected: '🎮 Ovladač připojen!',
@@ -27576,7 +27965,7 @@
     // version the browser is showing (helps rule out an old cached copy).
     // Update GAME_VERSION with every release / test build.
     // =====================================================================
-    const GAME_VERSION = 'v1.21 · build 2027-01-02';
+    const GAME_VERSION = 'v1.23 · build 2027-01-02';
     (() => {
       const host = document.getElementById('place') || document.body;
       const el = document.createElement('div');
@@ -27631,7 +28020,7 @@
       const TRACK_FOR_LEVEL = {
         1: 'circuit', 2: 'circuit', 3: 'circuit', 4: 'circuit',
         5: 'overclock', 6: 'overclock', 7: 'overclock', 8: 'overclock', 9: 'overclock',
-        10: 'signal', 11: 'signal', 12: 'embers', 13: 'dragon', 14: 'home', 15: 'overclock', 16: 'signal',
+        10: 'signal', 11: 'signal', 12: 'embers', 13: 'dragon', 14: 'home', 15: 'overclock', 16: 'signal', 17: 'circuit',
       };
       const trackForLevel = (lvl) => TRACK_FOR_LEVEL[lvl] || 'circuit';
 
@@ -28432,19 +28821,22 @@
       }
 
       // LB / RB: cycle Sword -> Bomb -> Pizza -> nothing (uses the existing E / R / T keys)
-      const ITEM_CYCLE = [null, 'sword', 'bomb', 'pizza'];
+      const ITEM_CYCLE = [null, 'sword', 'bomb', 'pizza', 'boomerang'];
       const ITEM_KEY = { sword: ['e', 'KeyE'], bomb: ['r', 'KeyR'], pizza: ['t', 'KeyT'] };
       // LB / RB switch between the items you own (all three if you own none); RT puts the item away
       function cycleItem(dir) {
         const all = ITEM_CYCLE.filter(Boolean);
         const owned = all.filter((it) => typeof inventory === 'object' && inventory[it] > 0);
-        const list = owned.length ? owned : all;
+        const list = owned.length ? owned : all.slice(0, 3);
         const idx = list.indexOf(equippedItem);
         const next = idx < 0 ? list[dir > 0 ? 0 : list.length - 1] : list[(idx + dir + list.length) % list.length];
-        if (next !== equippedItem) tapKey(ITEM_KEY[next][0], ITEM_KEY[next][1]);
+        if (next === equippedItem) return;
+        if (next === 'boomerang') toggleBoomerangInHand(); // not the Z key: that is also the power of the special skin
+        else tapKey(ITEM_KEY[next][0], ITEM_KEY[next][1]);
       }
       function putAwayItem() {
-        if (equippedItem && ITEM_KEY[equippedItem]) tapKey(ITEM_KEY[equippedItem][0], ITEM_KEY[equippedItem][1]);
+        if (equippedItem === 'boomerang') toggleBoomerangInHand();
+        else if (equippedItem && ITEM_KEY[equippedItem]) tapKey(ITEM_KEY[equippedItem][0], ITEM_KEY[equippedItem][1]);
       }
 
       function pressStart() {
@@ -29087,6 +29479,7 @@
             if (justDown(BTN.START)) pressStart();
           } else {
             // ----- Playing -----
+            if (pressed.some((v, i) => justDown(i))) inputHint = nintendo ? 'nintendo' : 'pad';
             if (typeof introCutscenePhase !== 'undefined' && introCutscenePhase !== null && pressed.some((v, i) => justDown(i))) {
               skipIntroCutscene();
             }
@@ -29181,7 +29574,7 @@
 
       const TOUCH_TEXT = {
         en: {
-          jump: 'JUMP', grab: 'GRAB', hit: 'HIT', bomb: 'BOMB', eat: 'EAT', shoot: 'SHOOT', open: 'OPEN', shield: 'SHIELD', power: 'POWER',
+          jump: 'JUMP', grab: 'GRAB', hit: 'HIT', bomb: 'BOMB', eat: 'EAT', shoot: 'SHOOT', open: 'OPEN', throw: 'THROW', take: 'TAKE', shield: 'SHIELD', power: 'POWER',
           rotate: 'TURN YOUR PHONE SIDEWAYS',
           game: {
             gotIt: 'GOT IT',
@@ -29203,7 +29596,7 @@
           },
         },
         zh: {
-          jump: '跳跃', grab: '抓取', hit: '攻击', bomb: '炸弹', eat: '吃', shoot: '射击', open: '打开', shield: '护盾', power: '技能',
+          jump: '跳跃', grab: '抓取', hit: '攻击', bomb: '炸弹', eat: '吃', shoot: '射击', open: '打开', throw: '投掷', take: '拿取', shield: '护盾', power: '技能',
           rotate: '请把手机横过来',
           game: {
             gotIt: '知道了',
@@ -29225,7 +29618,7 @@
           },
         },
         es: {
-          jump: 'SALTAR', grab: 'COGER', hit: 'GOLPE', bomb: 'BOMBA', eat: 'COMER', shoot: 'DISPARO', open: 'ABRIR', shield: 'ESCUDO', power: 'PODER',
+          jump: 'SALTAR', grab: 'COGER', hit: 'GOLPE', bomb: 'BOMBA', eat: 'COMER', shoot: 'DISPARO', open: 'ABRIR', throw: 'LANZAR', take: 'TOMAR', shield: 'ESCUDO', power: 'PODER',
           rotate: 'GIRA EL TELÉFONO',
           game: {
             gotIt: 'ENTENDIDO',
@@ -29247,7 +29640,7 @@
           },
         },
         de: {
-          jump: 'SPRUNG', grab: 'GREIFEN', hit: 'SCHLAG', bomb: 'BOMBE', eat: 'ESSEN', shoot: 'SCHUSS', open: 'ÖFFNEN', shield: 'SCHILD', power: 'KRAFT',
+          jump: 'SPRUNG', grab: 'GREIFEN', hit: 'SCHLAG', bomb: 'BOMBE', eat: 'ESSEN', shoot: 'SCHUSS', open: 'ÖFFNEN', throw: 'WURF', take: 'NEHMEN', shield: 'SCHILD', power: 'KRAFT',
           rotate: 'DREH DEIN HANDY QUER',
           game: {
             gotIt: 'VERSTANDEN',
@@ -29269,7 +29662,7 @@
           },
         },
         cs: {
-          jump: 'SKOK', grab: 'CHYTIT', hit: 'ÚDER', bomb: 'BOMBA', eat: 'SNÍST', shoot: 'STŘELBA', open: 'OTEVŘÍT', shield: 'ŠTÍT', power: 'SÍLA',
+          jump: 'SKOK', grab: 'CHYTIT', hit: 'ÚDER', bomb: 'BOMBA', eat: 'SNÍST', shoot: 'STŘELBA', open: 'OTEVŘÍT', throw: 'HODIT', take: 'VZÍT', shield: 'ŠTÍT', power: 'SÍLA',
           rotate: 'OTOČ TELEFON NA ŠÍŘKU',
           game: {
             gotIt: 'ROZUMÍM',
@@ -29297,6 +29690,7 @@
         hit: '<path d="M22 2 L21 8 L10.500 17 L7 13.500 L16 3 Z M4.500 12.500 L11.500 19.500 L9.800 21.200 L7.600 19 L4.300 22.300 L1.700 19.700 L5 16.400 L2.800 14.200 Z"/>',
         bomb: '<circle cx="10.500" cy="14.500" r="8"/><path d="M14 5.500 L18.500 10 L20 8.500 L15.500 4 Z"/><path d="M18 6 Q19 2 22 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
         eat: '<path fill-rule="evenodd" d="M2 6 Q12 0 22 6 L12 23 Z M8 7 a1.800 1.800 0 1 0 .01 0 Z M15 8 a1.800 1.800 0 1 0 .01 0 Z M11.500 13 a1.700 1.700 0 1 0 .01 0 Z"/>',
+        throw: '<circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="5"/>',
         shoot: '<circle cx="12" cy="12" r="3"/><path d="M12 1 V7 M12 17 V23 M1 12 H7 M17 12 H23" stroke="currentColor" stroke-width="2.600"/><circle cx="12" cy="12" r="7.500" fill="none" stroke="currentColor" stroke-width="2"/>',
       };
       const tt = () => TOUCH_TEXT[currentLanguage] || TOUCH_TEXT.en;
@@ -29428,7 +29822,8 @@
       };
       const ITEM_KEY = { sword: ['e', 'KeyE'], bomb: ['r', 'KeyR'], pizza: ['t', 'KeyT'] };
       function putItemAway() {
-        if (ITEM_KEY[equippedItem]) tapKey(...ITEM_KEY[equippedItem]);
+        if (equippedItem === 'boomerang') toggleBoomerangInHand();
+        else if (ITEM_KEY[equippedItem]) tapKey(...ITEM_KEY[equippedItem]);
       }
       function releaseButton(name) {
         const b = btn[name];
@@ -29467,11 +29862,12 @@
 
       // ---------- Item slots & USB Pocket: tap / drag with a finger ----------
       const isFinger = (e) => e.pointerType === 'touch' || e.pointerType === 'pen';
-      [[invSlot0, 'sword'], [invSlot1, 'bomb'], [invSlot2, 'pizza']].forEach(([slot, item]) => {
+      [[invSlot0, 'sword'], [invSlot1, 'bomb'], [invSlot2, 'pizza'], [invSlot3, 'boomerang']].forEach(([slot, item]) => {
         slot.addEventListener('pointerdown', (e) => {
           if (!isFinger(e)) return;
           e.stopPropagation(); // not an attack
-          tapKey(...ITEM_KEY[item]);
+          if (item === 'boomerang') toggleBoomerangInHand();
+          else tapKey(...ITEM_KEY[item]);
         });
       });
       [['pocketWhiteItemWrap', 'white'], ['pocketBlueItemWrap', 'blue']].forEach(([id, type]) => {
@@ -29624,14 +30020,16 @@
         }
         if (on) {
           const pod = isSwarm() && swarmState && swarmState.kind === 'pod';
-          const action = isSwarm() ? 'shoot' : { sword: 'hit', bomb: 'bomb', pizza: 'eat' }[equippedItem] || 'grab';
+          const action = isSwarm() ? 'shoot' : { sword: 'hit', bomb: 'bomb', pizza: 'eat', boomerang: 'throw' }[equippedItem] || 'grab';
           if (action !== shownAction) {
             shownAction = action;
             btn.action.el.querySelector('svg').innerHTML = ACTION_ICON[action];
           }
           showButton('jump', currentLevel !== 12 && !pod, t.jump);
           showButton('action', !pod, t[action]);
-          showButton('open', canOpenChest(), t.open);
+          inputHint = 'touch';
+          const take = canCollectBoomerang();
+          showButton('open', take || canOpenChest(), take ? t.take : t.open);
           showButton('shield', superpowerActiveLevel === currentLevel, t.shield);
           showButton('power', isExclusiveSkinActive() && !speedrunActive, t.power);
 
