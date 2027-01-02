@@ -702,55 +702,84 @@
     }
     #touchStickBase {
       position: fixed;
-      left: calc(66 * var(--u));
+      left: calc(86 * var(--u));
       top: auto;
-      bottom: calc(18 * var(--u));
-      width: calc(104 * var(--u));
-      height: calc(104 * var(--u));
-      margin-left: calc(-52 * var(--u));
-      border: 2px solid rgba(0, 255, 65, 0.55);
+      bottom: calc(28 * var(--u));
+      width: calc(116 * var(--u));
+      height: calc(116 * var(--u));
+      margin-left: calc(-58 * var(--u));
+      border: calc(2.5 * var(--u)) solid rgba(0, 255, 65, 0.6);
       border-radius: 50%;
-      background: rgba(5, 12, 8, 0.3);
+      background: radial-gradient(circle, rgba(0, 255, 65, 0.02) 40%, rgba(0, 255, 65, 0.2) 100%), rgba(4, 12, 8, 0.35);
+      box-shadow: 0 0 calc(14 * var(--u)) rgba(0, 255, 65, 0.3), inset 0 0 calc(12 * var(--u)) rgba(0, 0, 0, 0.5);
       display: flex;
       align-items: center;
       justify-content: center;
       pointer-events: none;
-      opacity: 0.7;
+      opacity: 0.6;
+      transition: opacity 0.15s;
     }
-    #touchStickBase.touch-held { margin-top: calc(-52 * var(--u)); opacity: 1; }
+    #touchStickBase > svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: #00ff41; opacity: 0.7; }
+    #touchStickBase.touch-held { margin-top: calc(-58 * var(--u)); opacity: 1; }
     #touchStickKnob {
-      width: 46%;
-      height: 46%;
+      width: 44%;
+      height: 44%;
       border-radius: 50%;
-      background: rgba(0, 255, 65, 0.45);
-      border: 2px solid #00ff41;
+      background: radial-gradient(circle at 36% 28%, #c9ffd6 0%, #2bff63 28%, #00a82b 72%, #006b1b 100%);
+      box-shadow: 0 calc(4 * var(--u)) calc(8 * var(--u)) rgba(0, 0, 0, 0.6), 0 0 calc(12 * var(--u)) rgba(0, 255, 65, 0.45);
     }
+    /* Arcade buttons: dark glass, a glowing ring in the button's own colour (--c), a shine on top */
     .touch-btn {
+      --c: 0, 255, 65;
       position: absolute;
-      width: calc(64 * var(--u));
-      height: calc(64 * var(--u));
-      border: 2px solid currentColor;
+      width: calc(66 * var(--u));
+      height: calc(66 * var(--u));
+      border: calc(2.5 * var(--u)) solid rgb(var(--c));
       border-radius: 50%;
-      color: #00ff41;
-      background: rgba(5, 12, 8, 0.5);
+      color: rgb(var(--c));
+      background:
+        radial-gradient(ellipse 62% 34% at 50% 14%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 100%),
+        radial-gradient(circle at 50% 40%, rgba(var(--c), 0.34), rgba(var(--c), 0.1) 75%),
+        rgba(6, 11, 14, 0.62);
+      box-shadow:
+        0 0 calc(13 * var(--u)) rgba(var(--c), 0.45),
+        0 calc(4 * var(--u)) 0 rgba(0, 0, 0, 0.5),
+        inset 0 0 0 calc(3 * var(--u)) rgba(0, 0, 0, 0.35);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      opacity: 0.85;
+      gap: calc(1 * var(--u));
+      opacity: 0.9;
       touch-action: none;
+      transition: transform 0.07s, opacity 0.1s;
     }
-    .touch-btn::before { content: ""; position: absolute; inset: calc(-7 * var(--u)); border-radius: 50%; }
-    .touch-btn svg { width: 40%; height: 40%; fill: currentColor; pointer-events: none; }
-    .touch-btn span { font-weight: 900; font-size: calc(10 * var(--u)); line-height: 1.1; pointer-events: none; }
-    .touch-btn.touch-held { background: currentColor; opacity: 1; }
-    .touch-btn.touch-held svg, .touch-btn.touch-held span { filter: brightness(0); }
+    .touch-btn::before { content: ""; position: absolute; inset: calc(-8 * var(--u)); border-radius: 50%; }
+    .touch-btn svg { width: 44%; height: 44%; fill: currentColor; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.8)); }
+    .touch-btn span {
+      font-weight: 900;
+      font-size: calc(10 * var(--u));
+      line-height: 1.1;
+      color: #ffffff;
+      text-shadow: 0 1px 2px #000000, 0 0 3px #000000;
+      pointer-events: none;
+    }
+    .touch-btn.touch-held {
+      transform: translateY(calc(3 * var(--u))) scale(0.95);
+      opacity: 1;
+      color: #06110a;
+      background: radial-gradient(circle at 50% 35%, #ffffff 0%, rgb(var(--c)) 55%);
+      box-shadow: 0 0 calc(22 * var(--u)) rgba(var(--c), 0.85);
+    }
+    .touch-btn.touch-held svg { filter: none; }
+    .touch-btn.touch-held span { color: #06110a; text-shadow: none; }
     .touch-btn.touch-off { display: none; }
-    .touch-btn[data-act="jump"] { right: calc(16 * var(--u)); bottom: calc(18 * var(--u)); width: calc(74 * var(--u)); height: calc(74 * var(--u)); }
-    .touch-btn[data-act="action"] { right: calc(20 * var(--u)); bottom: calc(108 * var(--u)); color: #ffe600; }
-    .touch-btn[data-act="shield"] { right: calc(20 * var(--u)); bottom: calc(188 * var(--u)); color: #38bdf8; width: calc(56 * var(--u)); height: calc(56 * var(--u)); }
-    .touch-btn[data-act="open"] { right: calc(100 * var(--u)); bottom: calc(108 * var(--u)); color: #ffffff; }
-    .touch-btn[data-act="power"] { right: calc(100 * var(--u)); bottom: calc(188 * var(--u)); color: #f97316; width: calc(54 * var(--u)); height: calc(54 * var(--u)); }
+    /* The buttons lie on an arc around the resting thumb: JUMP right under it, the rest one short move away */
+    .touch-btn[data-act="jump"] { right: calc(24 * var(--u)); bottom: calc(32 * var(--u)); width: calc(84 * var(--u)); height: calc(84 * var(--u)); }
+    .touch-btn[data-act="action"] { --c: 255, 214, 0; right: calc(94 * var(--u)); bottom: calc(108 * var(--u)); width: calc(70 * var(--u)); height: calc(70 * var(--u)); }
+    .touch-btn[data-act="shield"] { --c: 56, 189, 248; right: calc(20 * var(--u)); bottom: calc(146 * var(--u)); width: calc(58 * var(--u)); height: calc(58 * var(--u)); }
+    .touch-btn[data-act="open"] { --c: 255, 255, 255; right: calc(98 * var(--u)); bottom: calc(194 * var(--u)); width: calc(62 * var(--u)); height: calc(62 * var(--u)); }
+    .touch-btn[data-act="power"] { --c: 249, 115, 22; right: calc(26 * var(--u)); bottom: calc(220 * var(--u)); width: calc(54 * var(--u)); height: calc(54 * var(--u)); }
     #touchRotate {
       display: none;
       position: fixed;
@@ -27186,7 +27215,7 @@
     // version the browser is showing (helps rule out an old cached copy).
     // Update GAME_VERSION with every release / test build.
     // =====================================================================
-    const GAME_VERSION = 'v1.17 · build 2027-01-01 phone';
+    const GAME_VERSION = 'v1.17 · build 2027-01-02 phone 2';
     (() => {
       const host = document.getElementById('place') || document.body;
       const el = document.createElement('div');
@@ -28773,7 +28802,7 @@
     // and pointer events the game already listens to, so no mechanic changes and
     // keyboard, mouse and controllers keep working.
     //
-    //  Left thumb  : floating joystick (push to the edge = run, down = crouch,
+    //  Left thumb  : floating joystick (walking speed only, down = crouch,
     //                up only on Levels 12 and 15)
     //  Right thumb : JUMP (W), ACTION (mouse button: hit / bomb / eat / grab USB-C / shoot)
     //                + buttons that appear only when they can be used:
@@ -28802,7 +28831,7 @@
             level4HintBody: 'The USB-C hangs too high for one jump. Hold the SWORD, jump, and press HIT in mid-air to jump again (double jump)! Then tap the sword to put it away and press GRAB at the USB-C to rip it off.',
             clickCollect: 'TAP TO COLLECT',
             ctrlLines: [
-              'JOYSTICK (left thumb): Move. Push it all the way to run, pull it down to crouch. On Levels 12 and 15 it moves you in all directions.',
+              'JOYSTICK (left thumb): Move. Pull it down to crouch. On Levels 12 and 15 it moves you in all directions.',
               'JUMP: Jump. Hit with the Sword in mid-air to double-jump!',
               'GRAB: Jump to the hanging USB-C and press it to rip it off. Hold it to hang on.',
               'ITEMS (top right): Tap the Sword, Bomb or Pizza to hold it, tap again to put it away. The big button then changes to HIT, BOMB or EAT.',
@@ -28824,7 +28853,7 @@
             level4HintBody: 'USB-C 挂得太高，跳一次够不到。拿着剑跳起来，在空中按“攻击”就能再跳一次（二段跳）！然后点一下剑把它收起来，在 USB-C 旁按“抓取”把它扯下来。',
             clickCollect: '点击领取',
             ctrlLines: [
-              '摇杆（左手拇指）：移动。推到底是奔跑，向下拉是下蹲。第 12 和 15 关可以向所有方向移动。',
+              '摇杆（左手拇指）：移动。向下拉是下蹲。第 12 和 15 关可以向所有方向移动。',
               '跳跃：跳。在空中用剑攻击可以二段跳！',
               '抓取：跳到悬挂的 USB-C 旁按下，把它扯下来。按住可以挂在上面。',
               '物品（右上角）：点剑、炸弹或披萨拿在手里，再点一次收起。大按钮会变成攻击、炸弹或吃。',
@@ -28846,7 +28875,7 @@
             level4HintBody: 'El USB-C cuelga demasiado alto para un solo salto. ¡Lleva la ESPADA, salta y pulsa GOLPE en el aire para volver a saltar (doble salto)! Luego toca la espada para guardarla y pulsa COGER junto al USB-C para arrancarlo.',
             clickCollect: 'TOCA PARA RECOGER',
             ctrlLines: [
-              'JOYSTICK (pulgar izquierdo): Moverse. Empújalo a tope para correr, hacia abajo para agacharte. En los niveles 12 y 15 te mueve en todas las direcciones.',
+              'JOYSTICK (pulgar izquierdo): Moverse. Hacia abajo para agacharte. En los niveles 12 y 15 te mueve en todas las direcciones.',
               'SALTAR: Salta. ¡Golpea con la espada en el aire para hacer un doble salto!',
               'COGER: Salta hasta el USB-C colgante y púlsalo para arrancarlo. Mantenlo para quedarte colgado.',
               'OBJETOS (arriba a la derecha): Toca la espada, la bomba o la pizza para llevarla, y otra vez para guardarla. El botón grande cambia a GOLPE, BOMBA o COMER.',
@@ -28868,7 +28897,7 @@
             level4HintBody: 'Das USB-C hängt zu hoch für einen Sprung. Nimm das SCHWERT, spring und drücke in der Luft SCHLAG, um noch einmal zu springen (Doppelsprung)! Tippe dann auf das Schwert, um es wegzustecken, und drücke am USB-C GREIFEN, um es abzureißen.',
             clickCollect: 'ZUM EINSAMMELN TIPPEN',
             ctrlLines: [
-              'JOYSTICK (linker Daumen): Bewegen. Ganz drücken zum Rennen, nach unten zum Ducken. In Level 12 und 15 bewegt er dich in alle Richtungen.',
+              'JOYSTICK (linker Daumen): Bewegen. Nach unten zum Ducken. In Level 12 und 15 bewegt er dich in alle Richtungen.',
               'SPRUNG: Springen. Schlag in der Luft mit dem Schwert für einen Doppelsprung!',
               'GREIFEN: Spring zum hängenden USB-C und drücke, um es abzureißen. Halten, um daran zu hängen.',
               'ITEMS (oben rechts): Tippe auf Schwert, Bombe oder Pizza, um sie zu nehmen, noch einmal zum Wegstecken. Der große Knopf wird dann zu SCHLAG, BOMBE oder ESSEN.',
@@ -28890,7 +28919,7 @@
             level4HintBody: 'USB-C visí moc vysoko na jeden skok. Vezmi si MEČ, vyskoč a ve vzduchu zmáčkni ÚDER, tím skočíš ještě jednou (dvojskok)! Pak klepni na meč, ať ho schováš, a u USB-C zmáčkni CHYTIT, tím ho utrhneš.',
             clickCollect: 'KLEPNI A VEZMI SI',
             ctrlLines: [
-              'JOYSTICK (levý palec): Pohyb. Zatlač ho až na kraj a běžíš, dolů se přikrčíš. V levelech 12 a 15 tě vede do všech směrů.',
+              'JOYSTICK (levý palec): Pohyb. Dolů se přikrčíš. V levelech 12 a 15 tě vede do všech směrů.',
               'SKOK: Skočíš. Když ve vzduchu udeříš mečem, skočíš podruhé!',
               'CHYTIT: Vyskoč k visícímu USB-C a zmáčkni, tím ho utrhneš. Když držíš, visíš na něm.',
               'VĚCI (vpravo nahoře): Klepni na meč, bombu nebo pizzu a vezmeš ji do ruky, dalším klepnutím ji schováš. Velké tlačítko se změní na ÚDER, BOMBA nebo SNÍST.',
@@ -28901,15 +28930,23 @@
           },
         },
       };
+      // Picture on the action button for what it does right now
+      const ACTION_ICON = {
+        grab: '<path d="M6 12 V6.5 a1.5 1.5 0 0 1 3 0 V11 h.6 V4 a1.5 1.5 0 0 1 3 0 V11 h.6 V5 a1.5 1.5 0 0 1 3 0 V12 h.6 V8 a1.5 1.5 0 0 1 3 0 V15 c0 5-3 8-7 8 c-3.6 0-5.300-1.800-6.800-4.500 L2.600 14.300 a1.600 1.600 0 0 1 2.600-1.800 Z"/>',
+        hit: '<path d="M22 2 L21 8 L10.500 17 L7 13.500 L16 3 Z M4.500 12.500 L11.500 19.500 L9.800 21.200 L7.600 19 L4.300 22.300 L1.700 19.700 L5 16.400 L2.800 14.200 Z"/>',
+        bomb: '<circle cx="10.500" cy="14.500" r="8"/><path d="M14 5.500 L18.500 10 L20 8.500 L15.500 4 Z"/><path d="M18 6 Q19 2 22 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+        eat: '<path fill-rule="evenodd" d="M2 6 Q12 0 22 6 L12 23 Z M8 7 a1.800 1.800 0 1 0 .01 0 Z M15 8 a1.800 1.800 0 1 0 .01 0 Z M11.500 13 a1.700 1.700 0 1 0 .01 0 Z"/>',
+        shoot: '<circle cx="12" cy="12" r="3"/><path d="M12 1 V7 M12 17 V23 M1 12 H7 M17 12 H23" stroke="currentColor" stroke-width="2.600"/><circle cx="12" cy="12" r="7.500" fill="none" stroke="currentColor" stroke-width="2"/>',
+      };
       const tt = () => TOUCH_TEXT[currentLanguage] || TOUCH_TEXT.en;
 
       // ---------- Elements ----------
       const ui = document.createElement('div');
       ui.id = 'touchControls';
       ui.innerHTML = `
-        <div id="touchStickZone"><div id="touchStickBase"><div id="touchStickKnob"></div></div></div>
+        <div id="touchStickZone"><div id="touchStickBase"><svg viewBox="0 0 100 100"><path d="M50 6 L56 14 H44 Z M50 94 L44 86 H56 Z M6 50 L14 44 V56 Z M94 50 L86 56 V44 Z"/></svg><div id="touchStickKnob"></div></div></div>
         <div class="touch-btn" data-act="jump"><svg viewBox="0 0 24 24"><path d="M12 4 L21 14 H15.5 V20 H8.5 V14 H3 Z"/></svg><span></span></div>
-        <div class="touch-btn" data-act="action"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1 V5 M12 19 V23 M1 12 H5 M19 12 H23" fill="none" stroke="currentColor" stroke-width="2.6"/></svg><span></span></div>
+        <div class="touch-btn" data-act="action"><svg viewBox="0 0 24 24"></svg><span></span></div>
         <div class="touch-btn touch-off" data-act="open"><svg viewBox="0 0 24 24"><path d="M3 11 H21 V21 H3 Z M4 9 L6 3 H18 L20 9 Z"/></svg><span></span></div>
         <div class="touch-btn touch-off" data-act="shield"><svg viewBox="0 0 24 24"><path d="M12 2 L21 5 V12 C21 17 17 20.5 12 22.5 C7 20.5 3 17 3 12 V5 Z"/></svg><span></span></div>
         <div class="touch-btn touch-off" data-act="power"><svg viewBox="0 0 24 24"><path d="M14 1 L4 14 H11 L9 23 L20 9 H13 Z"/></svg><span></span></div>`;
@@ -28929,7 +28966,7 @@
 
       // ---------- Synthetic keys & the "mouse button" ----------
       const held = {};
-      const KEYS = { KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd', ShiftLeft: 'Shift', KeyF: 'f', KeyZ: 'z', Space: ' ' };
+      const KEYS = { KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd', KeyF: 'f', KeyZ: 'z', Space: ' ' };
       function setKey(code, down) {
         if (!!held[code] === down) return;
         held[code] = down;
@@ -29201,6 +29238,7 @@
         }
       }
       let shown = null;
+      let shownAction = null;
       let portrait = null;
       let lastText = null;
       function tick() {
@@ -29225,9 +29263,13 @@
         }
         if (on) {
           const pod = isSwarm() && swarmState && swarmState.kind === 'pod';
-          const actionText = isSwarm() ? t.shoot : { sword: t.hit, bomb: t.bomb, pizza: t.eat }[equippedItem] || t.grab;
+          const action = isSwarm() ? 'shoot' : { sword: 'hit', bomb: 'bomb', pizza: 'eat' }[equippedItem] || 'grab';
+          if (action !== shownAction) {
+            shownAction = action;
+            btn.action.el.querySelector('svg').innerHTML = ACTION_ICON[action];
+          }
           showButton('jump', currentLevel !== 12 && !pod, t.jump);
-          showButton('action', !pod, actionText);
+          showButton('action', !pod, t[action]);
           showButton('open', canOpenChest(), t.open);
           showButton('shield', superpowerActiveLevel === currentLevel, t.shield);
           showButton('power', isExclusiveSkinActive() && !speedrunActive, t.power);
@@ -29237,7 +29279,6 @@
           const side = Math.abs(dx) > 0.3;
           setKey('KeyA', side && dx < 0);
           setKey('KeyD', side && dx > 0);
-          setKey('ShiftLeft', Math.hypot(dx, dy) > 0.9);
           // In the side view only a clear pull down crouches, so running never does it by accident
           setKey('KeyS', allWays ? dy > 0.38 : dy > 0.6 && dy > Math.abs(dx));
           setKey('KeyW', btn.jump.pointer !== null || (allWays && dy < -0.38));
