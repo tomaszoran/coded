@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
   <style>
     @keyframes glitch-anim {
@@ -630,6 +633,167 @@
       border-radius: 0 !important;
       scale: var(--pwf-fs-scale, 1);
       transform-origin: center center;
+    }
+
+    /* PHONES & TABLETS (v1.21, see TOUCH SUPPORT): the game always fills the window, the thumb controls lie over it */
+    html.pwf-touch,
+    html.pwf-touch body {
+      width: 100%;
+      height: 100%;
+      background: #000000 !important;
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html.pwf-touch body {
+      position: fixed;
+      inset: 0;
+      padding: 0 !important;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+    }
+    html.pwf-touch #place {
+      flex: 0 0 auto;
+      max-width: none !important;
+      width: 640px !important;
+      margin: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      scale: var(--pwf-fs-scale, 1);
+      transform-origin: top center;
+      touch-action: none;
+    }
+    html.pwf-touch #place .overflow-y-auto { touch-action: pan-y; }
+    html.pwf-touch input { -webkit-user-select: text; user-select: text; }
+    html.pwf-no-fullscreen #homeFullscreenBtn,
+    html.pwf-no-fullscreen #pauseFullscreenBtn,
+    html.pwf-touch #homePadHelpBtn { display: none !important; }
+    /* Key letters on the item slots mean nothing on a phone */
+    html.pwf-touch #invSlot0 > div > span:first-child,
+    html.pwf-touch #invSlot1 > div > span:first-child,
+    html.pwf-touch #invSlot2 > div > span:first-child { display: none; }
+
+    #touchControls {
+      --u: clamp(0.8px, 0.256vmin, 1.5px);
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      visibility: hidden;
+      pointer-events: none;
+      touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
+      font-family: "Courier New", Courier, monospace;
+    }
+    #touchControls.touch-on { visibility: visible; }
+    #touchControls.touch-on #touchStickZone,
+    #touchControls.touch-on .touch-btn:not(.touch-off) { pointer-events: auto; }
+    #touchStickZone {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 34%;
+      height: 66%;
+      touch-action: none;
+    }
+    #touchStickBase {
+      position: fixed;
+      left: calc(86 * var(--u));
+      top: auto;
+      bottom: calc(28 * var(--u));
+      width: calc(116 * var(--u));
+      height: calc(116 * var(--u));
+      margin-left: calc(-58 * var(--u));
+      border: calc(2.5 * var(--u)) solid rgba(0, 255, 65, 0.6);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 255, 65, 0.02) 40%, rgba(0, 255, 65, 0.2) 100%), rgba(4, 12, 8, 0.35);
+      box-shadow: 0 0 calc(14 * var(--u)) rgba(0, 255, 65, 0.3), inset 0 0 calc(12 * var(--u)) rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0.6;
+      transition: opacity 0.15s;
+    }
+    #touchStickBase > svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: #00ff41; opacity: 0.7; }
+    #touchStickBase.touch-held { margin-top: calc(-58 * var(--u)); opacity: 1; }
+    #touchStickKnob {
+      width: 44%;
+      height: 44%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 36% 28%, #c9ffd6 0%, #2bff63 28%, #00a82b 72%, #006b1b 100%);
+      box-shadow: 0 calc(4 * var(--u)) calc(8 * var(--u)) rgba(0, 0, 0, 0.6), 0 0 calc(12 * var(--u)) rgba(0, 255, 65, 0.45);
+    }
+    /* Arcade buttons: dark glass, a glowing ring in the button's own colour (--c), a shine on top */
+    .touch-btn {
+      --c: 0, 255, 65;
+      position: absolute;
+      width: calc(66 * var(--u));
+      height: calc(66 * var(--u));
+      border: calc(2.5 * var(--u)) solid rgb(var(--c));
+      border-radius: 50%;
+      color: rgb(var(--c));
+      background:
+        radial-gradient(ellipse 62% 34% at 50% 14%, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0) 100%),
+        radial-gradient(circle at 50% 40%, rgba(var(--c), 0.34), rgba(var(--c), 0.1) 75%),
+        rgba(6, 11, 14, 0.62);
+      box-shadow:
+        0 0 calc(13 * var(--u)) rgba(var(--c), 0.45),
+        0 calc(4 * var(--u)) 0 rgba(0, 0, 0, 0.5),
+        inset 0 0 0 calc(3 * var(--u)) rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: calc(1 * var(--u));
+      opacity: 0.9;
+      touch-action: none;
+      transition: transform 0.07s, opacity 0.1s;
+    }
+    .touch-btn::before { content: ""; position: absolute; inset: calc(-8 * var(--u)); border-radius: 50%; }
+    .touch-btn svg { width: 44%; height: 44%; fill: currentColor; pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.8)); }
+    .touch-btn span {
+      font-weight: 900;
+      font-size: calc(10 * var(--u));
+      line-height: 1.1;
+      color: #ffffff;
+      text-shadow: 0 1px 2px #000000, 0 0 3px #000000;
+      pointer-events: none;
+    }
+    .touch-btn.touch-held {
+      transform: translateY(calc(3 * var(--u))) scale(0.95);
+      opacity: 1;
+      color: #06110a;
+      background: radial-gradient(circle at 50% 35%, #ffffff 0%, rgb(var(--c)) 55%);
+      box-shadow: 0 0 calc(22 * var(--u)) rgba(var(--c), 0.85);
+    }
+    .touch-btn.touch-held svg { filter: none; }
+    .touch-btn.touch-held span { color: #06110a; text-shadow: none; }
+    .touch-btn.touch-off { display: none; }
+    /* The buttons lie on an arc around the resting thumb: JUMP right under it, the rest one short move away */
+    .touch-btn[data-act="jump"] { right: calc(24 * var(--u)); bottom: calc(32 * var(--u)); width: calc(84 * var(--u)); height: calc(84 * var(--u)); }
+    .touch-btn[data-act="action"] { --c: 255, 214, 0; right: calc(94 * var(--u)); bottom: calc(108 * var(--u)); width: calc(70 * var(--u)); height: calc(70 * var(--u)); }
+    .touch-btn[data-act="shield"] { --c: 56, 189, 248; right: calc(20 * var(--u)); bottom: calc(146 * var(--u)); width: calc(58 * var(--u)); height: calc(58 * var(--u)); }
+    .touch-btn[data-act="open"] { --c: 255, 255, 255; right: calc(98 * var(--u)); bottom: calc(194 * var(--u)); width: calc(62 * var(--u)); height: calc(62 * var(--u)); }
+    .touch-btn[data-act="power"] { --c: 249, 115, 22; right: calc(26 * var(--u)); bottom: calc(220 * var(--u)); width: calc(54 * var(--u)); height: calc(54 * var(--u)); }
+    #touchRotate {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 2147483000;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      padding: 24px;
+      background: #000000;
+      color: #00ff41;
+      font: 900 20px "Courier New", Courier, monospace;
+      text-align: center;
     }
 
     /* Level 14: the two machine cards */
@@ -6114,7 +6278,7 @@
             const d = noiseBuf.getChannelData(0);
             for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
           }
-          if (ctx.state === 'suspended' && !document.hidden) ctx.resume().catch(() => {});
+          if (ctx.state !== 'running' && ctx.state !== 'closed' && !document.hidden) ctx.resume().catch(() => {});
         } catch (_) {}
         return ctx;
       }
@@ -6438,7 +6602,8 @@
       }
 
       // Browsers only allow sound after a click or key press
-      ['pointerdown', 'keydown'].forEach((ev) => window.addEventListener(ev, ensureContext, true));
+      // (a finger counts only once it is lifted, so phones need pointerup / click too)
+      ['pointerdown', 'pointerup', 'click', 'keydown'].forEach((ev) => window.addEventListener(ev, ensureContext, true));
       // Silence when the player switches to another tab
       document.addEventListener('visibilitychange', () => {
         if (!ctx) return;
@@ -12711,7 +12876,8 @@
     }
     function updateFullscreenUi() {
       const on = isGameFullscreen();
-      document.documentElement.classList.toggle('pwf-fullscreen', on);
+      // Phones and tablets have their own full-window layout (TOUCH SUPPORT)
+      document.documentElement.classList.toggle('pwf-fullscreen', on && !document.documentElement.classList.contains('pwf-touch'));
       updateFullscreenScale();
       const t = (typeof GAME_TRANSLATIONS !== 'undefined' && typeof currentLanguage !== 'undefined' && GAME_TRANSLATIONS[currentLanguage])
         ? GAME_TRANSLATIONS[currentLanguage]
@@ -12724,12 +12890,24 @@
     // Scale factor that makes the 640 x 360 game fill the screen (keeps 16:9)
     function updateFullscreenScale() {
       const root = document.documentElement;
+      if (root.classList.contains('pwf-touch')) {
+        root.style.setProperty('--pwf-fs-scale', String(touchGameScale()));
+        return;
+      }
       if (!root.classList.contains('pwf-fullscreen')) {
         root.style.removeProperty('--pwf-fs-scale');
         return;
       }
       const s = Math.min(window.innerWidth / 640, window.innerHeight / 360);
       root.style.setProperty('--pwf-fs-scale', String(Math.max(0.1, s)));
+    }
+    // Phones: leave room for the thumbs left and right of the picture, but never shrink it by more than 15 %
+    function touchGameScale() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const full = Math.min(w / 640, h / 360);
+      if (h > w) return Math.max(0.1, full);
+      return Math.max(0.1, full * 0.85, Math.min(full, (w - 192) / 640));
     }
     window.addEventListener('resize', updateFullscreenScale);
     function toggleGameFullscreen(e) {
@@ -13504,6 +13682,9 @@
           : isChristmasMode
           ? 'EAT THE BIG GINGERBREAD HOUSE BY DOUBLE CLICKING'
           : 'EAT THE WHOLE PIZZA BY DOUBLE CLICKING';
+        if (document.documentElement.classList.contains('pwf-touch')) {
+          eatWholePizzaPrompt.textContent = eatWholePizzaPrompt.textContent.replace('CLICKING', 'TAPPING');
+        }
       }
       flyingPizzaSliceEl.style.left = '93%';
       flyingPizzaSliceEl.style.top = '7%';
@@ -27395,7 +27576,7 @@
     // version the browser is showing (helps rule out an old cached copy).
     // Update GAME_VERSION with every release / test build.
     // =====================================================================
-    const GAME_VERSION = 'v1.20 · build 2027-01-02';
+    const GAME_VERSION = 'v1.21 · build 2027-01-02';
     (() => {
       const host = document.getElementById('place') || document.body;
       const el = document.createElement('div');
@@ -28973,6 +29154,499 @@
         requestAnimationFrame(pollGamepads);
       }
       requestAnimationFrame(pollGamepads);
+    })();
+  </script>
+  <script>
+    // =====================================================================
+    // TOUCH SUPPORT (phones & tablets, v1.21)
+    // Like the controller script above, touches are turned into the SAME keyboard
+    // and pointer events the game already listens to, so no mechanic changes and
+    // keyboard, mouse and controllers keep working.
+    //
+    //  Left thumb  : floating joystick (walking speed only, down = crouch,
+    //                up only on Level 12 and in the Level 15 ship)
+    //  Right thumb : JUMP (W), ACTION (mouse button: hit / bomb / eat / grab USB-C / shoot)
+    //                + buttons that appear only when they can be used:
+    //                OPEN (SPACE, next to the chest), SHIELD (F), POWER (Z)
+    //  Item slots  : tap to hold / put away. USBs are dragged with a finger.
+    //
+    // html.pwf-touch = phone / tablet layout (game fills the window, see touchGameScale()).
+    // A laptop with a touch screen only gets the buttons, once its screen is touched.
+    // =====================================================================
+    (() => {
+      const root = document.documentElement;
+      const smallScreen = Math.min(screen.width, screen.height) <= 600;
+      const isTouchDevice =
+        window.matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && smallScreen);
+
+      const TOUCH_TEXT = {
+        en: {
+          jump: 'JUMP', grab: 'GRAB', hit: 'HIT', bomb: 'BOMB', eat: 'EAT', shoot: 'SHOOT', open: 'OPEN', shield: 'SHIELD', power: 'POWER',
+          rotate: 'TURN YOUR PHONE SIDEWAYS',
+          game: {
+            gotIt: 'GOT IT',
+            swarmPodHint: 'JOYSTICK = FLY · DODGE THE WALLS AND THE MONSTERS',
+            swarmSuitHint: 'JUMP · JOYSTICK DOWN = FALL FASTER · HOLD SHOOT',
+            machineHint: 'TAP THE ONE YOU WANT',
+            lvl12Body: 'Move freely in all 8 directions with the joystick and defend the campfire in the middle! 20 monsters approach from the sides — stop them before they burn out the fire!',
+            level4HintBody: 'The USB-C hangs too high for one jump. Hold the SWORD, jump, and press HIT in mid-air to jump again (double jump)! Then tap the sword to put it away and press GRAB at the USB-C to rip it off.',
+            clickCollect: 'TAP TO COLLECT',
+            ctrlLines: [
+              'JOYSTICK (left thumb): Move. Pull it down to crouch. On Level 12 and in the ship on Level 15 it moves you in all directions.',
+              'JUMP: Jump. Hit with the Sword in mid-air to double-jump!',
+              'GRAB: Jump to the hanging USB-C and press it to rip it off. Hold it to hang on.',
+              'ITEMS (top right): Tap the Sword, Bomb or Pizza to hold it, tap again to put it away. The big button then changes to HIT, BOMB or EAT.',
+              'OPEN: Shows up next to the PC Chest when you have the USB-C. Then jump into the green light portal!',
+              'SHIELD: Drag a USB from the top right into the USB port at the top left. The SHIELD button shows up for that level.',
+              'The 42 button opens Quests, Shop & Skins. Controllers work on a phone too.',
+            ],
+          },
+        },
+        zh: {
+          jump: '跳跃', grab: '抓取', hit: '攻击', bomb: '炸弹', eat: '吃', shoot: '射击', open: '打开', shield: '护盾', power: '技能',
+          rotate: '请把手机横过来',
+          game: {
+            gotIt: '知道了',
+            swarmPodHint: '摇杆 = 飞行 · 躲开墙壁和怪物',
+            swarmSuitHint: '跳跃 · 摇杆向下 = 快速下落 · 按住射击',
+            machineHint: '点一下你想要的',
+            lvl12Body: '用摇杆向 8 个方向自由移动，保护中间的篝火！20 个怪物会从四周靠近，在它们弄灭篝火之前拦住它们！',
+            level4HintBody: 'USB-C 挂得太高，跳一次够不到。拿着剑跳起来，在空中按“攻击”就能再跳一次（二段跳）！然后点一下剑把它收起来，在 USB-C 旁按“抓取”把它扯下来。',
+            clickCollect: '点击领取',
+            ctrlLines: [
+              '摇杆（左手拇指）：移动。向下拉是下蹲。第 12 关和第 15 关的飞船里可以向所有方向移动。',
+              '跳跃：跳。在空中用剑攻击可以二段跳！',
+              '抓取：跳到悬挂的 USB-C 旁按下，把它扯下来。按住可以挂在上面。',
+              '物品（右上角）：点剑、炸弹或披萨拿在手里，再点一次收起。大按钮会变成攻击、炸弹或吃。',
+              '打开：拿着 USB-C 站在电脑宝箱旁时出现。然后跳进绿色传送门！',
+              '护盾：把右上角的 USB 拖到左上角的 USB 接口，这一关就会出现护盾按钮。',
+              '42 按钮打开任务、商店和皮肤。手机也可以连接手柄。',
+            ],
+          },
+        },
+        es: {
+          jump: 'SALTAR', grab: 'COGER', hit: 'GOLPE', bomb: 'BOMBA', eat: 'COMER', shoot: 'DISPARO', open: 'ABRIR', shield: 'ESCUDO', power: 'PODER',
+          rotate: 'GIRA EL TELÉFONO',
+          game: {
+            gotIt: 'ENTENDIDO',
+            swarmPodHint: 'JOYSTICK = VOLAR · ESQUIVA LAS PAREDES Y LOS MONSTRUOS',
+            swarmSuitHint: 'SALTAR · JOYSTICK ABAJO = CAER MÁS RÁPIDO · MANTÉN DISPARO',
+            machineHint: 'TOCA LA QUE QUIERAS',
+            lvl12Body: '¡Muévete en las 8 direcciones con el joystick y defiende la hoguera del centro! 20 monstruos se acercan por los lados: ¡detenlos antes de que apaguen el fuego!',
+            level4HintBody: 'El USB-C cuelga demasiado alto para un solo salto. ¡Lleva la ESPADA, salta y pulsa GOLPE en el aire para volver a saltar (doble salto)! Luego toca la espada para guardarla y pulsa COGER junto al USB-C para arrancarlo.',
+            clickCollect: 'TOCA PARA RECOGER',
+            ctrlLines: [
+              'JOYSTICK (pulgar izquierdo): Moverse. Hacia abajo para agacharte. En el nivel 12 y en la nave del nivel 15 te mueve en todas las direcciones.',
+              'SALTAR: Salta. ¡Golpea con la espada en el aire para hacer un doble salto!',
+              'COGER: Salta hasta el USB-C colgante y púlsalo para arrancarlo. Mantenlo para quedarte colgado.',
+              'OBJETOS (arriba a la derecha): Toca la espada, la bomba o la pizza para llevarla, y otra vez para guardarla. El botón grande cambia a GOLPE, BOMBA o COMER.',
+              'ABRIR: Aparece junto al cofre PC cuando tienes el USB-C. ¡Luego salta al portal de luz verde!',
+              'ESCUDO: Arrastra un USB de arriba a la derecha al puerto USB de arriba a la izquierda. El botón ESCUDO aparece en ese nivel.',
+              'El botón 42 abre misiones, tienda y aspectos. En el teléfono también funcionan los mandos.',
+            ],
+          },
+        },
+        de: {
+          jump: 'SPRUNG', grab: 'GREIFEN', hit: 'SCHLAG', bomb: 'BOMBE', eat: 'ESSEN', shoot: 'SCHUSS', open: 'ÖFFNEN', shield: 'SCHILD', power: 'KRAFT',
+          rotate: 'DREH DEIN HANDY QUER',
+          game: {
+            gotIt: 'VERSTANDEN',
+            swarmPodHint: 'JOYSTICK = FLIEGEN · WEICH WÄNDEN UND MONSTERN AUS',
+            swarmSuitHint: 'SPRUNG · JOYSTICK RUNTER = SCHNELLER FALLEN · SCHUSS HALTEN',
+            machineHint: 'TIPPE AUF DEINE WAHL',
+            lvl12Body: 'Bewege dich mit dem Joystick in alle 8 Richtungen und verteidige das Lagerfeuer in der Mitte! 20 Monster kommen von den Seiten. Halte sie auf, bevor sie das Feuer löschen!',
+            level4HintBody: 'Das USB-C hängt zu hoch für einen Sprung. Nimm das SCHWERT, spring und drücke in der Luft SCHLAG, um noch einmal zu springen (Doppelsprung)! Tippe dann auf das Schwert, um es wegzustecken, und drücke am USB-C GREIFEN, um es abzureißen.',
+            clickCollect: 'ZUM EINSAMMELN TIPPEN',
+            ctrlLines: [
+              'JOYSTICK (linker Daumen): Bewegen. Nach unten zum Ducken. In Level 12 und im Schiff in Level 15 bewegt er dich in alle Richtungen.',
+              'SPRUNG: Springen. Schlag in der Luft mit dem Schwert für einen Doppelsprung!',
+              'GREIFEN: Spring zum hängenden USB-C und drücke, um es abzureißen. Halten, um daran zu hängen.',
+              'ITEMS (oben rechts): Tippe auf Schwert, Bombe oder Pizza, um sie zu nehmen, noch einmal zum Wegstecken. Der große Knopf wird dann zu SCHLAG, BOMBE oder ESSEN.',
+              'ÖFFNEN: Erscheint neben der PC-Truhe, wenn du das USB-C hast. Spring dann ins grüne Lichtportal!',
+              'SCHILD: Zieh einen USB-Stick von oben rechts in den USB-Anschluss oben links. Der Knopf SCHILD erscheint in diesem Level.',
+              'Der Knopf 42 öffnet Quests, Shop und Skins. Controller funktionieren auch am Handy.',
+            ],
+          },
+        },
+        cs: {
+          jump: 'SKOK', grab: 'CHYTIT', hit: 'ÚDER', bomb: 'BOMBA', eat: 'SNÍST', shoot: 'STŘELBA', open: 'OTEVŘÍT', shield: 'ŠTÍT', power: 'SÍLA',
+          rotate: 'OTOČ TELEFON NA ŠÍŘKU',
+          game: {
+            gotIt: 'ROZUMÍM',
+            swarmPodHint: 'JOYSTICK = LETÍŠ · VYHÝBEJ SE ZDEM A PŘÍŠERÁM',
+            swarmSuitHint: 'SKOK · JOYSTICK DOLŮ = RYCHLEJI DOLŮ · DRŽ STŘELBU',
+            machineHint: 'KLEPNI NA TEN, KTERÝ CHCEŠ',
+            lvl12Body: 'Joystickem se pohybuješ do všech 8 směrů. Braň táborák uprostřed! Ze stran se blíží 20 příšer, zastav je dřív, než oheň uhasí!',
+            level4HintBody: 'USB-C visí moc vysoko na jeden skok. Vezmi si MEČ, vyskoč a ve vzduchu zmáčkni ÚDER, tím skočíš ještě jednou (dvojskok)! Pak klepni na meč, ať ho schováš, a u USB-C zmáčkni CHYTIT, tím ho utrhneš.',
+            clickCollect: 'KLEPNI A VEZMI SI',
+            ctrlLines: [
+              'JOYSTICK (levý palec): Pohyb. Dolů se přikrčíš. V levelu 12 a v lodi v levelu 15 tě vede do všech směrů.',
+              'SKOK: Skočíš. Když ve vzduchu udeříš mečem, skočíš podruhé!',
+              'CHYTIT: Vyskoč k visícímu USB-C a zmáčkni, tím ho utrhneš. Když držíš, visíš na něm.',
+              'VĚCI (vpravo nahoře): Klepni na meč, bombu nebo pizzu a vezmeš ji do ruky, dalším klepnutím ji schováš. Velké tlačítko se změní na ÚDER, BOMBA nebo SNÍST.',
+              'OTEVŘÍT: Objeví se u PC truhly, když máš USB-C. Pak skoč do zeleného světla portálu!',
+              'ŠTÍT: Přetáhni USB zprava nahoře do USB portu vlevo nahoře. Tlačítko ŠTÍT se v tom levelu objeví.',
+              'Tlačítko 42 otevře úkoly, obchod a skiny. Na telefonu funguje i ovladač.',
+            ],
+          },
+        },
+      };
+      // Picture on the action button for what it does right now
+      const ACTION_ICON = {
+        grab: '<path d="M6 12 V6.5 a1.5 1.5 0 0 1 3 0 V11 h.6 V4 a1.5 1.5 0 0 1 3 0 V11 h.6 V5 a1.5 1.5 0 0 1 3 0 V12 h.6 V8 a1.5 1.5 0 0 1 3 0 V15 c0 5-3 8-7 8 c-3.6 0-5.300-1.800-6.800-4.500 L2.600 14.300 a1.600 1.600 0 0 1 2.600-1.800 Z"/>',
+        hit: '<path d="M22 2 L21 8 L10.500 17 L7 13.500 L16 3 Z M4.500 12.500 L11.500 19.500 L9.800 21.200 L7.600 19 L4.300 22.300 L1.700 19.700 L5 16.400 L2.800 14.200 Z"/>',
+        bomb: '<circle cx="10.500" cy="14.500" r="8"/><path d="M14 5.500 L18.500 10 L20 8.500 L15.500 4 Z"/><path d="M18 6 Q19 2 22 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+        eat: '<path fill-rule="evenodd" d="M2 6 Q12 0 22 6 L12 23 Z M8 7 a1.800 1.800 0 1 0 .01 0 Z M15 8 a1.800 1.800 0 1 0 .01 0 Z M11.500 13 a1.700 1.700 0 1 0 .01 0 Z"/>',
+        shoot: '<circle cx="12" cy="12" r="3"/><path d="M12 1 V7 M12 17 V23 M1 12 H7 M17 12 H23" stroke="currentColor" stroke-width="2.600"/><circle cx="12" cy="12" r="7.500" fill="none" stroke="currentColor" stroke-width="2"/>',
+      };
+      const tt = () => TOUCH_TEXT[currentLanguage] || TOUCH_TEXT.en;
+
+      // ---------- Elements ----------
+      const ui = document.createElement('div');
+      ui.id = 'touchControls';
+      ui.innerHTML = `
+        <div id="touchStickZone"><div id="touchStickBase"><svg viewBox="0 0 100 100"><path d="M50 6 L56 14 H44 Z M50 94 L44 86 H56 Z M6 50 L14 44 V56 Z M94 50 L86 56 V44 Z"/></svg><div id="touchStickKnob"></div></div></div>
+        <div class="touch-btn" data-act="jump"><svg viewBox="0 0 24 24"><path d="M12 4 L21 14 H15.5 V20 H8.5 V14 H3 Z"/></svg><span></span></div>
+        <div class="touch-btn" data-act="action"><svg viewBox="0 0 24 24"></svg><span></span></div>
+        <div class="touch-btn touch-off" data-act="open"><svg viewBox="0 0 24 24"><path d="M3 11 H21 V21 H3 Z M4 9 L6 3 H18 L20 9 Z"/></svg><span></span></div>
+        <div class="touch-btn touch-off" data-act="shield"><svg viewBox="0 0 24 24"><path d="M12 2 L21 5 V12 C21 17 17 20.5 12 22.5 C7 20.5 3 17 3 12 V5 Z"/></svg><span></span></div>
+        <div class="touch-btn touch-off" data-act="power"><svg viewBox="0 0 24 24"><path d="M14 1 L4 14 H11 L9 23 L20 9 H13 Z"/></svg><span></span></div>`;
+      document.body.appendChild(ui);
+      const rotateEl = document.createElement('div');
+      rotateEl.id = 'touchRotate';
+      rotateEl.innerHTML =
+        '<svg viewBox="0 0 120 90" width="150"><rect x="10" y="12" width="36" height="66" rx="6" fill="none" stroke="#3b7a4c" stroke-width="4"/><rect x="50" y="42" width="66" height="36" rx="6" fill="#071a0c" stroke="#00ff41" stroke-width="4"/><path d="M54 18 Q78 14 84 32 M77 27 L85 34 L91 25" fill="none" stroke="#ffe600" stroke-width="4"/></svg><div></div>';
+      document.body.appendChild(rotateEl);
+      const zone = ui.querySelector('#touchStickZone');
+      const base = ui.querySelector('#touchStickBase');
+      const knob = ui.querySelector('#touchStickKnob');
+      const btn = {};
+      ui.querySelectorAll('.touch-btn').forEach((el) => {
+        btn[el.dataset.act] = { el, label: el.querySelector('span'), pointer: null, text: '', on: null };
+      });
+
+      // ---------- Synthetic keys & the "mouse button" ----------
+      const held = {};
+      const KEYS = { KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd', KeyF: 'f', KeyZ: 'z', Space: ' ' };
+      function setKey(code, down) {
+        if (!!held[code] === down) return;
+        held[code] = down;
+        window.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { key: KEYS[code], code, bubbles: true, cancelable: true }));
+      }
+      function tapKey(key, code) {
+        ['keydown', 'keyup'].forEach((type) => window.dispatchEvent(new KeyboardEvent(type, { key, code, bubbles: true, cancelable: true })));
+      }
+      let actionDown = false;
+      function setAction(down) {
+        if (down === actionDown) return;
+        actionDown = down;
+        const r = place.getBoundingClientRect();
+        (down ? place : window).dispatchEvent(
+          new PointerEvent(down ? 'pointerdown' : 'pointerup', {
+            bubbles: true, cancelable: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2,
+            button: 0, buttons: down ? 1 : 0, pointerId: 98, pointerType: 'mouse', isPrimary: true,
+          })
+        );
+      }
+
+      // ---------- Joystick ----------
+      const stick = { pointer: null, cx: 0, cy: 0, dx: 0, dy: 0 }; // dx, dy: -1..1
+      function stickRadius() {
+        return base.offsetWidth * 0.5;
+      }
+      function drawStick() {
+        const active = stick.pointer !== null;
+        base.classList.toggle('touch-held', active);
+        base.style.left = active ? `${stick.cx}px` : '';
+        base.style.top = active ? `${stick.cy}px` : '';
+        base.style.bottom = active ? 'auto' : '';
+        const r = stickRadius();
+        knob.style.transform = `translate(${stick.dx * r * 0.62}px, ${stick.dy * r * 0.62}px)`;
+      }
+      function moveStick(e) {
+        const r = stickRadius();
+        let dx = e.clientX - stick.cx;
+        let dy = e.clientY - stick.cy;
+        const d = Math.hypot(dx, dy);
+        if (d > r) {
+          // The joystick follows a thumb that slides too far, so turning around is always quick
+          stick.cx += dx * (1 - r / d);
+          stick.cy += dy * (1 - r / d);
+          dx *= r / d;
+          dy *= r / d;
+        }
+        stick.dx = dx / r;
+        stick.dy = dy / r;
+        drawStick();
+      }
+      function endStick() {
+        stick.pointer = null;
+        stick.dx = stick.dy = 0;
+        drawStick();
+      }
+      zone.addEventListener('pointerdown', (e) => {
+        if (stick.pointer !== null) return;
+        zone.setPointerCapture(e.pointerId);
+        stick.pointer = e.pointerId;
+        const r = stickRadius();
+        stick.cx = Math.max(r, e.clientX);
+        stick.cy = Math.min(window.innerHeight - r, e.clientY);
+        moveStick(e);
+      });
+      zone.addEventListener('pointermove', (e) => {
+        if (e.pointerId === stick.pointer) moveStick(e);
+      });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) =>
+        zone.addEventListener(type, (e) => {
+          if (e.pointerId === stick.pointer) endStick();
+        })
+      );
+
+      // ---------- Buttons ----------
+      let openTimer = null;
+      const isSwarm = () => currentLevel === 15;
+      const press = {
+        jump: (down) => setKey('KeyW', down),
+        action: (down) => setAction(down),
+        shield: (down) => {
+          // The shield only works with empty hands
+          if (down) putItemAway();
+          setKey('KeyF', down);
+        },
+        power: (down) => setKey('KeyZ', down),
+        open: (down) => {
+          clearTimeout(openTimer);
+          if (down) {
+            putItemAway();
+            setKey('Space', true);
+          } else {
+            // The game looks at SPACE once per frame (only 10 times a second on the last life),
+            // so a very quick tap is stretched a little
+            openTimer = setTimeout(() => setKey('Space', false), 200);
+          }
+        },
+      };
+      const ITEM_KEY = { sword: ['e', 'KeyE'], bomb: ['r', 'KeyR'], pizza: ['t', 'KeyT'] };
+      function putItemAway() {
+        if (ITEM_KEY[equippedItem]) tapKey(...ITEM_KEY[equippedItem]);
+      }
+      function releaseButton(name) {
+        const b = btn[name];
+        if (b.pointer === null) return;
+        b.pointer = null;
+        b.el.classList.remove('touch-held');
+        press[name](false);
+      }
+      Object.keys(btn).forEach((name) => {
+        const b = btn[name];
+        b.el.addEventListener('pointerdown', (e) => {
+          if (b.pointer !== null) return;
+          b.el.setPointerCapture(e.pointerId);
+          b.pointer = e.pointerId;
+          b.el.classList.add('touch-held');
+          press[name](true);
+        });
+        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) =>
+          b.el.addEventListener(type, (e) => {
+            if (e.pointerId === b.pointer) releaseButton(name);
+          })
+        );
+      });
+      // Thumbs on the controls must not look like mouse moves / mouse-ups to the game:
+      // lifting the joystick thumb would let go of the USB-C held by the other one.
+      ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'click', 'contextmenu'].forEach((type) =>
+        ui.addEventListener(type, (e) => {
+          e.stopPropagation();
+          if (e.cancelable) e.preventDefault();
+        })
+      );
+      function releaseAll() {
+        Object.keys(btn).forEach(releaseButton);
+        Object.keys(KEYS).forEach((code) => setKey(code, false));
+      }
+
+      // ---------- Item slots & USB Pocket: tap / drag with a finger ----------
+      const isFinger = (e) => e.pointerType === 'touch' || e.pointerType === 'pen';
+      [[invSlot0, 'sword'], [invSlot1, 'bomb'], [invSlot2, 'pizza']].forEach(([slot, item]) => {
+        slot.addEventListener('pointerdown', (e) => {
+          if (!isFinger(e)) return;
+          e.stopPropagation(); // not an attack
+          tapKey(...ITEM_KEY[item]);
+        });
+      });
+      [['pocketWhiteItemWrap', 'white'], ['pocketBlueItemWrap', 'blue']].forEach(([id, type]) => {
+        document.getElementById(id).addEventListener('pointerdown', (e) => {
+          if (!isFinger(e) || !(type === 'white' ? whiteUsbInInventory : blueUsbInInventory)) return;
+          usbPocketOpen = false;
+          renderInventoryUI();
+          startDraggingUsbOfType(e, type);
+        });
+      });
+
+      // Phones send no "click" for a second finger, so Pause and 42 would ignore a tap made while running
+      [settingsBtn, questBtn].forEach((el) =>
+        el.addEventListener('pointerup', (e) => {
+          if (isFinger(e) && (stick.pointer !== null || Object.values(btn).some((b) => b.pointer !== null))) el.click();
+        })
+      );
+
+      // ---------- Taps on the game itself ----------
+      let fingerLast = false; // the last real press was a finger, not a mouse
+      let lastTap = 0;
+      let wanted = isTouchDevice; // show the buttons? (hidden while a keyboard or controller is used)
+      window.addEventListener(
+        'pointerdown',
+        (e) => {
+          if (!e.isTrusted) return;
+          fingerLast = isFinger(e);
+          if (!fingerLast) return;
+          wanted = true;
+          // Phones do not always send "dblclick" (the whole-pizza screen needs it)
+          const now = performance.now();
+          if (fullPizzaAnimPhase !== null && now - lastTap < 450) {
+            place.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }));
+          }
+          lastTap = now;
+        },
+        true
+      );
+      // A long press opens the context menu on phones, which the game reads as a right click (shield)
+      window.addEventListener(
+        'contextmenu',
+        (e) => {
+          if (!fingerLast) return;
+          e.preventDefault();
+          e.stopPropagation();
+        },
+        true
+      );
+      // iPhone: no pinch zoom while playing
+      document.addEventListener('gesturestart', (e) => e.preventDefault());
+      window.addEventListener('pointercancel', (e) => {
+        if (isFinger(e)) clearHeldKeys();
+      });
+      window.addEventListener('keydown', (e) => {
+        const typing = e.target && e.target.tagName === 'INPUT';
+        if (e.isTrusted && !typing && KEYS[e.code]) wanted = false;
+      });
+      window.addEventListener('gamepadconnected', () => (wanted = false));
+      window.addEventListener('blur', () => {
+        // The game forgets held keys on blur, so forget them here too
+        Object.keys(held).forEach((code) => (held[code] = false));
+        actionDown = false;
+        endStick();
+        Object.values(btn).forEach((b) => {
+          b.pointer = null;
+          b.el.classList.remove('touch-held');
+        });
+      });
+      // A phone call, a message or the home button pauses the game
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && wanted) openPauseModal();
+      });
+
+      // ---------- Phone / tablet layout, fullscreen, turning the phone ----------
+      if (isTouchDevice) {
+        root.classList.add('pwf-touch');
+        Object.keys(TOUCH_TEXT).forEach((lang) => Object.assign(GAME_TRANSLATIONS[lang], TOUCH_TEXT[lang].game));
+        applyGameLanguage(currentLanguage);
+        levelHintMonitor.querySelectorAll('span, div').forEach((el) => {
+          if (!el.children.length) el.textContent = el.textContent.replace('CLICK OUTSIDE', 'TAP OUTSIDE');
+        });
+        updateFullscreenUi();
+        // iPhones report the old size right after turning
+        window.addEventListener('orientationchange', () => setTimeout(updateFullscreenScale, 350));
+
+        // Starting a game goes fullscreen where the phone allows it (iPhones do not)
+        const canFullscreen = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+        root.classList.toggle('pwf-no-fullscreen', !canFullscreen);
+        const goFullscreen = () => {
+          if (canFullscreen && !isGameFullscreen()) toggleGameFullscreen();
+        };
+        ['homePlayBtn', 'speedrunStartBtn'].forEach((id) => document.getElementById(id).addEventListener('click', goFullscreen));
+        rotateEl.addEventListener('click', goFullscreen); // Android then turns the picture by itself
+        document.addEventListener('fullscreenchange', () => {
+          if (!isGameFullscreen() || !screen.orientation || !screen.orientation.lock) return;
+          screen.orientation.lock('landscape').catch(() => {});
+        });
+      }
+
+      // ---------- Every frame: what is shown, what the joystick holds ----------
+      function isPlaying() {
+        return !(
+          isOnHomeScreen || pauseMenuOpen || guideModalOpen || questShopModalOpen || chestModalOpen || hackingBoardOpen ||
+          giveTakeModalOpen || christmasMonitorOpen || machineChooserOpen || levelHintMonitorOpen || usbPocketOpen ||
+          speedrunMenuOpen || speedrunResultOpen || dragonWarpActive || isGameOver ||
+          introCutscenePhase !== null || fullPizzaAnimPhase !== null
+        );
+      }
+      function canOpenChest() {
+        if (chestUnlocked || pcChest.classList.contains('hidden')) return false;
+        if (!hasUsbc && !(currentLevel === 11 && lvl13ChestReady)) return false;
+        const pc = getPcPos();
+        return Math.abs(x + FIG_W * 0.5 - pc.x) < 9.5 && Math.abs(y - pc.baseY) < 13.5;
+      }
+      function showButton(name, on, text) {
+        const b = btn[name];
+        if (b.on !== on) {
+          b.on = on;
+          b.el.classList.toggle('touch-off', !on);
+          if (!on) releaseButton(name);
+        }
+        if (on && b.text !== text) {
+          b.text = text;
+          b.label.textContent = text;
+        }
+      }
+      let shown = null;
+      let shownAction = null;
+      let portrait = null;
+      let lastText = null;
+      function tick() {
+        const t = tt();
+        if (isTouchDevice) {
+          const nowPortrait = window.innerHeight > window.innerWidth && window.innerWidth < 600;
+          if (nowPortrait !== portrait) {
+            portrait = nowPortrait;
+            rotateEl.style.display = portrait ? 'flex' : 'none';
+            if (portrait) openPauseModal();
+          }
+          if (lastText !== t) {
+            lastText = t;
+            rotateEl.lastElementChild.textContent = t.rotate;
+          }
+        }
+        const on = wanted && !portrait && isPlaying();
+        if (on !== shown) {
+          shown = on;
+          ui.classList.toggle('touch-on', on);
+          if (!on) releaseAll();
+        }
+        if (on) {
+          const pod = isSwarm() && swarmState && swarmState.kind === 'pod';
+          const action = isSwarm() ? 'shoot' : { sword: 'hit', bomb: 'bomb', pizza: 'eat' }[equippedItem] || 'grab';
+          if (action !== shownAction) {
+            shownAction = action;
+            btn.action.el.querySelector('svg').innerHTML = ACTION_ICON[action];
+          }
+          showButton('jump', currentLevel !== 12 && !pod, t.jump);
+          showButton('action', !pod, t[action]);
+          showButton('open', canOpenChest(), t.open);
+          showButton('shield', superpowerActiveLevel === currentLevel, t.shield);
+          showButton('power', isExclusiveSkinActive() && !speedrunActive, t.power);
+
+          const { dx, dy } = stick;
+          const allWays = currentLevel === 12 || pod; // the robot on Level 15 jumps with JUMP
+          const side = Math.abs(dx) > 0.3;
+          setKey('KeyA', side && dx < 0);
+          setKey('KeyD', side && dx > 0);
+          // In the side view only a clear pull down crouches, so running never does it by accident
+          setKey('KeyS', allWays ? dy > 0.38 : dy > 0.6 && dy > Math.abs(dx));
+          setKey('KeyW', btn.jump.pointer !== null || (allWays && dy < -0.38));
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
     })();
   </script>
 </body>
